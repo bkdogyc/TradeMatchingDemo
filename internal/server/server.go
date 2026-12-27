@@ -14,6 +14,9 @@ import (
 	"tradematching/internal/matching"
 )
 
+// maxEchoedSymbolBytes 是拒絕回報附上未知交易對名稱的長度上限。
+const maxEchoedSymbolBytes = 64
+
 // Config 是 Server 的設定。零值代表預設值。
 type Config struct {
 	// MaxPendingReports 是每條串流待送回報的上限，超過時中斷該串流。0 代表預設值。
@@ -89,6 +92,10 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 		symbol := command.GetSymbol()
 		order, reason := s.parse(command)
 		if reason != matchingv1.RejectReason_REJECT_REASON_UNSPECIFIED {
+			// 進佇列前就丟棄超長的未知名稱，避免待送回報持有它。
+			if reason == matchingv1.RejectReason_REJECT_REASON_UNKNOWN_SYMBOL && len(symbol) > maxEchoedSymbolBytes {
+				symbol = ""
+			}
 			session.reject(command.GetClientRef(), symbol, reason)
 			continue
 		}

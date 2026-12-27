@@ -510,7 +510,8 @@ type Report struct {
 
 	// 只用於受理、拒絕與取消。
 	ClientRef uint64 `protobuf:"varint,1,opt,name=client_ref,json=clientRef,proto3" json:"client_ref,omitempty"`
-	Symbol    string `protobuf:"bytes,2,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	// 因未知交易對而拒絕時，超過 64 位元組的名稱留空，客戶端以 client_ref 對應。
+	Symbol string `protobuf:"bytes,2,opt,name=symbol,proto3" json:"symbol,omitempty"`
 	// 拒絕時為 0；撤單成功時是被撤銷的訂單。
 	OrderId uint64 `protobuf:"varint,3,opt,name=order_id,json=orderId,proto3" json:"order_id,omitempty"`
 	// Types that are assignable to Event:

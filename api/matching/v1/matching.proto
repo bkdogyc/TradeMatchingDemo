@@ -62,6 +62,7 @@ message TradeResponse {
 message Report {
   // 只用於受理、拒絕與取消。
   uint64 client_ref = 1;
+  // 因未知交易對而拒絕時，超過 64 位元組的名稱留空，客戶端以 client_ref 對應。
   string symbol = 2;
   // 拒絕時為 0；撤單成功時是被撤銷的訂單。
   uint64 order_id = 3;
