@@ -1,0 +1,21 @@
+{
+  "slices": [
+    {"id": "F261228127", "title": "價格與數量改用 int64", "deps": [], "paths": ["api/matching/v1/", "cmd/matching/", "internal/decimal/", "internal/matching/", "internal/server/", "test/perf/"]},
+    {"id": "F261228221", "title": "減少撮合核心的記憶體配置", "deps": ["F261228127"], "paths": ["internal/matching/", "internal/server/", "test/perf/"]}
+  ],
+  "test_commands": [
+    ["go", "test", "-count=1", "{arg}", "-run", "{arg}"],
+    ["go", "test", "-race", "-count=1", "{arg}", "-run", "{arg}"]
+  ],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false},
+    {"id": "X02", "command": ["rm", "internal/decimal/decimal.go", "internal/decimal/decimal_test.go"], "writes": ["internal/decimal/decimal.go", "internal/decimal/decimal_test.go"], "integrate": false}
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ],
+  "max_tasks": 5,
+  "timeout_seconds": 300
+}
