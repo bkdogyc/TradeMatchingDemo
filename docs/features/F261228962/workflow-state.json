@@ -343,11 +343,110 @@
       "test_paths": [
         "internal/matching/engine_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T18:55:09+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^TestEngine$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "fb0c80e9eab60cf032e0de3fe6438accdfb37787aa239d6fa7bb7905e04afcca",
+        "expected_reason": "尚未實作 Engine 與 NewEngine，測試套件編譯失敗",
+        "test_files": {
+          "internal/matching/engine_test.go": "0c2377c7c7fa60f62f1cf6be357131e20b756d116a8b426b94055acef53e23f7"
+        },
+        "production_fingerprint": "7de1e1fe130a6637f083c8a2831ddb3bfacd665caed088f120fc4152536cedb8",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T18:55:41+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^TestEngine$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "2944fd82cadcbcde85897d9f6fa98ce6f5904db975f7f50066ecbf4ff92dbdb2",
+        "source_fingerprint": "65addf3d899c3467d74bcc3f308215608d832d897a18e34294efcaf1a01a68a2"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T18:55:09+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestEngine$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "fb0c80e9eab60cf032e0de3fe6438accdfb37787aa239d6fa7bb7905e04afcca"
+        },
+        {
+          "time": "2026-12-27T18:55:27+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestEngine$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e14bfc58ad0d7440095439383ddd6d02964c4e913d70d701d76c06808c6d7740",
+          "source_fingerprint": "02a7edf1b3df661ccddd211b34d2a46fa8004a4941c8f8eef9cdcfb3b95940c2"
+        },
+        {
+          "time": "2026-12-27T18:55:33+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestEngine$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "ae4b5aaaaafdb6e2df5f5abfc20226e53fd66e47cfa9edb93017e10b56728e34",
+          "source_fingerprint": "65addf3d899c3467d74bcc3f308215608d832d897a18e34294efcaf1a01a68a2"
+        },
+        {
+          "time": "2026-12-27T18:55:41+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestEngine$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "2944fd82cadcbcde85897d9f6fa98ce6f5904db975f7f50066ecbf4ff92dbdb2",
+          "source_fingerprint": "65addf3d899c3467d74bcc3f308215608d832d897a18e34294efcaf1a01a68a2"
+        }
+      ],
       "failures": 0
     },
     "T04": {
@@ -558,6 +657,13 @@
       "task": "T02",
       "commit": "47ea07291d4e92ab36ef710bb238d592d77b4154",
       "base": "e55fdb3be45953968f15791c24b6c8be772d8fbb"
+    },
+    {
+      "time": "2026-12-27T18:55:41+00:00",
+      "event": "worker_integrated",
+      "task": "T03",
+      "commit": "d160651a55ccded186e07419c3fced3ec2eb3e96",
+      "base": "884fa91b7edb331986515fc27531ad4a72532d5d"
     }
   ],
   "final": {
@@ -599,7 +705,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "7de1e1fe130a6637f083c8a2831ddb3bfacd665caed088f120fc4152536cedb8",
+  "checkpoint": "65addf3d899c3467d74bcc3f308215608d832d897a18e34294efcaf1a01a68a2",
   "recheck": [],
   "goal": "G261228333",
   "timeout": 300,
