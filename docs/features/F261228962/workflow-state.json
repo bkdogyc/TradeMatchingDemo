@@ -97,11 +97,90 @@
         "go.mod",
         "internal/decimal/decimal_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T18:52:42+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./internal/decimal",
+          "-run",
+          "^TestDecimal$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "4e5b5c048ebd334366e928071c1c7ddf163fa96dc608d3a2244d99bc278daff8",
+        "expected_reason": "decimal 套件尚未實作，Decimal 與 Parse 未定義",
+        "test_files": {
+          "go.mod": "1f186ca75eb7c48c62b19972bd9a5074fff481b9688ac9526642a85c38a76207",
+          "internal/decimal/decimal_test.go": "b639293bc79b0ea7615bf28e0fc1843b31de7e6730839e3b62eb5c2c0525467c"
+        },
+        "production_fingerprint": "53573a3750a0049f12db9b06de4bcc24a55b3327b22cf5aad216fa7ac6a4db9c",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T18:53:01+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./internal/decimal",
+          "-run",
+          "^TestDecimal$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "3e07cd01336b2b40740d9459b22e63aeaa33c3b44a69214506fbe775401a87b7",
+        "source_fingerprint": "0d9fdf65e581743ac06366638d0d9767880856a0dc9042e44457ecf4ab148d97"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T18:52:42+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/decimal",
+            "-run",
+            "^TestDecimal$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "4e5b5c048ebd334366e928071c1c7ddf163fa96dc608d3a2244d99bc278daff8"
+        },
+        {
+          "time": "2026-12-27T18:52:54+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/decimal",
+            "-run",
+            "^TestDecimal$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "5ac141ac8bea1fce29213f72dd93ca855d721b5265493217c62430522bd78995",
+          "source_fingerprint": "0d9fdf65e581743ac06366638d0d9767880856a0dc9042e44457ecf4ab148d97"
+        },
+        {
+          "time": "2026-12-27T18:53:01+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/decimal",
+            "-run",
+            "^TestDecimal$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "3e07cd01336b2b40740d9459b22e63aeaa33c3b44a69214506fbe775401a87b7",
+          "source_fingerprint": "0d9fdf65e581743ac06366638d0d9767880856a0dc9042e44457ecf4ab148d97"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -364,6 +443,13 @@
       "kind": "plan",
       "revision": "P2",
       "approval_id": "c5f62fa9-307c-4933-88bd-fa8262ef6215"
+    },
+    {
+      "time": "2026-12-27T18:53:01+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "4929250859387d2e0c36c6876c6215772d608b1b",
+      "base": "5c03f9d7e2dca4ffde424b1ae4e44bb3de0b2f09"
     }
   ],
   "final": {
@@ -405,7 +491,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "0d9fdf65e581743ac06366638d0d9767880856a0dc9042e44457ecf4ab148d97",
   "recheck": [],
   "goal": "G261228333",
   "timeout": 300,
