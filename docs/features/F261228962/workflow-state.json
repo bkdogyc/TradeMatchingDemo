@@ -655,11 +655,95 @@
         "internal/server/stream_test.go",
         "cmd/matching/main_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T18:59:43+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./...",
+          "-run",
+          "^(TestSlowStreamIsTerminated|TestConcurrentStreams|TestRun)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "b0e8746d303083974bed46e944ba5b567e1fc8eed6f51f0267271ec516ec9070",
+        "expected_reason": "尚無 server.Config.MaxPendingReports 上限與 cmd/matching 的 run",
+        "test_files": {
+          "cmd/matching/main_test.go": "7ba8d01fbab3fe18b23169d1ba48806dd432f5d5a82bd4aafcd36c8324ead701",
+          "internal/server/stream_test.go": "6448dfbee335c56e30bd2df40bd7b445c89e43426d098f5a26f16ef2dca00076"
+        },
+        "production_fingerprint": "3a044b11abca0823520519a0b31a0db6023958dcaf55d87e9ad9f772326d497c",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T19:00:19+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./...",
+          "-run",
+          "^(TestSlowStreamIsTerminated|TestConcurrentStreams|TestRun)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "63c241d866d13fb72ac6f7e31864b5b74201e0bb2fef2ef8d0134078e7317561",
+        "source_fingerprint": "d39f29033b9d0294383297473a471bc78a0796c0e0fbac1192ffcc8137a71d5c"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T18:59:43+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestSlowStreamIsTerminated|TestConcurrentStreams|TestRun)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "b0e8746d303083974bed46e944ba5b567e1fc8eed6f51f0267271ec516ec9070"
+        },
+        {
+          "time": "2026-12-27T19:00:06+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestSlowStreamIsTerminated|TestConcurrentStreams|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "d651c0070f686ddd99b9d815b4b60f72e1ba68cf1eb8fc78b5d154c6d38ef3db",
+          "source_fingerprint": "d39f29033b9d0294383297473a471bc78a0796c0e0fbac1192ffcc8137a71d5c"
+        },
+        {
+          "time": "2026-12-27T19:00:19+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestSlowStreamIsTerminated|TestConcurrentStreams|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "63c241d866d13fb72ac6f7e31864b5b74201e0bb2fef2ef8d0134078e7317561",
+          "source_fingerprint": "d39f29033b9d0294383297473a471bc78a0796c0e0fbac1192ffcc8137a71d5c"
+        }
+      ],
       "failures": 0
     }
   },
@@ -807,6 +891,13 @@
       "task": "T04",
       "commit": "f4a97272b21b41270368377408c69563db6a0d32",
       "base": "2bb6cc8da554e10493a8587b7381d86ad5a38e32"
+    },
+    {
+      "time": "2026-12-27T19:00:19+00:00",
+      "event": "worker_integrated",
+      "task": "T05",
+      "commit": "22203ebf4378feb0a3ba44f085f98f835944f7e1",
+      "base": "b9e380be85202b383e40c9acaed35c216a9908fe"
     }
   ],
   "final": {
@@ -848,7 +939,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "3a044b11abca0823520519a0b31a0db6023958dcaf55d87e9ad9f772326d497c",
+  "checkpoint": "d39f29033b9d0294383297473a471bc78a0796c0e0fbac1192ffcc8137a71d5c",
   "recheck": [],
   "goal": "G261228333",
   "timeout": 300,
