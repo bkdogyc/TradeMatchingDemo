@@ -106,6 +106,10 @@ func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission
 				events[sink] = append(events[sink], event)
 			}
 			for _, order := range s.orders {
+				if order.Type == TypeCancel {
+					book.Cancel(order.Target, s.sink, order.ClientRef, emit)
+					continue
+				}
 				// 各交易對的 ID 交錯配置，不需跨 goroutine 同步即全服務不重複。
 				book.Submit(sequence*count+index+1, s.sink, order, emit)
 				sequence++
