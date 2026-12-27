@@ -1,0 +1,43 @@
+{
+  "feature": "F261228962",
+  "bdd": {
+    "version": "B3",
+    "files": {
+      "docs/features/F261228962/requirements.md": "a75d059d65ff1544d51d87c48fe2067d02d2c406cc6ce64285fa739fcd74b823",
+      "docs/features/F261228962/acceptance.feature": "c7537724621bbdfa08ea5751039538920bc7fc41e0d7cbb23bb61dcc10089b8a"
+    },
+    "approved": null,
+    "approval_id": "8de7cae7-40b4-4b0f-85b1-9282c5fbd246",
+    "content_digest": "92ea6116db9204fb55536c33588e2579e0b4d6f5947f8542b822746b74009987"
+  },
+  "plan": null,
+  "tasks": {},
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-27T18:32:38+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-27T18:34:37+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B2"
+    },
+    {
+      "time": "2026-12-27T18:36:41+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B3"
+    }
+  ],
+  "final": {},
+  "status": "draft",
+  "current": null,
+  "checkpoint": null,
+  "recheck": [],
+  "goal": "G261228333",
+  "schema_version": 2
+}
