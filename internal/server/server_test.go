@@ -2,6 +2,7 @@ package server_test
 
 import (
 	"context"
+	"math"
 	"net"
 	"testing"
 	"time"
@@ -23,8 +24,8 @@ const (
 	sell = matchingv1.Side_SIDE_SELL
 
 	// minPrice 是最小的有效價格；這個價格的買單不會與本測試的任何賣單成交。
-	minPrice = "0.00000000000000000001"
-	maxValue = "999999999999999999.99999999999999999999"
+	minPrice = 1
+	maxValue = math.MaxInt64
 
 	timeout = 10 * time.Second
 )
@@ -88,7 +89,7 @@ func (s *service) trader(t *testing.T) *trader {
 	return &trader{t: t, stream: stream, cancel: cancel, ref: 1000}
 }
 
-func command(ref uint64, symbol string, side matchingv1.Side, price, quantity string) *matchingv1.Command {
+func command(ref uint64, symbol string, side matchingv1.Side, price, quantity int64) *matchingv1.Command {
 	return &matchingv1.Command{
 		ClientRef: ref,
 		Symbol:    symbol,
@@ -151,7 +152,7 @@ func rejected(ref uint64, symbol string, reason matchingv1.RejectReason) *matchi
 	}
 }
 
-func fill(symbol string, orderID, tradeID uint64, price, quantity, remaining string) *matchingv1.Report {
+func fill(symbol string, orderID, tradeID uint64, price, quantity, remaining int64) *matchingv1.Report {
 	return &matchingv1.Report{
 		Symbol:  symbol,
 		OrderId: orderID,
@@ -176,7 +177,7 @@ func (tr *trader) expect(want ...*matchingv1.Report) {
 }
 
 // place 送出一張訂單並等到受理回報，回傳訂單 ID。
-func (tr *trader) place(symbol string, side matchingv1.Side, price, quantity string) uint64 {
+func (tr *trader) place(symbol string, side matchingv1.Side, price, quantity int64) uint64 {
 	tr.t.Helper()
 	tr.ref++
 	tr.send(command(tr.ref, symbol, side, price, quantity))
@@ -187,7 +188,7 @@ func (tr *trader) place(symbol string, side matchingv1.Side, price, quantity str
 // 表示先前的訂單沒有產生其他成交回報。
 func (tr *trader) noTrade(symbol string) {
 	tr.t.Helper()
-	tr.place(symbol, buy, minPrice, "1")
+	tr.place(symbol, buy, minPrice, 1)
 }
 
 func TestTrade(t *testing.T) {
@@ -195,60 +196,60 @@ func TestTrade(t *testing.T) {
 		s := start(t)
 		buyer, seller := s.trader(t), s.trader(t)
 
-		buyer.send(command(7, btc, buy, "100", "5"))
+		buyer.send(command(7, btc, buy, 100, 5))
 		buyID := accepted(t, buyer.next(), 7, btc)
 		buyer.noTrade(btc)
 
-		sellID := seller.place(btc, sell, "100", "5")
+		sellID := seller.place(btc, sell, 100, 5)
 		if sellID == buyID {
 			t.Fatalf("訂單 ID 重複：%d", sellID)
 		}
-		seller.expect(fill(btc, sellID, 1, "100", "5", "0"))
-		buyer.expect(fill(btc, buyID, 1, "100", "5", "0"))
+		seller.expect(fill(btc, sellID, 1, 100, 5, 0))
+		buyer.expect(fill(btc, buyID, 1, 100, 5, 0))
 	})
 
 	t.Run("AC002 價格交叉時以掛單方價格成交並回報雙方", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "5")
-		buyID := buyer.place(btc, buy, "105", "5")
+		sellID := seller.place(btc, sell, 100, 5)
+		buyID := buyer.place(btc, buy, 105, 5)
 
-		buyer.expect(fill(btc, buyID, 1, "100", "5", "0"))
-		seller.expect(fill(btc, sellID, 1, "100", "5", "0"))
+		buyer.expect(fill(btc, buyID, 1, 100, 5, 0))
+		seller.expect(fill(btc, sellID, 1, 100, 5, 0))
 	})
 
 	t.Run("AC003 買賣價格沒有交叉時不成交", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		seller.place(btc, sell, "101", "5")
-		buyer.place(btc, buy, "100", "5")
+		seller.place(btc, sell, 101, 5)
+		buyer.place(btc, buy, 100, 5)
 		buyer.noTrade(btc)
 	})
 
 	for _, row := range []struct {
 		name                 string
 		makerSide, takerSide matchingv1.Side
-		first, later, taker  string
+		first, later, taker  int64
 	}{
-		{"AC004 買單先與最低賣價成交", sell, buy, "102", "101", "102"},
-		{"AC004 賣單先與最高買價成交", buy, sell, "99", "100", "99"},
+		{"AC004 買單先與最低賣價成交", sell, buy, 102, 101, 102},
+		{"AC004 賣單先與最高買價成交", buy, sell, 99, 100, 99},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			s := start(t)
 			maker, taker := s.trader(t), s.trader(t)
 
-			firstID := maker.place(btc, row.makerSide, row.first, "1")
-			laterID := maker.place(btc, row.makerSide, row.later, "1")
-			takerID := taker.place(btc, row.takerSide, row.taker, "2")
+			firstID := maker.place(btc, row.makerSide, row.first, 1)
+			laterID := maker.place(btc, row.makerSide, row.later, 1)
+			takerID := taker.place(btc, row.takerSide, row.taker, 2)
 
 			taker.expect(
-				fill(btc, takerID, 1, row.later, "1", "1"),
-				fill(btc, takerID, 2, row.first, "1", "0"))
+				fill(btc, takerID, 1, row.later, 1, 1),
+				fill(btc, takerID, 2, row.first, 1, 0))
 			maker.expect(
-				fill(btc, laterID, 1, row.later, "1", "0"),
-				fill(btc, firstID, 2, row.first, "1", "0"))
+				fill(btc, laterID, 1, row.later, 1, 0),
+				fill(btc, firstID, 2, row.first, 1, 0))
 		})
 	}
 
@@ -256,60 +257,60 @@ func TestTrade(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		a := seller.place(btc, sell, "100", "2")
-		b := seller.place(btc, sell, "100", "2")
-		c := seller.place(btc, sell, "100", "2")
-		buyID := buyer.place(btc, buy, "100", "5")
+		a := seller.place(btc, sell, 100, 2)
+		b := seller.place(btc, sell, 100, 2)
+		c := seller.place(btc, sell, 100, 2)
+		buyID := buyer.place(btc, buy, 100, 5)
 
 		buyer.expect(
-			fill(btc, buyID, 1, "100", "2", "3"),
-			fill(btc, buyID, 2, "100", "2", "1"),
-			fill(btc, buyID, 3, "100", "1", "0"))
+			fill(btc, buyID, 1, 100, 2, 3),
+			fill(btc, buyID, 2, 100, 2, 1),
+			fill(btc, buyID, 3, 100, 1, 0))
 		seller.expect(
-			fill(btc, a, 1, "100", "2", "0"),
-			fill(btc, b, 2, "100", "2", "0"),
-			fill(btc, c, 3, "100", "1", "1"))
+			fill(btc, a, 1, 100, 2, 0),
+			fill(btc, b, 2, 100, 2, 0),
+			fill(btc, c, 3, 100, 1, 1))
 	})
 
 	t.Run("AC006 部分成交的掛單保留原本順位", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		a := seller.place(btc, sell, "100", "5")
-		b := seller.place(btc, sell, "100", "5")
-		firstBuy := buyer.place(btc, buy, "100", "2")
-		buyer.expect(fill(btc, firstBuy, 1, "100", "2", "0"))
-		seller.expect(fill(btc, a, 1, "100", "2", "3"))
+		a := seller.place(btc, sell, 100, 5)
+		b := seller.place(btc, sell, 100, 5)
+		firstBuy := buyer.place(btc, buy, 100, 2)
+		buyer.expect(fill(btc, firstBuy, 1, 100, 2, 0))
+		seller.expect(fill(btc, a, 1, 100, 2, 3))
 
-		secondBuy := buyer.place(btc, buy, "100", "4")
+		secondBuy := buyer.place(btc, buy, 100, 4)
 		buyer.expect(
-			fill(btc, secondBuy, 2, "100", "3", "1"),
-			fill(btc, secondBuy, 3, "100", "1", "0"))
+			fill(btc, secondBuy, 2, 100, 3, 1),
+			fill(btc, secondBuy, 3, 100, 1, 0))
 		seller.expect(
-			fill(btc, a, 2, "100", "3", "0"),
-			fill(btc, b, 3, "100", "1", "4"))
+			fill(btc, a, 2, 100, 3, 0),
+			fill(btc, b, 3, 100, 1, 4))
 	})
 
 	t.Run("AC007 新單部分成交後剩餘數量掛入委託簿", func(t *testing.T) {
 		s := start(t)
 		seller, buyer, other := s.trader(t), s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "3")
-		buyID := buyer.place(btc, buy, "101", "10")
-		buyer.expect(fill(btc, buyID, 1, "100", "3", "7"))
-		seller.expect(fill(btc, sellID, 1, "100", "3", "0"))
+		sellID := seller.place(btc, sell, 100, 3)
+		buyID := buyer.place(btc, buy, 101, 10)
+		buyer.expect(fill(btc, buyID, 1, 100, 3, 7))
+		seller.expect(fill(btc, sellID, 1, 100, 3, 0))
 
-		otherID := other.place(btc, sell, "101", "7")
-		other.expect(fill(btc, otherID, 2, "101", "7", "0"))
-		buyer.expect(fill(btc, buyID, 2, "101", "7", "0"))
+		otherID := other.place(btc, sell, 101, 7)
+		other.expect(fill(btc, otherID, 2, 101, 7, 0))
+		buyer.expect(fill(btc, buyID, 2, 101, 7, 0))
 	})
 
 	t.Run("AC008 不同交易對互不影響", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		seller.place(btc, sell, "100", "5")
-		buyer.place(eth, buy, "100", "5")
+		seller.place(btc, sell, 100, 5)
+		buyer.place(eth, buy, 100, 5)
 		buyer.noTrade(eth)
 	})
 
@@ -320,9 +321,9 @@ func TestTrade(t *testing.T) {
 		tr := s.trader(t)
 
 		tr.send(
-			command(1, btc, sell, "100", "1"),
-			command(2, btc, sell, "100", "0"),
-			command(3, btc, buy, "100", "1"))
+			command(1, btc, sell, 100, 1),
+			command(2, btc, sell, 100, 0),
+			command(3, btc, buy, 100, 1))
 
 		// 拒絕回報與其他回報之間不保證先後。
 		var others []*matchingv1.Report
@@ -340,15 +341,15 @@ func TestTrade(t *testing.T) {
 		}
 		sellID := accepted(t, others[0], 1, btc)
 		buyID := accepted(t, others[1], 3, btc)
-		check(t, others[2], fill(btc, buyID, 1, "100", "1", "0"))
-		check(t, others[3], fill(btc, sellID, 1, "100", "1", "0"))
+		check(t, others[2], fill(btc, buyID, 1, 100, 1, 0))
+		check(t, others[3], fill(btc, sellID, 1, 100, 1, 0))
 	})
 
 	t.Run("AC012 下單串流中斷後掛單仍可成交", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		seller.place(btc, sell, "100", "5")
+		seller.place(btc, sell, 100, 5)
 		seller.cancel()
 		select {
 		case <-s.ended:
@@ -356,88 +357,75 @@ func TestTrade(t *testing.T) {
 			t.Fatal("server 沒有結束已中斷的串流")
 		}
 
-		buyID := buyer.place(btc, buy, "100", "5")
-		buyer.expect(fill(btc, buyID, 1, "100", "5", "0"))
+		buyID := buyer.place(btc, buy, 100, 5)
+		buyer.expect(fill(btc, buyID, 1, 100, 5, 0))
 		buyer.noTrade(btc)
 	})
 
-	t.Run("AC014 價格只差在小數第 20 位時正確判斷是否成交", func(t *testing.T) {
+	t.Run("AC014 價格只差 1 個單位時正確判斷是否成交", func(t *testing.T) {
+		const low, high = 10000000, 10000001
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "0.10000000000000000002", "1")
-		buyer.place(btc, buy, "0.10000000000000000001", "1")
+		sellID := seller.place(btc, sell, high, 1)
+		buyer.place(btc, buy, low, 1)
 		buyer.noTrade(btc)
 
-		buyID := buyer.place(btc, buy, "0.10000000000000000002", "1")
-		buyer.expect(fill(btc, buyID, 1, "0.10000000000000000002", "1", "0"))
-		seller.expect(fill(btc, sellID, 1, "0.10000000000000000002", "1", "0"))
+		buyID := buyer.place(btc, buy, high, 1)
+		buyer.expect(fill(btc, buyID, 1, high, 1, 0))
+		seller.expect(fill(btc, sellID, 1, high, 1, 0))
 	})
 
-	t.Run("AC015 價格只差在小數第 20 位時依價格優先成交", func(t *testing.T) {
+	t.Run("AC015 價格只差 1 個單位時依價格優先成交", func(t *testing.T) {
+		const low, high = 6500000000001, 6500000000002
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		seller.place(btc, sell, "65000.00000000000000000002", "1")
-		seller.place(btc, sell, "65000.00000000000000000001", "1")
-		buyID := buyer.place(btc, buy, "65000.00000000000000000002", "2")
+		seller.place(btc, sell, high, 1)
+		seller.place(btc, sell, low, 1)
+		buyID := buyer.place(btc, buy, high, 2)
 
 		buyer.expect(
-			fill(btc, buyID, 1, "65000.00000000000000000001", "1", "1"),
-			fill(btc, buyID, 2, "65000.00000000000000000002", "1", "0"))
+			fill(btc, buyID, 1, low, 1, 1),
+			fill(btc, buyID, 2, high, 1, 0))
 	})
 
-	t.Run("AC016 數量相減精確到小數第 20 位", func(t *testing.T) {
+	t.Run("AC016 數量相減精確到 1 個單位", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "1")
-		buyID := buyer.place(btc, buy, "100", "0.00000000000000000001")
+		sellID := seller.place(btc, sell, 100, 100000000)
+		buyID := buyer.place(btc, buy, 100, 1)
 
-		buyer.expect(fill(btc, buyID, 1, "100", "0.00000000000000000001", "0"))
-		seller.expect(fill(btc, sellID, 1, "100", "0.00000000000000000001", "0.99999999999999999999"))
+		buyer.expect(fill(btc, buyID, 1, 100, 1, 0))
+		seller.expect(fill(btc, sellID, 1, 100, 1, 99999999))
 	})
 
 	t.Run("AC017 多次小數成交後剛好歸零", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "0.3")
-		for i, remaining := range []string{"0.2", "0.1", "0"} {
+		sellID := seller.place(btc, sell, 100, 30000000)
+		for i, remaining := range []int64{20000000, 10000000, 0} {
 			tradeID := uint64(i + 1)
-			buyID := buyer.place(btc, buy, "100", "0.1")
-			buyer.expect(fill(btc, buyID, tradeID, "100", "0.1", "0"))
-			seller.expect(fill(btc, sellID, tradeID, "100", "0.1", remaining))
+			buyID := buyer.place(btc, buy, 100, 10000000)
+			buyer.expect(fill(btc, buyID, tradeID, 100, 10000000, 0))
+			seller.expect(fill(btc, sellID, tradeID, 100, 10000000, remaining))
 		}
-		buyer.place(btc, buy, "100", "0.1")
+		buyer.place(btc, buy, 100, 10000000)
 		buyer.noTrade(btc)
 	})
 
-	t.Run("AC018 整數與小數位數同時用滿時仍然精確", func(t *testing.T) {
+	t.Run("AC018 價格與數量用到上限時仍然精確", func(t *testing.T) {
+		const part = 99999999
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
 		sellID := seller.place(btc, sell, maxValue, maxValue)
-		buyID := buyer.place(btc, buy, maxValue, "0.99999999999999999999")
+		buyID := buyer.place(btc, buy, maxValue, part)
 
-		buyer.expect(fill(btc, buyID, 1, maxValue, "0.99999999999999999999", "0"))
-		seller.expect(fill(btc, sellID, 1, maxValue, "0.99999999999999999999", "999999999999999999"))
-	})
-
-	t.Run("AC019 寫法不同但數值相同的價格屬於同一價位", func(t *testing.T) {
-		s := start(t)
-		seller, buyer := s.trader(t), s.trader(t)
-
-		a := seller.place(btc, sell, "100.00", "1")
-		b := seller.place(btc, sell, "100", "1")
-		buyID := buyer.place(btc, buy, "100.0", "2")
-
-		buyer.expect(
-			fill(btc, buyID, 1, "100", "1", "1"),
-			fill(btc, buyID, 2, "100", "1", "0"))
-		seller.expect(
-			fill(btc, a, 1, "100", "1", "0"),
-			fill(btc, b, 2, "100", "1", "0"))
+		buyer.expect(fill(btc, buyID, 1, maxValue, part, 0))
+		seller.expect(fill(btc, sellID, 1, maxValue, part, maxValue-part))
 	})
 
 	t.Run("同一訊息的多個交易對各自保持順序", func(t *testing.T) {
@@ -445,10 +433,10 @@ func TestTrade(t *testing.T) {
 		tr := s.trader(t)
 
 		tr.send(
-			command(1, eth, sell, "10", "1"),
-			command(2, btc, sell, "100", "1"),
-			command(3, eth, buy, "10", "1"),
-			command(4, btc, buy, "100", "1"))
+			command(1, eth, sell, 10, 1),
+			command(2, btc, sell, 100, 1),
+			command(3, eth, buy, 10, 1),
+			command(4, btc, buy, 100, 1))
 
 		bySymbol := map[string][]*matchingv1.Report{}
 		for _, report := range tr.take(8) {
@@ -457,16 +445,16 @@ func TestTrade(t *testing.T) {
 		for _, want := range []struct {
 			symbol          string
 			sellRef, buyRef uint64
-			price           string
-		}{{eth, 1, 3, "10"}, {btc, 2, 4, "100"}} {
+			price           int64
+		}{{eth, 1, 3, 10}, {btc, 2, 4, 100}} {
 			reports := bySymbol[want.symbol]
 			if len(reports) != 4 {
 				t.Fatalf("%s 回報 %d 筆，want 4", want.symbol, len(reports))
 			}
 			sellID := accepted(t, reports[0], want.sellRef, want.symbol)
 			buyID := accepted(t, reports[1], want.buyRef, want.symbol)
-			check(t, reports[2], fill(want.symbol, buyID, 1, want.price, "1", "0"))
-			check(t, reports[3], fill(want.symbol, sellID, 1, want.price, "1", "0"))
+			check(t, reports[2], fill(want.symbol, buyID, 1, want.price, 1, 0))
+			check(t, reports[3], fill(want.symbol, sellID, 1, want.price, 1, 0))
 		}
 	})
 
@@ -476,7 +464,7 @@ func TestTrade(t *testing.T) {
 
 		commands := make([]*matchingv1.Command, 3000)
 		for i := range commands {
-			commands[i] = command(uint64(i+1), btc, buy, "1", "1")
+			commands[i] = command(uint64(i+1), btc, buy, 1, 1)
 		}
 		tr.send(commands...)
 
@@ -500,13 +488,13 @@ func TestTrade(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "1")
+		sellID := seller.place(btc, sell, 100, 1)
 		if err := seller.stream.CloseSend(); err != nil {
 			t.Fatal(err)
 		}
-		buyer.place(btc, buy, "100", "1")
+		buyer.place(btc, buy, 100, 1)
 
-		seller.expect(fill(btc, sellID, 1, "100", "1", "0"))
+		seller.expect(fill(btc, sellID, 1, 100, 1, 0))
 	})
 }
 
@@ -517,7 +505,7 @@ func testReject(t *testing.T) {
 		invalidPrice    = matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
 		invalidQuantity = matchingv1.RejectReason_REJECT_REASON_INVALID_QUANTITY
 	)
-	order := func(side matchingv1.Side, price, quantity string) *matchingv1.Command {
+	order := func(side matchingv1.Side, price, quantity int64) *matchingv1.Command {
 		return command(9, btc, side, price, quantity)
 	}
 	for _, row := range []struct {
@@ -525,25 +513,23 @@ func testReject(t *testing.T) {
 		command *matchingv1.Command
 		reason  matchingv1.RejectReason
 	}{
-		{"交易對為 DOGE-USDT", command(9, "DOGE-USDT", buy, "100", "1"), unknownSymbol},
-		{"價格為 0", order(buy, "0", "1"), invalidPrice},
-		{"價格為 -1", order(buy, "-1", "1"), invalidPrice},
-		{"未填價格", order(buy, "", "1"), invalidPrice},
-		{"價格為 1e5", order(buy, "1e5", "1"), invalidPrice},
-		{"價格為 abc", order(buy, "abc", "1"), invalidPrice},
-		{"價格小數 21 位", order(buy, "0.000000000000000000001", "1"), invalidPrice},
-		{"價格整數 19 位", order(buy, "1000000000000000000", "1"), invalidPrice},
-		{"數量為 0", order(buy, "100", "0"), invalidQuantity},
-		{"數量為 -1", order(buy, "100", "-1"), invalidQuantity},
-		{"未填數量", order(buy, "100", ""), invalidQuantity},
-		{"數量小數 21 位", order(buy, "100", "0.000000000000000000001"), invalidQuantity},
-		{"數量整數 19 位", order(buy, "100", "1000000000000000000"), invalidQuantity},
-		{"未指定買賣方向", order(matchingv1.Side_SIDE_UNSPECIFIED, "100", "1"), invalidSide},
-		{"未知的方向值", order(matchingv1.Side(99), "100", "1"), invalidSide},
+		{"交易對為 DOGE-USDT", command(9, "DOGE-USDT", buy, 100, 1), unknownSymbol},
+		{"價格為 0", order(buy, 0, 1), invalidPrice},
+		{"價格為 -1", order(buy, -1, 1), invalidPrice},
+		{"未填價格", &matchingv1.Command{ClientRef: 9, Symbol: btc, Action: &matchingv1.Command_NewOrder{
+			NewOrder: &matchingv1.NewOrder{Side: buy, Quantity: 1},
+		}}, invalidPrice},
+		{"數量為 0", order(buy, 100, 0), invalidQuantity},
+		{"數量為 -1", order(buy, 100, -1), invalidQuantity},
+		{"未填數量", &matchingv1.Command{ClientRef: 9, Symbol: btc, Action: &matchingv1.Command_NewOrder{
+			NewOrder: &matchingv1.NewOrder{Side: buy, Price: 100},
+		}}, invalidQuantity},
+		{"未指定買賣方向", order(matchingv1.Side_SIDE_UNSPECIFIED, 100, 1), invalidSide},
+		{"未知的方向值", order(matchingv1.Side(99), 100, 1), invalidSide},
 		{"沒有 action", &matchingv1.Command{ClientRef: 9, Symbol: btc}, invalidSide},
-		{"多個問題只回報交易對", command(9, "DOGE-USDT", 0, "0", "0"), unknownSymbol},
-		{"多個問題只回報方向", order(0, "0", "0"), invalidSide},
-		{"多個問題只回報價格", order(buy, "0", "0"), invalidPrice},
+		{"多個問題只回報交易對", command(9, "DOGE-USDT", 0, 0, 0), unknownSymbol},
+		{"多個問題只回報方向", order(0, 0, 0), invalidSide},
+		{"多個問題只回報價格", order(buy, 0, 0), invalidPrice},
 	} {
 		t.Run(row.name, func(t *testing.T) {
 			s := start(t)
@@ -553,11 +539,11 @@ func testReject(t *testing.T) {
 			tr.expect(rejected(9, row.command.GetSymbol(), row.reason))
 
 			// 串流仍可用。若無效訂單被掛入，以下的賣單或買單會先與它成交。
-			sellID := tr.place(btc, sell, "100", "1")
-			buyID := tr.place(btc, buy, "100", "2")
+			sellID := tr.place(btc, sell, 100, 1)
+			buyID := tr.place(btc, buy, 100, 2)
 			tr.expect(
-				fill(btc, buyID, 1, "100", "1", "1"),
-				fill(btc, sellID, 1, "100", "1", "0"))
+				fill(btc, buyID, 1, 100, 1, 1),
+				fill(btc, sellID, 1, 100, 1, 0))
 			tr.noTrade(btc)
 		})
 	}

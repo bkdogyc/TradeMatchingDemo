@@ -6,8 +6,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-
-	"tradematching/internal/decimal"
 )
 
 const engineWait = 10 * time.Second
@@ -76,9 +74,9 @@ func newTestEngine(t *testing.T) *Engine {
 	return e
 }
 
-func limit(t *testing.T, ref uint64, side Side, price, quantity string) Order {
+func limit(t *testing.T, ref uint64, side Side, price, quantity int64) Order {
 	t.Helper()
-	return Order{ClientRef: ref, Side: side, Price: dec(t, price), Quantity: dec(t, quantity)}
+	return Order{ClientRef: ref, Side: side, Price: price, Quantity: quantity}
 }
 
 func submit(t *testing.T, e *Engine, symbol string, sink Sink, orders ...Order) {
@@ -123,21 +121,21 @@ func TestEngine(t *testing.T) {
 	t.Run("AC008 不同交易對互不影響", func(t *testing.T) {
 		e := newTestEngine(t)
 		maker, taker := newRecorder(), newRecorder()
-		submit(t, e, "BTC-USDT", maker, limit(t, 1, SideSell, "100", "5"))
+		submit(t, e, "BTC-USDT", maker, limit(t, 1, SideSell, 100, 5))
 		maker.wait(t, 1)
 
-		submit(t, e, "ETH-USDT", taker, limit(t, 2, SideBuy, "100", "5"))
+		submit(t, e, "ETH-USDT", taker, limit(t, 2, SideBuy, 100, 5))
 		// 同一交易對的第二張不成交單作為同步點。
-		submit(t, e, "ETH-USDT", taker, limit(t, 3, SideBuy, "1", "1"))
+		submit(t, e, "ETH-USDT", taker, limit(t, 3, SideBuy, 1, 1))
 		got := taker.wait(t, 2)
 		if len(got) != 2 || got[0].Kind != Accepted || got[1].Kind != Accepted {
 			t.Fatalf("ETH-USDT 不應成交: %v", got)
 		}
 
 		// BTC-USDT 的掛單仍完整保留，成交編號由 1 起算。
-		submit(t, e, "BTC-USDT", taker, limit(t, 4, SideBuy, "100", "5"))
+		submit(t, e, "BTC-USDT", taker, limit(t, 4, SideBuy, 100, 5))
 		got = taker.wait(t, 4)
-		if fill := got[3]; fill.Kind != Trade || fill.TradeID != 1 || fill.Quantity != dec(t, "5") {
+		if fill := got[3]; fill.Kind != Trade || fill.TradeID != 1 || fill.Quantity != 5 {
 			t.Fatalf("BTC-USDT 應成交 5: %v", fill)
 		}
 		if got := maker.wait(t, 2); got[1].Kind != Trade || got[1].OrderID != got[0].OrderID {
@@ -149,19 +147,19 @@ func TestEngine(t *testing.T) {
 		e := newTestEngine(t)
 		maker, taker := newRecorder(), newRecorder()
 		submit(t, e, "BTC-USDT", maker,
-			limit(t, 1, SideSell, "100", "1"),
-			limit(t, 2, SideSell, "101", "1"))
+			limit(t, 1, SideSell, 100, 1),
+			limit(t, 2, SideSell, 101, 1))
 		m := maker.wait(t, 2)
 		submit(t, e, "BTC-USDT", taker,
-			limit(t, 3, SideBuy, "101", "2"),
-			limit(t, 4, SideBuy, "1", "1"))
+			limit(t, 3, SideBuy, 101, 2),
+			limit(t, 4, SideBuy, 1, 1))
 		got := taker.wait(t, 4)
 		m = maker.wait(t, 4)
 
 		first, second := m[0].OrderID, m[1].OrderID
 		buy, rest := got[0].OrderID, got[3].OrderID
-		one, zero := dec(t, "1"), decimal.Decimal{}
-		p100, p101 := dec(t, "100"), dec(t, "101")
+		one, zero := int64(1), int64(0)
+		p100, p101 := int64(100), int64(101)
 		wantTaker := []Event{
 			{Kind: Accepted, ClientRef: 3, OrderID: buy},
 			{Kind: Trade, OrderID: buy, TradeID: 1, Price: p100, Quantity: one, Remaining: one},
@@ -213,8 +211,8 @@ func TestEngine(t *testing.T) {
 				if (s+i)%2 == 1 {
 					side = SideSell
 				}
-				quantity := []string{"1", "2", "3"}[i%3]
-				price := []string{"99", "100", "101"}[(s+i/2)%3]
+				quantity := []int64{1, 2, 3}[i%3]
+				price := []int64{99, 100, 101}[(s+i/2)%3]
 				orders[s] = append(orders[s], limit(t, ref, side, price, quantity))
 				quantities[ref], sides[ref] = i%3+1, side
 			}
@@ -241,7 +239,7 @@ func TestEngine(t *testing.T) {
 
 		// 佇列為 FIFO：最後一張單受理時，先前的批次都已處理完。
 		flush := newRecorder()
-		submit(t, e, "BTC-USDT", flush, limit(t, 0, SideBuy, "1", "1"))
+		submit(t, e, "BTC-USDT", flush, limit(t, 0, SideBuy, 1, 1))
 		flush.wait(t, 1)
 
 		type placed struct {
@@ -252,7 +250,7 @@ func TestEngine(t *testing.T) {
 		accepted := make(map[uint64]*placed) // OrderID
 		refs := make(map[uint64]bool)
 		trades := make(map[uint64][]Event)
-		units := map[decimal.Decimal]int{dec(t, "1"): 1, dec(t, "2"): 2, dec(t, "3"): 3}
+		units := map[int64]int{1: 1, 2: 2, 3: 3}
 		for s, r := range sinks {
 			for _, event := range r.events() {
 				switch event.Kind {
@@ -306,7 +304,7 @@ func TestEngine(t *testing.T) {
 		if !e.HasSymbol("BTC-USDT") || !e.HasSymbol("ETH-USDT") || e.HasSymbol("DOGE-USDT") {
 			t.Fatal("HasSymbol 結果不符")
 		}
-		err := e.Submit(context.Background(), "DOGE-USDT", newRecorder(), []Order{limit(t, 1, SideBuy, "1", "1")})
+		err := e.Submit(context.Background(), "DOGE-USDT", newRecorder(), []Order{limit(t, 1, SideBuy, 1, 1)})
 		if err == nil {
 			t.Fatal("未知交易對應回錯")
 		}
@@ -317,7 +315,7 @@ func TestEngine(t *testing.T) {
 		g := &gate{entered: make(chan struct{}, 1), release: make(chan struct{})}
 		release := sync.OnceFunc(func() { close(g.release) })
 		t.Cleanup(release) // 比 e.Close 先執行
-		order := []Order{limit(t, 1, SideBuy, "1", "1")}
+		order := []Order{limit(t, 1, SideBuy, 1, 1)}
 		submit(t, e, "BTC-USDT", g, slices.Clone(order)...)
 		within(t, "等待 Deliver", func() { <-g.entered })
 
@@ -359,7 +357,7 @@ func TestEngine(t *testing.T) {
 		within(t, "關閉後的 Submit", func() {
 			// 佇列有空位時也必須回錯。
 			for range 100 {
-				if err := e.Submit(context.Background(), "BTC-USDT", newRecorder(), []Order{limit(t, 1, SideBuy, "1", "1")}); err == nil {
+				if err := e.Submit(context.Background(), "BTC-USDT", newRecorder(), []Order{limit(t, 1, SideBuy, 1, 1)}); err == nil {
 					t.Error("引擎關閉後 Submit 應回錯")
 					return
 				}

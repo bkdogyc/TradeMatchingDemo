@@ -12,7 +12,6 @@ import (
 	"google.golang.org/grpc/status"
 
 	matchingv1 "tradematching/api/matching/v1"
-	"tradematching/internal/decimal"
 	"tradematching/internal/matching"
 	"tradematching/internal/server"
 )
@@ -107,7 +106,7 @@ func newPendingCase(t *testing.T, sells int) *pendingCase {
 	for placed := 0; placed < sells; {
 		commands := make([]*matchingv1.Command, min(1000, sells-placed))
 		for i := range commands {
-			commands[i] = command(uint64(placed+i+1), btc, sell, "100", "1")
+			commands[i] = command(uint64(placed+i+1), btc, sell, 100, 1)
 		}
 		c.send(commands...)
 		for _, report := range c.drain(len(commands)) {
@@ -169,24 +168,12 @@ func (c *pendingCase) drain(n int) []*matchingv1.Report {
 // produce 對引擎送入 n 張各成交 1 張賣單的買單，返回時假串流的 n 筆成交回報已進入佇列。
 func (c *pendingCase) produce(n int) {
 	c.t.Helper()
-	price, err := decimal.Parse("100")
-	if err != nil {
-		c.t.Fatal(err)
-	}
-	low, err := decimal.Parse(minPrice)
-	if err != nil {
-		c.t.Fatal(err)
-	}
-	quantity, err := decimal.Parse("1")
-	if err != nil {
-		c.t.Fatal(err)
-	}
 	orders := make([]matching.Order, n)
 	for i := range orders {
-		orders[i] = matching.Order{Type: matching.TypeLimit, Side: matching.SideBuy, Price: price, Quantity: quantity}
+		orders[i] = matching.Order{Type: matching.TypeLimit, Side: matching.SideBuy, Price: 100, Quantity: 1}
 	}
 	// 各 Sink 的送達順序不固定，下一批的受理代表這一批已全部送達。
-	marker := matching.Order{ClientRef: markerRef, Type: matching.TypeLimit, Side: matching.SideBuy, Price: low, Quantity: quantity}
+	marker := matching.Order{ClientRef: markerRef, Type: matching.TypeLimit, Side: matching.SideBuy, Price: minPrice, Quantity: 1}
 	for _, batch := range [][]matching.Order{orders, {marker}} {
 		if err := c.engine.Submit(c.stream.ctx, btc, c.marker, batch); err != nil {
 			c.t.Fatal(err)
@@ -249,7 +236,7 @@ func TestPendingLimit(t *testing.T) {
 			}
 		}
 		// 下一筆回報是新訂單的受理，表示沒有重複的回報。
-		c.send(command(1, btc, buy, minPrice, "1"))
+		c.send(command(1, btc, buy, minPrice, 1))
 		accepted(t, c.drain(1)[0], 1, btc)
 		c.running(0)
 	})
@@ -286,7 +273,7 @@ func testSlowMaker(t *testing.T) {
 	batch := func(first, n int, side matchingv1.Side) []*matchingv1.Command {
 		commands := make([]*matchingv1.Command, n)
 		for i := range commands {
-			commands[i] = command(uint64(first+i+1), btc, side, "100", "1")
+			commands[i] = command(uint64(first+i+1), btc, side, 100, 1)
 		}
 		return commands
 	}

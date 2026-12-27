@@ -7,13 +7,11 @@ import (
 	"fmt"
 	"math/big"
 	"runtime"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
-	"tradematching/internal/decimal"
 	"tradematching/internal/matching"
 )
 
@@ -32,39 +30,23 @@ const (
 	drainTimeout = 30 * time.Second
 )
 
-// workload 是預先解析好的價格與數量，量測中不解析字串。
+// workload 是預先準備好的價格與數量，單位為 0.00000001，使用到小數第 8 位。
 type workload struct {
-	sellPrices         [priceCount]decimal.Decimal
-	buyPrice           decimal.Decimal // 等於最高賣價，因此全部交叉
-	quantities         []decimal.Decimal
-	depthBids, depthAs []decimal.Decimal
+	sellPrices         [priceCount]int64
+	buyPrice           int64 // 等於最高賣價，因此全部交叉
+	quantities         []int64
+	depthBids, depthAs []int64
 }
 
-func newWorkload(t *testing.T) *workload {
-	t.Helper()
-	parse := func(s string) decimal.Decimal {
-		d, err := decimal.Parse(s)
-		if err != nil {
-			t.Fatalf("Parse(%q): %v", s, err)
-		}
-		return d
-	}
-	w := &workload{}
+func newWorkload() *workload {
+	w := &workload{quantities: []int64{12345678, 100000001, 7, 12345678901}}
 	for i := range w.sellPrices {
-		w.sellPrices[i] = parse(fmt.Sprintf("65000.%020d", i+1))
+		w.sellPrices[i] = 6500000000001 + int64(i)
 	}
 	w.buyPrice = w.sellPrices[priceCount-1]
-	for _, s := range []string{
-		"0.12345678901234567891",
-		"1.00000000000000000001",
-		"0.00000000000000000007",
-		"123.45678901234567890123",
-	} {
-		w.quantities = append(w.quantities, parse(s))
-	}
 	for i := range depthLevels {
-		w.depthBids = append(w.depthBids, parse(fmt.Sprintf("64999.%020d", i+1)))
-		w.depthAs = append(w.depthAs, parse(fmt.Sprintf("65001.%020d", i+1)))
+		w.depthBids = append(w.depthBids, 6499900000001+int64(i))
+		w.depthAs = append(w.depthAs, 6500100000001+int64(i))
 	}
 	return w
 }
@@ -229,7 +211,7 @@ func drain(t *testing.T, markets []*market) {
 
 // TestThroughput 驗證 F261228900-AC001：所有交易對合計每秒至少 100 萬筆成交。
 func TestThroughput(t *testing.T) {
-	w := newWorkload(t)
+	w := newWorkload()
 	engine, markets := startMarkets(t, w, false)
 
 	var stop atomic.Bool
@@ -258,20 +240,9 @@ func TestThroughput(t *testing.T) {
 	}
 }
 
-// units 把數值換成以 10^-20 為單位的整數，供精確加總。
-func units(t *testing.T, d decimal.Decimal) *big.Int {
-	t.Helper()
-	integer, frac, _ := strings.Cut(d.String(), ".")
-	n, ok := new(big.Int).SetString(integer+frac+strings.Repeat("0", 20-len(frac)), 10)
-	if !ok {
-		t.Fatalf("無法換算 %q", d.String())
-	}
-	return n
-}
-
 // TestLoadCorrectness 驗證 F261228900-AC002：高負載下的成交結果正確。
 func TestLoadCorrectness(t *testing.T) {
-	w := newWorkload(t)
+	w := newWorkload()
 	engine, markets := startMarkets(t, w, true)
 	produce(engine, w, markets, func(sent int) bool { return sent < correctnessBatches }).Wait()
 	drain(t, markets)
@@ -300,7 +271,7 @@ func verifyMarket(t *testing.T, w *workload, m *market, orderIDs map[uint64]bool
 	type state struct {
 		order     matching.Order
 		filled    *big.Int
-		remaining decimal.Decimal
+		remaining int64
 	}
 	orders := make(map[uint64]*state, len(sent)) // 以訂單 ID 為鍵
 	accepted := make(map[uint64]bool, len(sent)) // 以 ClientRef 為鍵
@@ -329,7 +300,7 @@ func verifyMarket(t *testing.T, w *workload, m *market, orderIDs map[uint64]bool
 				accepted[e.ClientRef], orderIDs[e.OrderID] = true, true
 				order := sent[e.ClientRef]
 				orders[e.OrderID] = &state{order: order, filled: new(big.Int), remaining: order.Quantity}
-				side.total.Add(side.total, units(t, order.Quantity))
+				side.total.Add(side.total, big.NewInt(order.Quantity))
 			case matching.Trade:
 				o := orders[e.OrderID]
 				if o == nil || o.order.Side != side.side {
@@ -339,7 +310,7 @@ func verifyMarket(t *testing.T, w *workload, m *market, orderIDs map[uint64]bool
 					t.Fatalf("%s 成交 %d 在同一方向重複", m.symbol, e.TradeID)
 				}
 				side.trades[e.TradeID] = e
-				o.filled.Add(o.filled, units(t, e.Quantity))
+				o.filled.Add(o.filled, big.NewInt(e.Quantity))
 				o.remaining = e.Remaining
 			default:
 				t.Fatalf("%s 未知的事件種類 %d", m.symbol, e.Kind)
@@ -351,8 +322,8 @@ func verifyMarket(t *testing.T, w *workload, m *market, orderIDs map[uint64]bool
 		t.Fatalf("%s 受理 %d 張，送出 %d 張", m.symbol, len(accepted), len(sent))
 	}
 	for id, o := range orders {
-		if !o.remaining.IsZero() || o.filled.Cmp(units(t, o.order.Quantity)) != 0 {
-			t.Fatalf("%s 訂單 %d 未完全成交：剩餘 %s", m.symbol, id, o.remaining)
+		if o.remaining != 0 || o.filled.Cmp(big.NewInt(o.order.Quantity)) != 0 {
+			t.Fatalf("%s 訂單 %d 未完全成交：剩餘 %d", m.symbol, id, o.remaining)
 		}
 	}
 
@@ -360,7 +331,7 @@ func verifyMarket(t *testing.T, w *workload, m *market, orderIDs map[uint64]bool
 	if len(buys) != pairs || len(sells) != pairs {
 		t.Fatalf("%s 買方 %d 筆、賣方 %d 筆成交，預期各 %d", m.symbol, len(buys), len(sells), pairs)
 	}
-	lastMaker := make(map[decimal.Decimal]uint64, priceCount) // 各價位最後成交的掛單 ID
+	lastMaker := make(map[int64]uint64, priceCount) // 各價位最後成交的掛單 ID
 	for tradeID := uint64(1); tradeID <= uint64(pairs); tradeID++ {
 		buy, okBuy := buys[tradeID]
 		sell, okSell := sells[tradeID]
@@ -372,14 +343,14 @@ func verifyMarket(t *testing.T, w *workload, m *market, orderIDs map[uint64]bool
 		}
 		// 賣單是掛單方，成交價即其限價。
 		if sell.Price != orders[sell.OrderID].order.Price {
-			t.Fatalf("%s 成交 %d 的價格 %s 不是掛單價", m.symbol, tradeID, sell.Price)
+			t.Fatalf("%s 成交 %d 的價格 %d 不是掛單價", m.symbol, tradeID, sell.Price)
 		}
 		if sell.OrderID <= lastMaker[sell.Price] {
-			t.Fatalf("%s 價位 %s 未依受理順序成交：%d 晚於 %d",
+			t.Fatalf("%s 價位 %d 未依受理順序成交：%d 晚於 %d",
 				m.symbol, sell.Price, sell.OrderID, lastMaker[sell.Price])
 		}
 		lastMaker[sell.Price] = sell.OrderID
-		tradeTotal.Add(tradeTotal, units(t, sell.Quantity))
+		tradeTotal.Add(tradeTotal, big.NewInt(sell.Quantity))
 	}
 	if buyTotal.Cmp(tradeTotal) != 0 || sellTotal.Cmp(tradeTotal) != 0 {
 		t.Fatalf("%s 數量合計不相等：買 %s、賣 %s、成交 %s", m.symbol, buyTotal, sellTotal, tradeTotal)

@@ -26,7 +26,7 @@ func sells(t *testing.T, n int) []Order {
 	t.Helper()
 	var orders []Order
 	for i := range n {
-		orders = append(orders, limit(t, uint64(i+1), SideSell, "100", "1"))
+		orders = append(orders, limit(t, uint64(i+1), SideSell, 100, 1))
 	}
 	return orders
 }
@@ -36,7 +36,7 @@ func buys(t *testing.T, n int) []Order {
 	t.Helper()
 	var orders []Order
 	for i := range n {
-		orders = append(orders, limit(t, uint64(i+101), SideBuy, "100", "1"))
+		orders = append(orders, limit(t, uint64(i+101), SideBuy, 100, 1))
 	}
 	return orders
 }
@@ -84,8 +84,8 @@ func TestProcess(t *testing.T) {
 		maker, taker := newRecorder(), newRecorder()
 		process(t, e, maker, 100, sells(t, 5)...)
 		n := process(t, e, taker, 2,
-			limit(t, 101, SideBuy, "100", "5"),
-			limit(t, 102, SideBuy, "1", "1"))
+			limit(t, 101, SideBuy, 100, 5),
+			limit(t, 102, SideBuy, 1, 1))
 		if got := len(taker.events()); n != 1 || got != 6 {
 			t.Fatalf("got 張數 %d、事件 %d，want 1、6", n, got)
 		}

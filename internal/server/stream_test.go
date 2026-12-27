@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -80,7 +79,7 @@ func TestSlowStreamIsTerminated(t *testing.T) {
 		for range batches {
 			commands := make([]*matchingv1.Command, batchSize)
 			for i := range commands {
-				commands[i] = command(uint64(i+1), btc, buy, "1", "1")
+				commands[i] = command(uint64(i+1), btc, buy, 2, 1)
 			}
 			// 串流被中斷後傳送會失敗，狀態由接收端取得。
 			if err := slow.stream.Send(&matchingv1.TradeRequest{Commands: commands}); err != nil {
@@ -92,11 +91,11 @@ func TestSlowStreamIsTerminated(t *testing.T) {
 	other := s.trader(t)
 	trade := func() {
 		t.Helper()
-		sellID := other.place(btc, sell, "100", "1")
-		buyID := other.place(btc, buy, "100", "1")
+		sellID := other.place(btc, sell, 100, 1)
+		buyID := other.place(btc, buy, 100, 1)
 		for _, want := range []uint64{buyID, sellID} {
 			report := other.next()
-			if report.GetOrderId() != want || report.GetTrade().GetQuantity() != "1" {
+			if report.GetOrderId() != want || report.GetTrade().GetQuantity() != 1 {
 				t.Fatalf("成交回報不符：%v，want 訂單 %d", report, want)
 			}
 		}
@@ -143,7 +142,7 @@ func TestConcurrentStreams(t *testing.T) {
 
 	type order struct {
 		side             matchingv1.Side
-		quantity, filled int
+		quantity, filled int64
 		id               uint64
 		accepted         int
 	}
@@ -200,13 +199,13 @@ func TestConcurrentStreams(t *testing.T) {
 		var commands []*matchingv1.Command
 		for n := range perStream {
 			// 買價 100～102、賣價 98～100，任一對買賣單都交叉。
-			side, price := buy, 100+n%3
+			side, price := buy, int64(100+n%3)
 			if (i+n)%2 == 1 {
-				side, price = sell, 100-n%3
+				side, price = sell, int64(100-n%3)
 			}
-			quantity := 1 + (i+n/2)%3
+			quantity := int64(1 + (i+n/2)%3)
 			orders[i][n] = order{side: side, quantity: quantity}
-			commands = append(commands, command(uint64(n+1), btc, side, strconv.Itoa(price), strconv.Itoa(quantity)))
+			commands = append(commands, command(uint64(n+1), btc, side, price, quantity))
 			if len(commands) == batchSize || n == perStream-1 {
 				if err := traders[i].stream.Send(&matchingv1.TradeRequest{Commands: commands}); err != nil {
 					return fmt.Errorf("串流 %d 送出訂單：%w", i, err)
@@ -225,7 +224,7 @@ func TestConcurrentStreams(t *testing.T) {
 
 	// 所有訂單都已撮合。再送一張不會成交的訂單，收到其受理代表先前的回報都到齊。
 	parallel(func(i int) error {
-		marker := command(perStream+1, btc, buy, minPrice, "1")
+		marker := command(perStream+1, btc, buy, minPrice, 1)
 		if err := traders[i].stream.Send(&matchingv1.TradeRequest{Commands: []*matchingv1.Command{marker}}); err != nil {
 			return err
 		}
@@ -257,18 +256,18 @@ func TestConcurrentStreams(t *testing.T) {
 		}
 	}
 
-	type side struct{ price, quantity string }
+	type side struct{ price, quantity int64 }
 	trades := make(map[uint64]map[matchingv1.Side]side)
 	for i := range fills {
 		for _, report := range fills[i] {
 			fill := report.GetTrade()
 			o := byID[report.GetOrderId()]
-			quantity, err := strconv.Atoi(fill.GetQuantity())
-			if fill == nil || o == nil || err != nil || quantity <= 0 {
+			quantity := fill.GetQuantity()
+			if fill == nil || o == nil || quantity <= 0 {
 				t.Fatalf("無效的成交回報：%v", report)
 			}
 			o.filled += quantity
-			if o.filled > o.quantity || fill.GetRemaining() != strconv.Itoa(o.quantity-o.filled) {
+			if o.filled > o.quantity || fill.GetRemaining() != o.quantity-o.filled {
 				t.Fatalf("訂單 %d 委託 %d、累計成交 %d，回報 %v", o.id, o.quantity, o.filled, report)
 			}
 			sides := trades[fill.GetTradeId()]

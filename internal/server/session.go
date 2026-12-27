@@ -190,7 +190,7 @@ func (r report) message() *matchingv1.Report {
 		message.Event = &matchingv1.Report_Accepted{Accepted: &matchingv1.Accepted{}}
 	case r.event.Kind == matching.Canceled:
 		message.ClientRef = r.event.ClientRef
-		message.Event = &matchingv1.Report_Canceled{Canceled: &matchingv1.Canceled{Quantity: r.event.Quantity.String()}}
+		message.Event = &matchingv1.Report_Canceled{Canceled: &matchingv1.Canceled{Quantity: r.event.Quantity}}
 	case r.event.Kind == matching.CancelRejected:
 		message.ClientRef = r.event.ClientRef
 		message.Event = &matchingv1.Report_Rejected{Rejected: &matchingv1.Rejected{
@@ -199,9 +199,9 @@ func (r report) message() *matchingv1.Report {
 	default:
 		message.Event = &matchingv1.Report_Trade{Trade: &matchingv1.TradeFill{
 			TradeId:   r.event.TradeID,
-			Price:     r.event.Price.String(),
-			Quantity:  r.event.Quantity.String(),
-			Remaining: r.event.Remaining.String(),
+			Price:     r.event.Price,
+			Quantity:  r.event.Quantity,
+			Remaining: r.event.Remaining,
 		}}
 	}
 	return message

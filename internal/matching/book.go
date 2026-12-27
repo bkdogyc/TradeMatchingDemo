@@ -2,9 +2,8 @@
 package matching
 
 import (
+	"cmp"
 	"slices"
-
-	"tradematching/internal/decimal"
 )
 
 // Side 是買賣方向。零值代表未指定。
@@ -25,14 +24,14 @@ const (
 )
 
 // Order 是一張限價單、市價單或撤單指令。撤單只使用 ClientRef、Type 與 Target；
-// 市價單忽略 Price。
+// 市價單忽略 Price。價格與數量的單位是 0.00000001。
 // Book.Submit 假設 Side 有效、Quantity 大於 0，限價單的 Price 大於 0。
 type Order struct {
 	ClientRef uint64
 	Type      OrderType
 	Side      Side
-	Price     decimal.Decimal
-	Quantity  decimal.Decimal
+	Price     int64
+	Quantity  int64
 	Target    uint64 // 要撤銷的訂單 ID
 }
 
@@ -46,7 +45,7 @@ const (
 	CancelRejected
 )
 
-// Event 是不含指標的回報事件。
+// Event 是不含指標的回報事件。價格與數量的單位是 0.00000001。
 // Accepted 只填 ClientRef 與 OrderID；Trade 填 ClientRef 以外的欄位。
 // Canceled 填 ClientRef、OrderID（被撤銷的訂單，或未完全成交的市價單）
 // 與 Quantity（取消的剩餘數量）；
@@ -56,9 +55,9 @@ type Event struct {
 	ClientRef uint64
 	OrderID   uint64
 	TradeID   uint64
-	Price     decimal.Decimal
-	Quantity  decimal.Decimal
-	Remaining decimal.Decimal
+	Price     int64
+	Quantity  int64
+	Remaining int64
 }
 
 // Sink 接收一條下單串流的回報。
@@ -71,15 +70,15 @@ type Sink interface {
 type resting struct {
 	id         uint64
 	sink       Sink
-	remaining  decimal.Decimal
+	remaining  int64
 	side       Side
-	price      decimal.Decimal
+	price      int64
 	prev, next *resting
 }
 
 // level 是單一價位，head 最早受理。
 type level struct {
-	price      decimal.Decimal
+	price      int64
 	head, tail *resting
 }
 
@@ -128,7 +127,7 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 	}
 
 	remaining := order.Quantity
-	for !remaining.IsZero() && len(*opposite) > 0 {
+	for remaining > 0 && len(*opposite) > 0 {
 		last := len(*opposite) - 1
 		best := (*opposite)[last]
 		if !crosses(order, best.price) {
@@ -136,12 +135,9 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 		}
 
 		maker := best.head
-		quantity := remaining
-		if maker.remaining.Cmp(quantity) < 0 {
-			quantity = maker.remaining
-		}
-		remaining = remaining.Sub(quantity)
-		maker.remaining = maker.remaining.Sub(quantity)
+		quantity := min(remaining, maker.remaining)
+		remaining -= quantity
+		maker.remaining -= quantity
 		b.trades++
 
 		fill := Event{Kind: Trade, TradeID: b.trades, Price: best.price, Quantity: quantity}
@@ -150,13 +146,13 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 		fill.OrderID, fill.Remaining = maker.id, maker.remaining
 		emit(maker.sink, fill)
 
-		if maker.remaining.IsZero() {
+		if maker.remaining == 0 {
 			b.remove(maker)
 		}
 	}
 
 	switch {
-	case remaining.IsZero():
+	case remaining == 0:
 	case order.Type == TypeMarket:
 		emit(sink, Event{Kind: Canceled, ClientRef: order.ClientRef, OrderID: orderID, Quantity: remaining})
 	default:
@@ -176,14 +172,14 @@ func (b *Book) Cancel(target uint64, sink Sink, clientRef uint64, emit func(Sink
 }
 
 // crosses 回報新單能否與價格為 price 的掛單成交。
-func crosses(order Order, price decimal.Decimal) bool {
+func crosses(order Order, price int64) bool {
 	if order.Type == TypeMarket {
 		return true
 	}
 	if order.Side == SideBuy {
-		return order.Price.Cmp(price) >= 0
+		return order.Price >= price
 	}
-	return order.Price.Cmp(price) <= 0
+	return order.Price <= price
 }
 
 // rest 把掛單接到所屬價位的尾端，沒有該價位時依序插入。
@@ -220,12 +216,12 @@ func (b *Book) levels(side Side) *[]*level {
 }
 
 // search 二分搜尋 price 在 side 這一側的位置。
-func search(levels []*level, side Side, price decimal.Decimal) (int, bool) {
+func search(levels []*level, side Side, price int64) (int, bool) {
 	direction := 1
 	if side == SideSell {
 		direction = -1
 	}
-	return slices.BinarySearchFunc(levels, price, func(l *level, target decimal.Decimal) int {
-		return direction * l.price.Cmp(target)
+	return slices.BinarySearchFunc(levels, price, func(l *level, target int64) int {
+		return direction * cmp.Compare(l.price, target)
 	})
 }
