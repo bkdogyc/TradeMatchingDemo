@@ -17,8 +17,10 @@ var (
 
 // submission 是同一串流對同一交易對送出的一批訂單。
 type submission struct {
-	sink   Sink
-	orders []Order
+	sink      Sink
+	orders    []Order
+	maxEvents int      // done 非 nil 時，sink 的事件數達到此值即停止
+	done      chan int // 容量 1，回傳已處理的張數；nil 代表整批處理且不通知
 }
 
 // Engine 管理多個交易對。每個交易對由專屬的 goroutine 擁有其 Book，
@@ -66,6 +68,33 @@ func (e *Engine) HasSymbol(symbol string) bool {
 // 呼叫後 orders 的所有權交給引擎。結果由 sink 接收；與 Close 同時呼叫時，
 // 已排入的訂單可能不會被處理。
 func (e *Engine) Submit(ctx context.Context, symbol string, sink Sink, orders []Order) error {
+	return e.enqueue(ctx, symbol, submission{sink: sink, orders: orders})
+}
+
+// Process 依序撮合 orders，交給 sink 的事件數達到 maxEvents 時停在下一張訂單之前
+// （至少處理一張），待該批事件都已呼叫 Deliver 後回傳已處理的張數。
+// 呼叫端以 orders[n:] 繼續處理剩餘訂單。ctx 取消或引擎關閉時回錯，
+// 已排入佇列的部分仍可能被處理。
+func (e *Engine) Process(ctx context.Context, symbol string, sink Sink, orders []Order, maxEvents int) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	done := make(chan int, 1)
+	if err := e.enqueue(ctx, symbol, submission{sink, orders, maxEvents, done}); err != nil {
+		return 0, err
+	}
+	select {
+	case n := <-done:
+		return n, nil
+	case <-ctx.Done():
+		return 0, ctx.Err()
+	case <-e.quit:
+		return 0, errClosed
+	}
+}
+
+// enqueue 把一批訂單排入 symbol 的佇列。
+func (e *Engine) enqueue(ctx context.Context, symbol string, s submission) error {
 	queue, ok := e.queues[symbol]
 	if !ok {
 		return errUnknownSymbol
@@ -77,7 +106,7 @@ func (e *Engine) Submit(ctx context.Context, symbol string, sink Sink, orders []
 	default:
 	}
 	select {
-	case queue <- submission{sink, orders}:
+	case queue <- s:
 		return nil
 	case <-ctx.Done():
 		return ctx.Err()
@@ -105,7 +134,12 @@ func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission
 			emit := func(sink Sink, event Event) {
 				events[sink] = append(events[sink], event)
 			}
+			processed := 0
 			for _, order := range s.orders {
+				if s.done != nil && processed > 0 && len(events[s.sink]) >= s.maxEvents {
+					break
+				}
+				processed++
 				if order.Type == TypeCancel {
 					book.Cancel(order.Target, s.sink, order.ClientRef, emit)
 					continue
@@ -116,6 +150,9 @@ func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission
 			}
 			for sink, batch := range events {
 				sink.Deliver(symbol, batch)
+			}
+			if s.done != nil {
+				s.done <- processed // 容量 1 且只寫一次，不會阻塞
 			}
 		}
 	}
