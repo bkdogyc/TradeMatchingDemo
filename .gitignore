@@ -5,3 +5,4 @@
 .claude/settings.local.json.bdd-tdd-backup-*
 .codex/hooks.json.bdd-tdd-backup-*
 .DS_Store
+.claude/commands/commit.md
