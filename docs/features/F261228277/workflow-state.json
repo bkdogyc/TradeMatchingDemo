@@ -96,11 +96,94 @@
       "test_paths": [
         "internal/server/limit_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T22:31:24+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestPendingLimit|TestSlowStreamIsTerminated|TestConcurrentStreams|TestTrade)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "1a70f114e6e56e128b84b94156925c91b66f7e0916c3e67dacd74b747679db80",
+        "expected_reason": "AC001 失敗：已取出的回報不計入上限，第 10,001 筆不會中斷串流，等待串流結束逾時",
+        "test_files": {
+          "internal/server/limit_test.go": "13da79d9af00e72fb2a82fc2d19f521b959efcb8a3b7eff23e730f827659d3a7"
+        },
+        "production_fingerprint": "7a1d048c5a73809e8d0296d76a6fed54d146fa7ba7862401e9ffc078186caf72",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T22:31:48+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestPendingLimit|TestSlowStreamIsTerminated|TestConcurrentStreams|TestTrade)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "5b00c8866c6778d74d30df758f6b14d2a473c0239ccbffebd7fc7ae51c24163e",
+        "source_fingerprint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T22:31:24+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestPendingLimit|TestSlowStreamIsTerminated|TestConcurrentStreams|TestTrade)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "1a70f114e6e56e128b84b94156925c91b66f7e0916c3e67dacd74b747679db80"
+        },
+        {
+          "time": "2026-12-27T22:31:37+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestPendingLimit|TestSlowStreamIsTerminated|TestConcurrentStreams|TestTrade)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "4e5d5478fbb5949b6924946f8e8aa32cc7846506effefd65a6580ba456b7a285",
+          "source_fingerprint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea"
+        },
+        {
+          "time": "2026-12-27T22:31:48+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestPendingLimit|TestSlowStreamIsTerminated|TestConcurrentStreams|TestTrade)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "5b00c8866c6778d74d30df758f6b14d2a473c0239ccbffebd7fc7ae51c24163e",
+          "source_fingerprint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea"
+        }
+      ],
       "failures": 0
     }
   },
@@ -137,6 +220,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "b886aeba-0242-4584-bde9-796e0c8c2411"
+    },
+    {
+      "time": "2026-12-27T22:31:48+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "2f6e4028e3792e4d09d6f498180cf0519553204a",
+      "base": "c6dc9fc586fb937dfc524e051fe4fe152325e38f"
     }
   ],
   "final": {
@@ -178,7 +268,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea",
   "recheck": [],
   "goal": "G261228827",
   "timeout": 300,
