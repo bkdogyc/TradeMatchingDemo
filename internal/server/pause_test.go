@@ -269,15 +269,15 @@ func TestPause(t *testing.T) {
 		c.send(orderBatch(1, orders, btc, buy, "1", "1")...)
 		c.awaitSend()
 		// 引擎只有一個交易對，訂單 ID 連續，可由標記訂單得知串流已受理幾張。
-		// 等到接近上限，代表服務即將或已經暫停。
+		// 第一次 Send 一直阻塞，受理數達到暫停門檻（上限的 7/8）後，服務無法再送入訂單。
 		deadline := time.Now().Add(timeout)
 		for markers := uint64(1); ; markers++ {
 			id := process(t, c.engine, matching.SideBuy, minPrice, "1")[0].OrderID
-			if id-markers >= pendingLimit*4/5 {
+			if id-markers >= pendingLimit-pendingLimit/8 {
 				break
 			}
 			if time.Now().After(deadline) {
-				t.Fatal("串流的待送回報沒有接近上限")
+				t.Fatal("串流的待送回報沒有達到暫停門檻")
 			}
 		}
 
