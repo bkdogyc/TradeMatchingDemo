@@ -1,0 +1,6 @@
+.claude/settings.local.json
+.codex/hooks.json
+.claude/bdd-tdd-state/
+.claude/skills/bdd-goal/
+.claude/settings.local.json.bdd-tdd-backup-*
+.codex/hooks.json.bdd-tdd-backup-*
