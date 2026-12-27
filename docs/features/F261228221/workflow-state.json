@@ -16,8 +16,98 @@
     "approval_id": "e7d5fe5c-a75a-498b-a61c-ee193727bf43",
     "content_digest": "8aa663c61c44c7c4032bdf2fefdeb8724de977de2a091c52d3ddf85259acb315"
   },
-  "plan": null,
-  "tasks": {},
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261228221/plan.md": "18d5643fc66bbf3662f17d306145eafcf226349f7dc15ac97b30dc6b31e3d47b",
+      "docs/features/F261228221/tasks.json": "e6d29de2e49be7be024e487fb539a8775aba8700fd3157f1be7eca0ad0bdccf2"
+    },
+    "approved": {
+      "source": "goal:G261228592",
+      "time": "2026-12-27T23:13:40+00:00",
+      "revision": "P1",
+      "approval_id": "ed878cde-c352-4dcb-88fb-ed430642f4aa",
+      "content_digest": "7ba72626899e6cf037f9f4ecd623e12a6ec88fc1ae91d965b16cad56a0cabeb7",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "bdd/F261228127-7d1c46c5",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "base": "bdd/F261228127-7d1c46c5",
+    "bdd_version": "B2",
+    "approval_id": "ed878cde-c352-4dcb-88fb-ed430642f4aa",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "bdd/F261228127-7d1c46c5",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "7ba72626899e6cf037f9f4ecd623e12a6ec88fc1ae91d965b16cad56a0cabeb7"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261228221-AC001",
+        "F261228221-AC002",
+        "F261228221-AC003",
+        "F261228221-AC004",
+        "F261228221-AC005",
+        "F261228221-AC006"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./...",
+        "-run",
+        "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"
+      ],
+      "test_paths": [
+        "internal/matching/reuse_test.go",
+        "internal/server/reuse_test.go",
+        "test/perf/alloc_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    }
+  },
   "changes": {},
   "history": [
     {
@@ -38,13 +128,63 @@
       "kind": "bdd",
       "revision": "B2",
       "approval_id": "e7d5fe5c-a75a-498b-a61c-ee193727bf43"
+    },
+    {
+      "time": "2026-12-27T23:13:39+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-27T23:13:40+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "ed878cde-c352-4dcb-88fb-ed430642f4aa"
     }
   ],
-  "final": {},
-  "status": "draft",
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    }
+  },
+  "status": "pending",
   "current": null,
   "checkpoint": null,
   "recheck": [],
   "goal": "G261228592",
+  "timeout": 300,
   "schema_version": 2
 }

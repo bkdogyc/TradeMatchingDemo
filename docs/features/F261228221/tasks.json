@@ -1,0 +1,23 @@
+{
+  "title": "減少撮合核心的記憶體配置",
+  "timeout_seconds": 300,
+  "adrs": [],
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "perf: 撮合核心重複使用事件暫存空間、掛單與價位物件",
+      "deps": [],
+      "scenarios": ["F261228221-AC001", "F261228221-AC002", "F261228221-AC003", "F261228221-AC004", "F261228221-AC005", "F261228221-AC006"],
+      "mode": "new",
+      "test_paths": ["internal/matching/reuse_test.go", "internal/server/reuse_test.go", "test/perf/alloc_test.go"],
+      "test": ["go", "test", "-count=1", "./...", "-run", "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"],
+      "write_paths": ["internal/matching/engine.go", "internal/matching/book.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ]
+}
