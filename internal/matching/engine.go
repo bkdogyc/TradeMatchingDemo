@@ -4,11 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 )
 
 // queueCapacity 是每個交易對可排隊等待撮合的批次數。
 const queueCapacity = 1024
+
+// maxRetainedEvents 是每個交易對在批次之間留用的事件容量合計上限。
+const maxRetainedEvents = 16384
 
 var (
 	errClosed        = errors.New("matching: 引擎已關閉")
@@ -21,6 +25,63 @@ type submission struct {
 	orders    []Order
 	maxEvents int      // done 非 nil 時，sink 的事件數達到此值即停止
 	done      chan int // 容量 1，回傳已處理的張數；nil 代表整批處理且不通知
+}
+
+// outbox 依 sink 收集一批訂單的事件，事件暫存空間在批次之間重複使用。
+// 只能由單一 goroutine 使用。
+type outbox struct {
+	index   map[Sink]int // sink 在 pending 中的位置
+	pending []sinkEvents // 依首次出現順序排列
+	free    [][]Event    // 可再使用的空 slice
+}
+
+type sinkEvents struct {
+	sink   Sink
+	events []Event
+}
+
+func (o *outbox) add(sink Sink, event Event) {
+	i, ok := o.index[sink]
+	if !ok {
+		i = len(o.pending)
+		o.index[sink] = i
+		var events []Event
+		if n := len(o.free); n > 0 {
+			events, o.free[n-1] = o.free[n-1], nil
+			o.free = o.free[:n-1]
+		}
+		o.pending = append(o.pending, sinkEvents{sink, events})
+	}
+	o.pending[i].events = append(o.pending[i].events, event)
+}
+
+// count 回傳目前為 sink 收集的事件數。
+func (o *outbox) count(sink Sink) int {
+	if i, ok := o.index[sink]; ok {
+		return len(o.pending[i].events)
+	}
+	return 0
+}
+
+// flush 把事件交給各 sink，之後清除所有 sink 參照並收回暫存空間。
+func (o *outbox) flush(symbol string) {
+	for _, p := range o.pending {
+		p.sink.Deliver(symbol, p.events)
+	}
+	retained := 0
+	for _, events := range o.free {
+		retained += cap(events)
+	}
+	// 反向收回，下一批依相同順序取得同樣的 slice。
+	for _, p := range slices.Backward(o.pending) {
+		if retained+cap(p.events) <= maxRetainedEvents {
+			retained += cap(p.events)
+			o.free = append(o.free, p.events[:0])
+		}
+	}
+	clear(o.pending)
+	o.pending = o.pending[:0]
+	clear(o.index)
 }
 
 // Engine 管理多個交易對。每個交易對由專屬的 goroutine 擁有其 Book，
@@ -125,18 +186,16 @@ func (e *Engine) Close() {
 func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission) {
 	var book Book
 	var sequence uint64
+	out := outbox{index: make(map[Sink]int)}
+	emit := out.add
 	for {
 		select {
 		case <-e.quit:
 			return
 		case s := <-queue:
-			events := make(map[Sink][]Event)
-			emit := func(sink Sink, event Event) {
-				events[sink] = append(events[sink], event)
-			}
 			processed := 0
 			for _, order := range s.orders {
-				if s.done != nil && processed > 0 && len(events[s.sink]) >= s.maxEvents {
+				if s.done != nil && processed > 0 && out.count(s.sink) >= s.maxEvents {
 					break
 				}
 				processed++
@@ -148,9 +207,7 @@ func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission
 				book.Submit(sequence*count+index+1, s.sink, order, emit)
 				sequence++
 			}
-			for sink, batch := range events {
-				sink.Deliver(symbol, batch)
-			}
+			out.flush(symbol)
 			if s.done != nil {
 				s.done <- processed // 容量 1 且只寫一次，不會阻塞
 			}

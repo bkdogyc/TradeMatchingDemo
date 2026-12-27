@@ -105,6 +105,12 @@ func (l *level) remove(o *resting) {
 	}
 }
 
+// 每個 Book 留用供之後掛單使用的物件數上限，超過的交給 GC。
+const (
+	maxFreeOrders = 4096
+	maxFreeLevels = 1024
+)
+
 // Book 是單一交易對的委託簿。零值可直接使用。
 // 只能由單一 goroutine 使用。
 type Book struct {
@@ -113,6 +119,9 @@ type Book struct {
 	trades     uint64
 	// orders 只索引仍在委託簿中的掛單，第一次掛單時建立。
 	orders map[uint64]*resting
+	// 已離開委託簿、欄位清為零值的物件。
+	freeOrders []*resting
+	freeLevels []*level
 }
 
 // Submit 受理一張訂單並撮合。剩餘數量：限價單掛入委託簿，市價單取消。
@@ -156,7 +165,9 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 	case order.Type == TypeMarket:
 		emit(sink, Event{Kind: Canceled, ClientRef: order.ClientRef, OrderID: orderID, Quantity: remaining})
 	default:
-		b.rest(&resting{id: orderID, sink: sink, remaining: remaining, side: order.Side, price: order.Price})
+		o := reuse(&b.freeOrders)
+		*o = resting{id: orderID, sink: sink, remaining: remaining, side: order.Side, price: order.Price}
+		b.rest(o)
 	}
 }
 
@@ -167,8 +178,9 @@ func (b *Book) Cancel(target uint64, sink Sink, clientRef uint64, emit func(Sink
 		emit(sink, Event{Kind: CancelRejected, ClientRef: clientRef})
 		return
 	}
+	quantity := o.remaining // remove 之後 o 已清空
 	b.remove(o)
-	emit(sink, Event{Kind: Canceled, ClientRef: clientRef, OrderID: target, Quantity: o.remaining})
+	emit(sink, Event{Kind: Canceled, ClientRef: clientRef, OrderID: target, Quantity: quantity})
 }
 
 // crosses 回報新單能否與價格為 price 的掛單成交。
@@ -187,7 +199,9 @@ func (b *Book) rest(o *resting) {
 	levels := b.levels(o.side)
 	i, found := search(*levels, o.side, o.price)
 	if !found {
-		*levels = slices.Insert(*levels, i, &level{price: o.price})
+		l := reuse(&b.freeLevels)
+		l.price = o.price
+		*levels = slices.Insert(*levels, i, l)
 	}
 	(*levels)[i].push(o)
 	if b.orders == nil {
@@ -196,7 +210,28 @@ func (b *Book) rest(o *resting) {
 	b.orders[o.id] = o
 }
 
-// remove 把掛單移出委託簿與索引，價位清空時一併移除。
+// reuse 從空閒串列取出一個零值物件，串列為空時新建。
+func reuse[T any](free *[]*T) *T {
+	n := len(*free)
+	if n == 0 {
+		return new(T)
+	}
+	x := (*free)[n-1]
+	(*free)[n-1] = nil
+	*free = (*free)[:n-1]
+	return x
+}
+
+// recycle 把物件清為零值後放回空閒串列，串列已滿時丟棄。
+func recycle[T any](free *[]*T, x *T, limit int) {
+	var zero T
+	*x = zero
+	if len(*free) < limit {
+		*free = append(*free, x)
+	}
+}
+
+// remove 把掛單移出委託簿與索引，價位清空時一併移除。返回後不得再使用 o。
 func (b *Book) remove(o *resting) {
 	levels := b.levels(o.side)
 	i, _ := search(*levels, o.side, o.price)
@@ -204,8 +239,10 @@ func (b *Book) remove(o *resting) {
 	l.remove(o)
 	if l.head == nil {
 		*levels = slices.Delete(*levels, i, i+1)
+		recycle(&b.freeLevels, l, maxFreeLevels)
 	}
 	delete(b.orders, o.id)
+	recycle(&b.freeOrders, o, maxFreeOrders)
 }
 
 func (b *Book) levels(side Side) *[]*level {
