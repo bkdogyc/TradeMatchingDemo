@@ -10,6 +10,9 @@ import (
 // maxReportsPerResponse 限制單一訊息的回報數，避免超過 gRPC 預設的 4 MB 上限。
 const maxReportsPerResponse = 1024
 
+// defaultMaxPendingReports 是每條串流待送回報的預設上限。
+const defaultMaxPendingReports = 262144
+
 // report 是一筆待送回報。reason 不為 UNSPECIFIED 時是拒絕回報，
 // 只使用 event.ClientRef；否則內容來自撮合事件。
 type report struct {
@@ -22,14 +25,18 @@ type report struct {
 type session struct {
 	// ready 在佇列有新回報時收到通知。
 	ready chan struct{}
+	// overflow 在待送回報超過 limit 時關閉。
+	overflow chan struct{}
+	limit    int
 
 	mu      sync.Mutex
 	pending []report
-	closed  bool
+	// closed 之後的回報直接捨棄。
+	closed bool
 }
 
-func newSession() *session {
-	return &session{ready: make(chan struct{}, 1)}
+func newSession(limit int) *session {
+	return &session{ready: make(chan struct{}, 1), overflow: make(chan struct{}), limit: limit}
 }
 
 // Deliver 複製事件到佇列，不阻塞撮合。
@@ -42,7 +49,7 @@ func (s *session) Deliver(symbol string, events []matching.Event) {
 	for _, event := range events {
 		s.pending = append(s.pending, report{symbol: symbol, event: event})
 	}
-	s.notify()
+	s.queued()
 }
 
 func (s *session) reject(clientRef uint64, symbol string, reason matchingv1.RejectReason) {
@@ -52,10 +59,18 @@ func (s *session) reject(clientRef uint64, symbol string, reason matchingv1.Reje
 		return
 	}
 	s.pending = append(s.pending, report{symbol: symbol, event: matching.Event{ClientRef: clientRef}, reason: reason})
-	s.notify()
+	s.queued()
 }
 
-func (s *session) notify() {
+// queued 在加入回報後呼叫，呼叫時須持有 mu。超過上限時丟棄佇列並標記溢出，
+// 否則通知傳送端。
+func (s *session) queued() {
+	if len(s.pending) > s.limit {
+		s.closed = true
+		s.pending = nil
+		close(s.overflow)
+		return
+	}
 	select {
 	case s.ready <- struct{}{}:
 	default:

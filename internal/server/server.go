@@ -15,24 +15,31 @@ import (
 )
 
 // Config 是 Server 的設定。零值代表預設值。
-type Config struct{}
+type Config struct {
+	// MaxPendingReports 是每條串流待送回報的上限，超過時中斷該串流。0 代表預設值。
+	MaxPendingReports int
+}
 
 // Server 實作 matchingv1.MatchingServiceServer。
 type Server struct {
 	matchingv1.UnimplementedMatchingServiceServer
-	engine *matching.Engine
+	engine     *matching.Engine
+	maxPending int
 }
 
 // New 建立使用 engine 撮合的 Server。engine 由呼叫端關閉。
-func New(engine *matching.Engine, _ Config) *Server {
-	return &Server{engine: engine}
+func New(engine *matching.Engine, config Config) *Server {
+	if config.MaxPendingReports == 0 {
+		config.MaxPendingReports = defaultMaxPendingReports
+	}
+	return &Server{engine: engine, maxPending: config.MaxPendingReports}
 }
 
 type tradeStream = grpc.BidiStreamingServer[matchingv1.TradeRequest, matchingv1.TradeResponse]
 
 // Trade 處理一條下單串流。客戶端半關閉後仍繼續傳送回報，直到串流取消。
 func (s *Server) Trade(stream tradeStream) error {
-	session := newSession()
+	session := newSession(s.maxPending)
 	defer session.close()
 
 	// 傳送可能卡在流量控制，要等本函式返回才會解除，所以不等待兩個 goroutine 結束。
@@ -51,6 +58,8 @@ func (s *Server) Trade(stream tradeStream) error {
 	select {
 	case <-stream.Context().Done():
 		return status.FromContextError(stream.Context().Err()).Err()
+	case <-session.overflow:
+		return status.Error(codes.ResourceExhausted, "待送回報超過上限")
 	case err := <-failed:
 		return err
 	}
