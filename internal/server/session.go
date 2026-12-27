@@ -31,6 +31,8 @@ type session struct {
 
 	mu      sync.Mutex
 	pending []report
+	// sending 是已取出、尚未送出的回報數，與 pending 一起計入上限。
+	sending int
 	// closed 之後的回報直接捨棄。
 	closed bool
 }
@@ -65,7 +67,7 @@ func (s *session) reject(clientRef uint64, symbol string, reason matchingv1.Reje
 // queued 在加入回報後呼叫，呼叫時須持有 mu。超過上限時丟棄佇列並標記溢出，
 // 否則通知傳送端。
 func (s *session) queued() {
-	if len(s.pending) > s.limit {
+	if len(s.pending)+s.sending > s.limit {
 		s.closed = true
 		s.pending = nil
 		close(s.overflow)
@@ -85,12 +87,19 @@ func (s *session) close() {
 	s.pending = nil
 }
 
+// take 從佇列前端取出一批回報，佇列為空時回傳空的批次。呼叫即代表上一批
+// 已成功送出。每次只取一批，讓送完的回報能被釋放。
 func (s *session) take() []report {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	pending := s.pending
-	s.pending = nil
-	return pending
+	n := min(len(s.pending), maxReportsPerResponse)
+	batch := s.pending[:n]
+	s.pending = s.pending[n:]
+	if len(s.pending) == 0 {
+		s.pending = nil
+	}
+	s.sending = n
+	return batch
 }
 
 // send 持續把佇列中的回報寫到串流，直到串流取消或傳送失敗。
@@ -102,10 +111,7 @@ func (s *session) send(stream tradeStream) error {
 		case <-s.ready:
 		}
 
-		for pending := s.take(); len(pending) > 0; {
-			batch := pending[:min(len(pending), maxReportsPerResponse)]
-			pending = pending[len(batch):]
-
+		for batch := s.take(); len(batch) > 0; batch = s.take() {
 			response := &matchingv1.TradeResponse{Reports: make([]*matchingv1.Report, len(batch))}
 			for i, r := range batch {
 				response.Reports[i] = r.message()
