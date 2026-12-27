@@ -214,11 +214,112 @@
       "test_paths": [
         "internal/matching/book_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T18:53:56+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^TestBook$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "2b9238169f4f447dd26872413d2b588ea8acf0fa413e2e50adfa638a67cc9b1b",
+        "expected_reason": "Book、Order、Event 尚未實作（undefined）",
+        "test_files": {
+          "internal/matching/book_test.go": "3e9ccf4e9dbbb64ca9583ef9a04dc46f5fa3e476a00e9418aab7382ce39c5b5f"
+        },
+        "production_fingerprint": "0d9fdf65e581743ac06366638d0d9767880856a0dc9042e44457ecf4ab148d97",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T18:54:23+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^TestBook$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "075b99476c0111aa39df310b853d2f151f8fe95bc3d6ef0d62ed3467a37fe336",
+        "source_fingerprint": "7de1e1fe130a6637f083c8a2831ddb3bfacd665caed088f120fc4152536cedb8",
+        "tests_changed_after_red": [
+          "internal/matching/book_test.go"
+        ]
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T18:53:56+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestBook$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "2b9238169f4f447dd26872413d2b588ea8acf0fa413e2e50adfa638a67cc9b1b"
+        },
+        {
+          "time": "2026-12-27T18:54:08+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestBook$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "a1f091660aa7561e24bb13ec84304750d8453a014c95d2378aa9679467520caf"
+        },
+        {
+          "time": "2026-12-27T18:54:17+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestBook$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "7c2ecb2cafbc66fa68e3b3ce7f8aaca8c67327ccf31921e0819b700ac887ad55",
+          "source_fingerprint": "7de1e1fe130a6637f083c8a2831ddb3bfacd665caed088f120fc4152536cedb8",
+          "tests_changed_after_red": [
+            "internal/matching/book_test.go"
+          ]
+        },
+        {
+          "time": "2026-12-27T18:54:23+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^TestBook$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "075b99476c0111aa39df310b853d2f151f8fe95bc3d6ef0d62ed3467a37fe336",
+          "source_fingerprint": "7de1e1fe130a6637f083c8a2831ddb3bfacd665caed088f120fc4152536cedb8",
+          "tests_changed_after_red": [
+            "internal/matching/book_test.go"
+          ]
+        }
+      ],
       "failures": 0
     },
     "T03": {
@@ -450,6 +551,13 @@
       "task": "T01",
       "commit": "4929250859387d2e0c36c6876c6215772d608b1b",
       "base": "5c03f9d7e2dca4ffde424b1ae4e44bb3de0b2f09"
+    },
+    {
+      "time": "2026-12-27T18:54:24+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "47ea07291d4e92ab36ef710bb238d592d77b4154",
+      "base": "e55fdb3be45953968f15791c24b6c8be772d8fbb"
     }
   ],
   "final": {
@@ -491,7 +599,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "0d9fdf65e581743ac06366638d0d9767880856a0dc9042e44457ecf4ab148d97",
+  "checkpoint": "7de1e1fe130a6637f083c8a2831ddb3bfacd665caed088f120fc4152536cedb8",
   "recheck": [],
   "goal": "G261228333",
   "timeout": 300,
