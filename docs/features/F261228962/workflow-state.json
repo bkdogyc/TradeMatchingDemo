@@ -489,12 +489,148 @@
         "api/matching/v1/matching_grpc.pb.go",
         "internal/server/server_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
-      "failures": 0
+      "red": {
+        "time": "2026-12-27T18:57:34+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestTrade$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "ba95a62f4536e72a3c3582d9359d9ec4674786f56d42e605ad2caf5003d54238",
+        "expected_reason": "internal/server 尚未實作，server.New 與 server.Config 不存在",
+        "test_files": {
+          "api/matching/v1/matching.pb.go": "49f5c1d98ebfc12845cdfff7f0339ae15a03f55eadd6762e53acf09f34313052",
+          "api/matching/v1/matching.proto": "299658a74cc91599798d733763a01a0f4ed8de78e0048e0ee55697c8b14cc027",
+          "api/matching/v1/matching_grpc.pb.go": "bf77d5dbdbca2816962ff36f4ecf9768d15697ae8342968e136eade96b8dc313",
+          "go.mod": "24ae016ab5afed073a5aa72e2cec93a1a1cb24ce1de10cbab8de0125436bc335",
+          "go.sum": "6495263da3b90ba578d32e0f74a85ff3871df0129b9f2214fd7c2934309d324f",
+          "internal/server/server_test.go": "a8b2f1f165ce94f84824fb39c62f5b70d8751dc2d7c262a28de342fcf4ae9cb6"
+        },
+        "production_fingerprint": "31f5180ecf50f7a5919cfd3d50ec78bc16484ea388260297de9f3e5db81c369e",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T18:58:15+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestTrade$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "807886f2eda4065e00c4814356947397a8b96fdf64197ea02ae41b0fe043f80d",
+        "source_fingerprint": "3a044b11abca0823520519a0b31a0db6023958dcaf55d87e9ad9f772326d497c"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T18:57:34+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestTrade$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "ba95a62f4536e72a3c3582d9359d9ec4674786f56d42e605ad2caf5003d54238"
+        },
+        {
+          "time": "2026-12-27T18:58:02+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestTrade$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "d6fab9212659e0597ec76e3266180494038adb6b54a498b8ad1b77d5b25b2489",
+          "source_fingerprint": "3a044b11abca0823520519a0b31a0db6023958dcaf55d87e9ad9f772326d497c"
+        },
+        {
+          "time": "2026-12-27T18:58:15+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestTrade$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "807886f2eda4065e00c4814356947397a8b96fdf64197ea02ae41b0fe043f80d",
+          "source_fingerprint": "3a044b11abca0823520519a0b31a0db6023958dcaf55d87e9ad9f772326d497c"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-27T18:56:10+00:00",
+          "command": [
+            "protoc",
+            "--go_out=.",
+            "--go_opt=paths=source_relative",
+            "--go-grpc_out=.",
+            "--go-grpc_opt=paths=source_relative",
+            "api/matching/v1/matching.proto"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "7bf2e8f2f7d1056286971d6e2d49b03cbdd9848873137a879783ddc8bac8ff28",
+          "id": "X01",
+          "changed": [
+            "api/matching/v1/matching.pb.go",
+            "api/matching/v1/matching_grpc.pb.go"
+          ]
+        },
+        {
+          "time": "2026-12-27T18:56:13+00:00",
+          "command": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e7ea14b3a76c207541e6e9d4cba4527fb88eda87c940fb26200b8c63b465fb06",
+          "source_fingerprint": "5596e4ed1d64203e06cbd69bc9ac3e76a6c53e7fd5b0ac3d79853f4ffa479cf3",
+          "id": "X02",
+          "changed": [
+            "go.mod",
+            "go.sum"
+          ]
+        },
+        {
+          "time": "2026-12-27T18:58:06+00:00",
+          "command": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "3a044b11abca0823520519a0b31a0db6023958dcaf55d87e9ad9f772326d497c",
+          "id": "X02",
+          "changed": []
+        }
+      ]
     },
     "T05": {
       "deps": [
@@ -664,6 +800,13 @@
       "task": "T03",
       "commit": "d160651a55ccded186e07419c3fced3ec2eb3e96",
       "base": "884fa91b7edb331986515fc27531ad4a72532d5d"
+    },
+    {
+      "time": "2026-12-27T18:58:15+00:00",
+      "event": "worker_integrated",
+      "task": "T04",
+      "commit": "f4a97272b21b41270368377408c69563db6a0d32",
+      "base": "2bb6cc8da554e10493a8587b7381d86ad5a38e32"
     }
   ],
   "final": {
@@ -705,7 +848,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "65addf3d899c3467d74bcc3f308215608d832d897a18e34294efcaf1a01a68a2",
+  "checkpoint": "3a044b11abca0823520519a0b31a0db6023958dcaf55d87e9ad9f772326d497c",
   "recheck": [],
   "goal": "G261228333",
   "timeout": 300,
