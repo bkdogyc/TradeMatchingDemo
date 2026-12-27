@@ -98,11 +98,109 @@
       "test_paths": [
         "internal/matching/market_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T19:14:08+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "91ca6ece4a5b11357934f12a50297aa2bf710bd7424d075b6fbcb20935c16348",
+        "expected_reason": "市價單尚未實作：被當成價格 0 的限價單掛入委託簿或成交後沒有取消回報",
+        "test_files": {
+          "internal/matching/market_test.go": "c3b8009182d10ec93f43e8c5370fa9908df750a8b61d478048aa9d3e5dae1141"
+        },
+        "production_fingerprint": "a1fe736360e68df4344c6782861fa0747307414022152e7c6cca5f4b23e24615",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T19:14:35+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "438e927755ac1eeaf888ac4a6573cc3071a17a06c4706e7ecf87533b6d99d4db",
+        "source_fingerprint": "68d1193f1efea9dfaa7d2dec8bc45b24e7d9fe5270ca9a0df21259aa17790880"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T19:14:08+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "91ca6ece4a5b11357934f12a50297aa2bf710bd7424d075b6fbcb20935c16348"
+        },
+        {
+          "time": "2026-12-27T19:14:18+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "24c8e6026727457ae8474ddf6fa142f8a60304846914d9a7e5098da1dbf53f5a"
+        },
+        {
+          "time": "2026-12-27T19:14:25+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "af3286cdb8fd759396f54c5426592f208d468771c6e0b419c4851cb4e07b7c6f",
+          "source_fingerprint": "68d1193f1efea9dfaa7d2dec8bc45b24e7d9fe5270ca9a0df21259aa17790880"
+        },
+        {
+          "time": "2026-12-27T19:14:35+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "438e927755ac1eeaf888ac4a6573cc3071a17a06c4706e7ecf87533b6d99d4db",
+          "source_fingerprint": "68d1193f1efea9dfaa7d2dec8bc45b24e7d9fe5270ca9a0df21259aa17790880"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -180,6 +278,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "7947fd85-fc73-46bc-8e6d-f52dd4716095"
+    },
+    {
+      "time": "2026-12-27T19:14:35+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "efba13cc1122524c11274dfce56250d916f886ab",
+      "base": "b0186523132c00b9eb1b369bc4df87a4bda8ff5b"
     }
   ],
   "final": {
@@ -221,7 +326,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "68d1193f1efea9dfaa7d2dec8bc45b24e7d9fe5270ca9a0df21259aa17790880",
   "recheck": [],
   "goal": "G261228333",
   "timeout": 300,
