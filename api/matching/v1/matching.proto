@@ -35,12 +35,22 @@ message CancelOrder {
   uint64 order_id = 1;
 }
 
-// NewOrder 是一張限價單。價格與數量是大於 0 的十進位字串，
+// NewOrder 是一張限價單或市價單。價格與數量是大於 0 的十進位字串，
 // 整數部分最多 18 位、小數部分最多 20 位，只接受數字與一個小數點。
 message NewOrder {
   Side side = 1;
+  // 市價單不得帶價格，必須是空字串。
   string price = 2;
   string quantity = 3;
+  // 未指定視為限價單。
+  OrderType type = 4;
+}
+
+enum OrderType {
+  ORDER_TYPE_UNSPECIFIED = 0;
+  ORDER_TYPE_LIMIT = 1;
+  // 依對手方最佳價格立即成交，未成交的剩餘數量取消，不掛入委託簿。
+  ORDER_TYPE_MARKET = 2;
 }
 
 message TradeResponse {
@@ -50,7 +60,7 @@ message TradeResponse {
 // Report 是一筆回報。拒絕回報與其他訂單的回報之間不保證先後，
 // 客戶端以 client_ref 對應。
 message Report {
-  // 只用於受理、拒絕與撤單成功。
+  // 只用於受理、拒絕與取消。
   uint64 client_ref = 1;
   string symbol = 2;
   // 拒絕時為 0；撤單成功時是被撤銷的訂單。
@@ -65,7 +75,9 @@ message Report {
 
 message Accepted {}
 
-// Canceled 是撤單成功回報，client_ref 是撤單指令的對照編號。
+// Canceled 是撤單成功回報，或市價單未成交剩餘數量的取消回報。
+// 撤單時 client_ref 是撤單指令的對照編號、order_id 是被撤銷的訂單；
+// 市價單時兩者都屬於該市價單。
 message Canceled {
   // 被取消的剩餘數量。
   string quantity = 1;
@@ -100,4 +112,6 @@ enum RejectReason {
   REJECT_REASON_INVALID_QUANTITY = 4;
   // 撤單目標不在委託簿中：已完全成交、已撤銷或從未存在。
   REJECT_REASON_ORDER_NOT_FOUND = 5;
+  // 無法辨識的訂單類型。
+  REJECT_REASON_INVALID_ORDER_TYPE = 6;
 }

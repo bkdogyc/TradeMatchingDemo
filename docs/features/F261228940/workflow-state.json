@@ -16,8 +16,336 @@
     "approval_id": "aa783a6a-df53-447e-b49f-4842945c27ca",
     "content_digest": "65376630d1fe756e26e998ace60a4a00ffa152c63953127f16cee7d18509f329"
   },
-  "plan": null,
-  "tasks": {},
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261228940/plan.md": "1bc1a643462d27f79b1d7a58ab6e5c076fc5d216d7dc514acfc52957fdcc0cfa",
+      "docs/features/F261228940/tasks.json": "0a56961e352425fa70a1716cde45b9bf646ceffbf89fec47ff77d364404c90a7"
+    },
+    "approved": {
+      "source": "goal:G261228333",
+      "time": "2026-12-27T19:13:06+00:00",
+      "revision": "P1",
+      "approval_id": "7947fd85-fc73-46bc-8e6d-f52dd4716095",
+      "content_digest": "a8593ce4ada2aea0f4b3d8ef20b12a22bb57e9352cc54c0c05791cbc6d9a5a5f",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "bdd/F261228972-59347287",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "base": "bdd/F261228972-59347287",
+    "bdd_version": "B3",
+    "approval_id": "7947fd85-fc73-46bc-8e6d-f52dd4716095",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "bdd/F261228972-59347287",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "a8593ce4ada2aea0f4b3d8ef20b12a22bb57e9352cc54c0c05791cbc6d9a5a5f"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261228940-AC001",
+        "F261228940-AC002",
+        "F261228940-AC003",
+        "F261228940-AC004",
+        "F261228940-AC006"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/matching",
+        "-run",
+        "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+      ],
+      "test_paths": [
+        "internal/matching/market_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-27T19:14:08+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "91ca6ece4a5b11357934f12a50297aa2bf710bd7424d075b6fbcb20935c16348",
+        "expected_reason": "市價單尚未實作：被當成價格 0 的限價單掛入委託簿或成交後沒有取消回報",
+        "test_files": {
+          "internal/matching/market_test.go": "c3b8009182d10ec93f43e8c5370fa9908df750a8b61d478048aa9d3e5dae1141"
+        },
+        "production_fingerprint": "a1fe736360e68df4344c6782861fa0747307414022152e7c6cca5f4b23e24615",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T19:14:35+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "438e927755ac1eeaf888ac4a6573cc3071a17a06c4706e7ecf87533b6d99d4db",
+        "source_fingerprint": "68d1193f1efea9dfaa7d2dec8bc45b24e7d9fe5270ca9a0df21259aa17790880"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T19:14:08+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "91ca6ece4a5b11357934f12a50297aa2bf710bd7424d075b6fbcb20935c16348"
+        },
+        {
+          "time": "2026-12-27T19:14:18+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "24c8e6026727457ae8474ddf6fa142f8a60304846914d9a7e5098da1dbf53f5a"
+        },
+        {
+          "time": "2026-12-27T19:14:25+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "af3286cdb8fd759396f54c5426592f208d468771c6e0b419c4851cb4e07b7c6f",
+          "source_fingerprint": "68d1193f1efea9dfaa7d2dec8bc45b24e7d9fe5270ca9a0df21259aa17790880"
+        },
+        {
+          "time": "2026-12-27T19:14:35+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestMarket|TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "438e927755ac1eeaf888ac4a6573cc3071a17a06c4706e7ecf87533b6d99d4db",
+          "source_fingerprint": "68d1193f1efea9dfaa7d2dec8bc45b24e7d9fe5270ca9a0df21259aa17790880"
+        }
+      ],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261228940-AC001",
+        "F261228940-AC002",
+        "F261228940-AC003",
+        "F261228940-AC004",
+        "F261228940-AC005",
+        "F261228940-AC006"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^(TestMarketOrder|TestCancelOrder|TestTrade)$"
+      ],
+      "test_paths": [
+        "api/matching/v1/matching.proto",
+        "api/matching/v1/matching.pb.go",
+        "api/matching/v1/matching_grpc.pb.go",
+        "internal/server/market_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-27T19:15:34+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestMarketOrder|TestCancelOrder|TestTrade)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "ea74654e3e39f99d9368a5857e5256f6e607fe4bc62f73538a4251e091a88935",
+        "expected_reason": "server 尚未處理訂單類型，市價單因沒有價格被回價格無效",
+        "test_files": {
+          "api/matching/v1/matching.pb.go": "94110b7a96b13052a51769a59eeb4dfd61578155f2ac8b5c4ba9e1edc17f22d3",
+          "api/matching/v1/matching.proto": "eafb73aa8760ffc2940fc6b84c7b68ffeec0c7da9361100404b701fc46862c8b",
+          "api/matching/v1/matching_grpc.pb.go": "bf77d5dbdbca2816962ff36f4ecf9768d15697ae8342968e136eade96b8dc313",
+          "internal/server/market_test.go": "a4b51adfed4bbcaf58e4cad89ba57c5742df192a75e1d8f68773c79c112c9e34"
+        },
+        "production_fingerprint": "29093b164cccd2f21815ba5e6df1b47e1e53b78958f0b0553e7062618e24ec9b",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T19:15:57+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestMarketOrder|TestCancelOrder|TestTrade)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "04b9896b688a4af52527d095b8325041c200a1ca0f28c8e49723038fc115087a",
+        "source_fingerprint": "7b89eefe80f2a38c778cbb81e15e1bd7d8ef0d48797484ef2e440f2a57c953df"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T19:15:34+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestMarketOrder|TestCancelOrder|TestTrade)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "ea74654e3e39f99d9368a5857e5256f6e607fe4bc62f73538a4251e091a88935"
+        },
+        {
+          "time": "2026-12-27T19:15:45+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestMarketOrder|TestCancelOrder|TestTrade)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "7eb68b6e2663ab2e56e7f6bc5c2f7952bbb485cafec600d6520648d2e918bb7e",
+          "source_fingerprint": "7b89eefe80f2a38c778cbb81e15e1bd7d8ef0d48797484ef2e440f2a57c953df"
+        },
+        {
+          "time": "2026-12-27T19:15:57+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestMarketOrder|TestCancelOrder|TestTrade)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "04b9896b688a4af52527d095b8325041c200a1ca0f28c8e49723038fc115087a",
+          "source_fingerprint": "7b89eefe80f2a38c778cbb81e15e1bd7d8ef0d48797484ef2e440f2a57c953df"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-27T19:15:06+00:00",
+          "command": [
+            "protoc",
+            "--go_out=.",
+            "--go_opt=paths=source_relative",
+            "--go-grpc_out=.",
+            "--go-grpc_opt=paths=source_relative",
+            "api/matching/v1/matching.proto"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "69fbd2664faa7a04e947e30a30cde16809824aca0192615825e8a4429a75022a",
+          "id": "X01",
+          "changed": [
+            "api/matching/v1/matching.pb.go"
+          ]
+        }
+      ]
+    }
+  },
   "changes": {},
   "history": [
     {
@@ -44,13 +372,127 @@
       "kind": "bdd",
       "revision": "B3",
       "approval_id": "aa783a6a-df53-447e-b49f-4842945c27ca"
+    },
+    {
+      "time": "2026-12-27T19:13:06+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-27T19:13:06+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "7947fd85-fc73-46bc-8e6d-f52dd4716095"
+    },
+    {
+      "time": "2026-12-27T19:14:35+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "efba13cc1122524c11274dfce56250d916f886ab",
+      "base": "b0186523132c00b9eb1b369bc4df87a4bda8ff5b"
+    },
+    {
+      "time": "2026-12-27T19:15:57+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "42c309df92fe9247de8b79b2dd8fc2483e6b2d81",
+      "base": "605911f00e48364dea7cbc8ca28076bba5ec3e5d"
+    },
+    {
+      "time": "2026-12-27T19:16:23+00:00",
+      "event": "finalized",
+      "status": "passed"
     }
   ],
-  "final": {},
-  "status": "draft",
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:15:58+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "7b89eefe80f2a38c778cbb81e15e1bd7d8ef0d48797484ef2e440f2a57c953df"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:16:09+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "fd107ad50e6599225b6a2ba8b8d4dd2f6fb95492f397e50ce8ac3a7e445944d7",
+          "source_fingerprint": "7b89eefe80f2a38c778cbb81e15e1bd7d8ef0d48797484ef2e440f2a57c953df"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:16:11+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "32e788edbb4832f7a979037e53d23677a17d8fe70c7e891476e6202613cc24ee",
+          "source_fingerprint": "7b89eefe80f2a38c778cbb81e15e1bd7d8ef0d48797484ef2e440f2a57c953df"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "7b89eefe80f2a38c778cbb81e15e1bd7d8ef0d48797484ef2e440f2a57c953df",
   "recheck": [],
   "goal": "G261228333",
+  "timeout": 300,
+  "report_digest": "d1e89993c98856ce1f9f18575a71b4f892a4a46ff457db6119427e8f66bdb8f1",
   "schema_version": 2
 }

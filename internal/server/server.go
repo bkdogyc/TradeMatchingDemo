@@ -106,7 +106,7 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 	return nil
 }
 
-// parse 依交易對、方向、價格、數量的順序檢查指令，只回報第一個問題。
+// parse 依交易對、訂單類型、方向、價格、數量的順序檢查指令，只回報第一個問題。
 // 撤單只檢查交易對，目標訂單是否存在由撮合核心判斷。
 // reason 為 UNSPECIFIED 時代表指令有效。
 func (s *Server) parse(command *matchingv1.Command) (order matching.Order, reason matchingv1.RejectReason) {
@@ -119,8 +119,17 @@ func (s *Server) parse(command *matchingv1.Command) (order matching.Order, reaso
 		return order, matchingv1.RejectReason_REJECT_REASON_UNSPECIFIED
 	}
 
-	// 沒有 action 時 newOrder 為 nil，方向讀出來是未指定。
+	// 沒有 action 時 newOrder 為 nil，類型與方向讀出來都是未指定。
 	newOrder := command.GetNewOrder()
+	switch newOrder.GetType() {
+	case matchingv1.OrderType_ORDER_TYPE_UNSPECIFIED, matchingv1.OrderType_ORDER_TYPE_LIMIT:
+		order.Type = matching.TypeLimit
+	case matchingv1.OrderType_ORDER_TYPE_MARKET:
+		order.Type = matching.TypeMarket
+	default:
+		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_ORDER_TYPE
+	}
+
 	switch newOrder.GetSide() {
 	case matchingv1.Side_SIDE_BUY:
 		order.Side = matching.SideBuy
@@ -131,9 +140,16 @@ func (s *Server) parse(command *matchingv1.Command) (order matching.Order, reaso
 	}
 
 	var err error
-	order.Price, err = decimal.Parse(newOrder.GetPrice())
-	if err != nil || order.Price.IsZero() {
-		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
+	if order.Type == matching.TypeMarket {
+		// 市價單不得帶價格，包含 0。
+		if newOrder.GetPrice() != "" {
+			return order, matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
+		}
+	} else {
+		order.Price, err = decimal.Parse(newOrder.GetPrice())
+		if err != nil || order.Price.IsZero() {
+			return order, matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
+		}
 	}
 	order.Quantity, err = decimal.Parse(newOrder.GetQuantity())
 	if err != nil || order.Quantity.IsZero() {

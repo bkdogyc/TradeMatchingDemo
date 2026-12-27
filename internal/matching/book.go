@@ -21,10 +21,12 @@ type OrderType uint8
 const (
 	TypeLimit  OrderType = iota // 限價單
 	TypeCancel                  // 撤單
+	TypeMarket                  // 市價單
 )
 
-// Order 是一張限價單或撤單指令。撤單只使用 ClientRef、Type 與 Target。
-// Book.Submit 假設 Side 有效，Price 與 Quantity 大於 0。
+// Order 是一張限價單、市價單或撤單指令。撤單只使用 ClientRef、Type 與 Target；
+// 市價單忽略 Price。
+// Book.Submit 假設 Side 有效、Quantity 大於 0，限價單的 Price 大於 0。
 type Order struct {
 	ClientRef uint64
 	Type      OrderType
@@ -46,7 +48,8 @@ const (
 
 // Event 是不含指標的回報事件。
 // Accepted 只填 ClientRef 與 OrderID；Trade 填 ClientRef 以外的欄位。
-// Canceled 填 ClientRef、OrderID（被撤銷的訂單）與 Quantity（取消的剩餘數量）；
+// Canceled 填 ClientRef、OrderID（被撤銷的訂單，或未完全成交的市價單）
+// 與 Quantity（取消的剩餘數量）；
 // CancelRejected 只填 ClientRef。
 type Event struct {
 	Kind      EventKind
@@ -113,9 +116,9 @@ type Book struct {
 	orders map[uint64]*resting
 }
 
-// Submit 受理一張訂單並撮合，剩餘數量掛入委託簿。
+// Submit 受理一張訂單並撮合。剩餘數量：限價單掛入委託簿，市價單取消。
 // orderID 由呼叫端指派。事件依發生順序交給 emit，附上該訂單所屬的 sink：
-// 先是受理，之後每筆成交依序是新單與掛單方。
+// 先是受理，之後每筆成交依序是新單與掛單方，最後是市價單的取消。
 func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Event)) {
 	emit(sink, Event{Kind: Accepted, ClientRef: order.ClientRef, OrderID: orderID})
 
@@ -152,7 +155,11 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 		}
 	}
 
-	if !remaining.IsZero() {
+	switch {
+	case remaining.IsZero():
+	case order.Type == TypeMarket:
+		emit(sink, Event{Kind: Canceled, ClientRef: order.ClientRef, OrderID: orderID, Quantity: remaining})
+	default:
 		b.rest(&resting{id: orderID, sink: sink, remaining: remaining, side: order.Side, price: order.Price})
 	}
 }
@@ -170,6 +177,9 @@ func (b *Book) Cancel(target uint64, sink Sink, clientRef uint64, emit func(Sink
 
 // crosses 回報新單能否與價格為 price 的掛單成交。
 func crosses(order Order, price decimal.Decimal) bool {
+	if order.Type == TypeMarket {
+		return true
+	}
 	if order.Side == SideBuy {
 		return order.Price.Cmp(price) >= 0
 	}
