@@ -227,6 +227,11 @@
       "task": "T01",
       "commit": "2f6e4028e3792e4d09d6f498180cf0519553204a",
       "base": "c6dc9fc586fb937dfc524e051fe4fe152325e38f"
+    },
+    {
+      "time": "2026-12-27T22:32:24+00:00",
+      "event": "finalized",
+      "status": "passed"
     }
   ],
   "final": {
@@ -236,9 +241,22 @@
         "vet",
         "./..."
       ],
-      "runs": [],
+      "runs": [
+        {
+          "time": "2026-12-27T22:31:49+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea"
+        }
+      ],
       "failures": 0,
-      "passed": false
+      "passed": true
     },
     "V02": {
       "cmd": [
@@ -249,9 +267,25 @@
         "1",
         "./..."
       ],
-      "runs": [],
+      "runs": [
+        {
+          "time": "2026-12-27T22:32:00+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "60e6e889933e7516c49cb75af24c94f4c8838b6e055155dabc55b088166042db",
+          "source_fingerprint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea"
+        }
+      ],
       "failures": 0,
-      "passed": false
+      "passed": true
     },
     "V03": {
       "cmd": [
@@ -261,16 +295,32 @@
         "-count=1",
         "./internal/..."
       ],
-      "runs": [],
+      "runs": [
+        {
+          "time": "2026-12-27T22:32:10+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "33ab8da9f8ab9e92d6f573d759cc699373adc3877ddc4269efbb101b257493a7",
+          "source_fingerprint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea"
+        }
+      ],
       "failures": 0,
-      "passed": false
+      "passed": true
     }
   },
-  "status": "pending",
+  "status": "passed",
   "current": null,
   "checkpoint": "fa149495a8b0fc82ffb2b1e80a09e651edcbd67eb8a446511521802da21eafea",
   "recheck": [],
   "goal": "G261228827",
   "timeout": 300,
+  "report_digest": "66a6b1f12ea2091c77b586d18c01cac835dd948ef5f29840da164513e001c87d",
   "schema_version": 2
 }
