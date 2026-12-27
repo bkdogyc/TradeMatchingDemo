@@ -1,0 +1,60 @@
+{
+  "timeout_seconds": 300,
+  "adrs": [],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false},
+    {"id": "X02", "command": ["go", "mod", "tidy"], "writes": ["go.mod", "go.sum"], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "deps": [],
+      "scenarios": ["F261228962-AC014", "F261228962-AC016", "F261228962-AC017", "F261228962-AC018", "F261228962-AC019"],
+      "mode": "new",
+      "test_paths": ["go.mod", "internal/decimal/decimal_test.go"],
+      "test": ["go", "test", "-count=1", "./internal/decimal", "-run", "^TestDecimal$"],
+      "write_paths": ["go.mod", "internal/decimal/decimal.go"]
+    },
+    {
+      "id": "T02",
+      "deps": ["T01"],
+      "scenarios": ["F261228962-AC001", "F261228962-AC002", "F261228962-AC003", "F261228962-AC004", "F261228962-AC005", "F261228962-AC006", "F261228962-AC007", "F261228962-AC014", "F261228962-AC015", "F261228962-AC016", "F261228962-AC017", "F261228962-AC018", "F261228962-AC019"],
+      "mode": "new",
+      "test_paths": ["internal/matching/book_test.go"],
+      "test": ["go", "test", "-count=1", "./internal/matching", "-run", "^TestBook$"],
+      "write_paths": ["internal/matching/book.go"]
+    },
+    {
+      "id": "T03",
+      "deps": ["T02"],
+      "scenarios": ["F261228962-AC008", "F261228962-AC011"],
+      "mode": "new",
+      "test_paths": ["internal/matching/engine_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/matching", "-run", "^TestEngine$"],
+      "write_paths": ["internal/matching/engine.go", "internal/matching/book.go"]
+    },
+    {
+      "id": "T04",
+      "deps": ["T03"],
+      "scenarios": ["F261228962-AC001", "F261228962-AC002", "F261228962-AC003", "F261228962-AC004", "F261228962-AC005", "F261228962-AC006", "F261228962-AC007", "F261228962-AC008", "F261228962-AC009", "F261228962-AC010", "F261228962-AC012", "F261228962-AC014", "F261228962-AC015", "F261228962-AC016", "F261228962-AC017", "F261228962-AC018", "F261228962-AC019"],
+      "mode": "new",
+      "test_paths": ["go.mod", "go.sum", "api/matching/v1/matching.proto", "api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go", "internal/server/server_test.go"],
+      "test": ["go", "test", "-count=1", "./internal/server", "-run", "^TestTrade$"],
+      "write_paths": ["go.mod", "go.sum", "api/matching/v1/matching.proto", "api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go", "internal/server/server.go", "internal/server/session.go"]
+    },
+    {
+      "id": "T05",
+      "deps": ["T04"],
+      "scenarios": ["F261228962-AC001", "F261228962-AC011", "F261228962-AC013"],
+      "mode": "new",
+      "test_paths": ["internal/server/stream_test.go", "cmd/matching/main_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./...", "-run", "^(TestSlowStreamIsTerminated|TestConcurrentStreams|TestRun)$"],
+      "write_paths": ["internal/server/server.go", "internal/server/session.go", "cmd/matching/main.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ]
+}

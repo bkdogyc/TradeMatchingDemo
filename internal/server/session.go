@@ -1,0 +1,146 @@
+package server
+
+import (
+	"sync"
+
+	matchingv1 "tradematching/api/matching/v1"
+	"tradematching/internal/matching"
+)
+
+// maxReportsPerResponse 限制單一訊息的回報數，避免超過 gRPC 預設的 4 MB 上限。
+const maxReportsPerResponse = 1024
+
+// defaultMaxPendingReports 是每條串流待送回報的預設上限。
+const defaultMaxPendingReports = 262144
+
+// report 是一筆待送回報。reason 不為 UNSPECIFIED 時是拒絕回報，
+// 只使用 event.ClientRef；否則內容來自撮合事件。
+type report struct {
+	symbol string
+	event  matching.Event
+	reason matchingv1.RejectReason
+}
+
+// session 是一條串流的待送回報佇列，實作 matching.Sink。
+type session struct {
+	// ready 在佇列有新回報時收到通知。
+	ready chan struct{}
+	// overflow 在待送回報超過 limit 時關閉。
+	overflow chan struct{}
+	limit    int
+
+	mu      sync.Mutex
+	pending []report
+	// closed 之後的回報直接捨棄。
+	closed bool
+}
+
+func newSession(limit int) *session {
+	return &session{ready: make(chan struct{}, 1), overflow: make(chan struct{}), limit: limit}
+}
+
+// Deliver 複製事件到佇列，不阻塞撮合。
+func (s *session) Deliver(symbol string, events []matching.Event) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return
+	}
+	for _, event := range events {
+		s.pending = append(s.pending, report{symbol: symbol, event: event})
+	}
+	s.queued()
+}
+
+func (s *session) reject(clientRef uint64, symbol string, reason matchingv1.RejectReason) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return
+	}
+	s.pending = append(s.pending, report{symbol: symbol, event: matching.Event{ClientRef: clientRef}, reason: reason})
+	s.queued()
+}
+
+// queued 在加入回報後呼叫，呼叫時須持有 mu。超過上限時丟棄佇列並標記溢出，
+// 否則通知傳送端。
+func (s *session) queued() {
+	if len(s.pending) > s.limit {
+		s.closed = true
+		s.pending = nil
+		close(s.overflow)
+		return
+	}
+	select {
+	case s.ready <- struct{}{}:
+	default:
+	}
+}
+
+// close 丟棄待送回報。仍在委託簿中的掛單之後成交時，回報直接捨棄。
+func (s *session) close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.closed = true
+	s.pending = nil
+}
+
+func (s *session) take() []report {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	pending := s.pending
+	s.pending = nil
+	return pending
+}
+
+// send 持續把佇列中的回報寫到串流，直到串流取消或傳送失敗。
+func (s *session) send(stream tradeStream) error {
+	for {
+		select {
+		case <-stream.Context().Done():
+			return nil
+		case <-s.ready:
+		}
+
+		for pending := s.take(); len(pending) > 0; {
+			batch := pending[:min(len(pending), maxReportsPerResponse)]
+			pending = pending[len(batch):]
+
+			response := &matchingv1.TradeResponse{Reports: make([]*matchingv1.Report, len(batch))}
+			for i, r := range batch {
+				response.Reports[i] = r.message()
+			}
+			if err := stream.Send(response); err != nil {
+				return err
+			}
+		}
+	}
+}
+
+func (r report) message() *matchingv1.Report {
+	message := &matchingv1.Report{Symbol: r.symbol, OrderId: r.event.OrderID}
+	switch {
+	case r.reason != matchingv1.RejectReason_REJECT_REASON_UNSPECIFIED:
+		message.ClientRef = r.event.ClientRef
+		message.Event = &matchingv1.Report_Rejected{Rejected: &matchingv1.Rejected{Reason: r.reason}}
+	case r.event.Kind == matching.Accepted:
+		message.ClientRef = r.event.ClientRef
+		message.Event = &matchingv1.Report_Accepted{Accepted: &matchingv1.Accepted{}}
+	case r.event.Kind == matching.Canceled:
+		message.ClientRef = r.event.ClientRef
+		message.Event = &matchingv1.Report_Canceled{Canceled: &matchingv1.Canceled{Quantity: r.event.Quantity.String()}}
+	case r.event.Kind == matching.CancelRejected:
+		message.ClientRef = r.event.ClientRef
+		message.Event = &matchingv1.Report_Rejected{Rejected: &matchingv1.Rejected{
+			Reason: matchingv1.RejectReason_REJECT_REASON_ORDER_NOT_FOUND,
+		}}
+	default:
+		message.Event = &matchingv1.Report_Trade{Trade: &matchingv1.TradeFill{
+			TradeId:   r.event.TradeID,
+			Price:     r.event.Price.String(),
+			Quantity:  r.event.Quantity.String(),
+			Remaining: r.event.Remaining.String(),
+		}}
+	}
+	return message
+}

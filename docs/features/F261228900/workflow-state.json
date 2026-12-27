@@ -6,12 +6,147 @@
       "docs/features/F261228900/requirements.md": "39528922af8f619d4ef412acd13eb80bc9cdb50cba3cb9eb7dd15e81e0813758",
       "docs/features/F261228900/acceptance.feature": "f2badb95d89bd21f0f65acc0658623adaab694011989893afb0203b4721c52c0"
     },
-    "approved": null,
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-27T18:46:50+00:00",
+      "revision": "B3",
+      "approval_id": "3df946e1-62bf-45d4-bba4-bde52b153e36",
+      "content_digest": "fdc8a2993657e7aeffd8ae02a60ddc1d1e9a9d1871814861a8ea07803c7d374d"
+    },
     "approval_id": "3df946e1-62bf-45d4-bba4-bde52b153e36",
     "content_digest": "fdc8a2993657e7aeffd8ae02a60ddc1d1e9a9d1871814861a8ea07803c7d374d"
   },
-  "plan": null,
-  "tasks": {},
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261228900/plan.md": "90774b6ed0f20975fa64b81bb96eaadaf962b521f408daacf56fac77cc0717ab",
+      "docs/features/F261228900/tasks.json": "db4e8f62cf8e69dd35a6b11621c28fabaae109a8cccd437b6aae474c684e0e88"
+    },
+    "approved": {
+      "source": "goal:G261228333",
+      "time": "2026-12-27T19:03:46+00:00",
+      "revision": "P1",
+      "approval_id": "14a1714f-4a3d-4d1a-b5bb-6fb444fecd6e",
+      "content_digest": "634a6cb0ebd25054c2f1bf2a621dbfa84ee1460c1f1255225bcfe08722d1242d",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "bdd/F261228962-5c0e2220",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "base": "bdd/F261228962-5c0e2220",
+    "bdd_version": "B3",
+    "approval_id": "14a1714f-4a3d-4d1a-b5bb-6fb444fecd6e",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "bdd/F261228962-5c0e2220",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "634a6cb0ebd25054c2f1bf2a621dbfa84ee1460c1f1255225bcfe08722d1242d"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261228900-AC001",
+        "F261228900-AC002"
+      ],
+      "mode": "existing",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./test/perf",
+        "-run",
+        "^(TestThroughput|TestLoadCorrectness)$"
+      ],
+      "test_paths": [
+        "test/perf/throughput_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": null,
+      "green": {
+        "time": "2026-12-27T19:05:33+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^(TestThroughput|TestLoadCorrectness)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "95b24c9a6f3f6449625a0dd3be6890b642d0223dfdd25f84acf4f19f0c44a8c7",
+        "source_fingerprint": "2358f8a49bb2bb4bdee075af787a3f4327a2fddcf9e29c620661f77dc6c88574"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T19:05:22+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^(TestThroughput|TestLoadCorrectness)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e7d87ce1cc9bbbc40f2a631ec24880931c7eefbe3cf733a0a0d6f6c8f9719088",
+          "source_fingerprint": "2358f8a49bb2bb4bdee075af787a3f4327a2fddcf9e29c620661f77dc6c88574"
+        },
+        {
+          "time": "2026-12-27T19:05:33+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^(TestThroughput|TestLoadCorrectness)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "95b24c9a6f3f6449625a0dd3be6890b642d0223dfdd25f84acf4f19f0c44a8c7",
+          "source_fingerprint": "2358f8a49bb2bb4bdee075af787a3f4327a2fddcf9e29c620661f77dc6c88574"
+        }
+      ],
+      "failures": 0
+    }
+  },
   "changes": {},
   "history": [
     {
@@ -31,13 +166,127 @@
       "event": "published",
       "kind": "bdd",
       "revision": "B3"
+    },
+    {
+      "time": "2026-12-27T18:46:50+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B3",
+      "approval_id": "3df946e1-62bf-45d4-bba4-bde52b153e36"
+    },
+    {
+      "time": "2026-12-27T19:03:46+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-27T19:03:46+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "14a1714f-4a3d-4d1a-b5bb-6fb444fecd6e"
+    },
+    {
+      "time": "2026-12-27T19:05:33+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "67a137e3380184d8940d1ea0cbc7bf14064cb631",
+      "base": "0b0fd5081d9fb0706e7df9d80a5d4cf1bad8ce2e"
+    },
+    {
+      "time": "2026-12-27T19:06:02+00:00",
+      "event": "finalized",
+      "status": "passed"
     }
   ],
-  "final": {},
-  "status": "draft",
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:05:33+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "2358f8a49bb2bb4bdee075af787a3f4327a2fddcf9e29c620661f77dc6c88574"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:05:44+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "7cc0fc1bc3c951010ac24afe5f92450a1d44f977a95fa68495f9daacf38b8bf7",
+          "source_fingerprint": "2358f8a49bb2bb4bdee075af787a3f4327a2fddcf9e29c620661f77dc6c88574"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:05:47+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "5963f57c53449a59a8c60bfa96cf5496e527e41e6cc8ae1e0210a0b6515e30c9",
+          "source_fingerprint": "2358f8a49bb2bb4bdee075af787a3f4327a2fddcf9e29c620661f77dc6c88574"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "2358f8a49bb2bb4bdee075af787a3f4327a2fddcf9e29c620661f77dc6c88574",
   "recheck": [],
   "goal": "G261228333",
+  "timeout": 300,
+  "report_digest": "fcdce918f047dbef2f4a940482aad30aee0b912ab7a11529f637ceb82b35aaa2",
   "schema_version": 2
 }

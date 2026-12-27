@@ -6,12 +6,333 @@
       "docs/features/F261228972/requirements.md": "96705412a2a5782e0cd82ad5be603a89ffc3949f5c6e054f3343f1dc187e6cff",
       "docs/features/F261228972/acceptance.feature": "f6998fa174ecc18e274bc3659b61dd9335a963d3d1075c8611e71f220648bf27"
     },
-    "approved": null,
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-27T18:46:50+00:00",
+      "revision": "B3",
+      "approval_id": "3d331bc7-909b-4b9f-81bf-194ef4bb2e0a",
+      "content_digest": "4fd95e4fb8138f6ea6d64592cb2433c1356413ab6add8f42988c8d8f18b6a989"
+    },
     "approval_id": "3d331bc7-909b-4b9f-81bf-194ef4bb2e0a",
     "content_digest": "4fd95e4fb8138f6ea6d64592cb2433c1356413ab6add8f42988c8d8f18b6a989"
   },
-  "plan": null,
-  "tasks": {},
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261228972/plan.md": "cdc04fcc7a6a8ea87a6c3c8d34ec3f18e83a8fa51a057d57f9681e0018c02090",
+      "docs/features/F261228972/tasks.json": "4e161105400e4bae8071c2960cbdd8dad83358fd2567d68edc81ea64d2c11a82"
+    },
+    "approved": {
+      "source": "goal:G261228333",
+      "time": "2026-12-27T19:07:51+00:00",
+      "revision": "P1",
+      "approval_id": "e156e354-eac4-4b54-9346-f338ef979033",
+      "content_digest": "58e89640ed31146831004a8dda53920ee7f6574c9ad021205e5f340e868f5c59",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "bdd/F261228900-57ed757a",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "base": "bdd/F261228900-57ed757a",
+    "bdd_version": "B3",
+    "approval_id": "e156e354-eac4-4b54-9346-f338ef979033",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "bdd/F261228900-57ed757a",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "58e89640ed31146831004a8dda53920ee7f6574c9ad021205e5f340e868f5c59"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261228972-AC001",
+        "F261228972-AC002",
+        "F261228972-AC003",
+        "F261228972-AC004",
+        "F261228972-AC006",
+        "F261228972-AC007"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/matching",
+        "-run",
+        "^(TestCancel|TestBook|TestEngine)$"
+      ],
+      "test_paths": [
+        "internal/matching/cancel_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-27T19:08:45+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "b33aab9a41cb1436ee845d392a2bfbb48c4f36850fb6798f460dcf7d344f8d7b",
+        "expected_reason": "Canceled、CancelRejected、TypeCancel、Order.Target、Book.Cancel 與 Book.orders 尚未實作",
+        "test_files": {
+          "internal/matching/cancel_test.go": "a43756b557daa4614c0251a73391ee8aa2b390fe891360e755027062b208546d"
+        },
+        "production_fingerprint": "6ad1ecb77ee561429ea51b14a8d247e1730f75b53656bf1077243933449090cc",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T19:09:27+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "8ab3e8456df74e44354cb01c602938fbeca75e22c4b2882269d7e2f0a8d5ce72",
+        "source_fingerprint": "cad323d9cf6d6723b372af1cd480554e084b2df8cde00d56c181055a6d84bec1"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T19:08:45+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "b33aab9a41cb1436ee845d392a2bfbb48c4f36850fb6798f460dcf7d344f8d7b"
+        },
+        {
+          "time": "2026-12-27T19:09:18+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "ae4b5aaaaafdb6e2df5f5abfc20226e53fd66e47cfa9edb93017e10b56728e34",
+          "source_fingerprint": "cad323d9cf6d6723b372af1cd480554e084b2df8cde00d56c181055a6d84bec1"
+        },
+        {
+          "time": "2026-12-27T19:09:27+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "8ab3e8456df74e44354cb01c602938fbeca75e22c4b2882269d7e2f0a8d5ce72",
+          "source_fingerprint": "cad323d9cf6d6723b372af1cd480554e084b2df8cde00d56c181055a6d84bec1"
+        }
+      ],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261228972-AC001",
+        "F261228972-AC002",
+        "F261228972-AC003",
+        "F261228972-AC004",
+        "F261228972-AC005",
+        "F261228972-AC006",
+        "F261228972-AC007"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^(TestCancelOrder|TestTrade)$"
+      ],
+      "test_paths": [
+        "api/matching/v1/matching.proto",
+        "api/matching/v1/matching.pb.go",
+        "api/matching/v1/matching_grpc.pb.go",
+        "internal/server/cancel_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-27T19:10:36+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestCancelOrder|TestTrade)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "aa02c84508d4178f087f0af6f614e2fc89ac8fc6e261e15f768a47a51a8d129d",
+        "expected_reason": "server 尚未處理 cancel_order，撤單指令以方向無效被拒絕",
+        "test_files": {
+          "api/matching/v1/matching.pb.go": "6bbcdb7ae555c2a99656a8a90115e0bb3f3b1e12a927ebd6e89c9dd86aa2f48a",
+          "api/matching/v1/matching.proto": "5220b5638f16b783cc4e373d7dece83092404c5c11492ee7808cbe4dcfb14d55",
+          "api/matching/v1/matching_grpc.pb.go": "bf77d5dbdbca2816962ff36f4ecf9768d15697ae8342968e136eade96b8dc313",
+          "internal/server/cancel_test.go": "dca86d159cc3f5d3d108050e941b1280aaf1fe7af28c77f948be6c7edb9b834f"
+        },
+        "production_fingerprint": "fe524ed7d470aa90a1c96cd4972f54610a3b7c00acd15057164eb9d547fb4616",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T19:10:59+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestCancelOrder|TestTrade)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "c4c2ce484eb2862c15be4d11b20188618bad6f1c56ed0b1f8f6197f5461d7170",
+        "source_fingerprint": "448c39a668c93ee5b7a8c3f29fb01a6d81c776aa5f6950571b48611fb1b0537e"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T19:10:36+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestCancelOrder|TestTrade)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "aa02c84508d4178f087f0af6f614e2fc89ac8fc6e261e15f768a47a51a8d129d"
+        },
+        {
+          "time": "2026-12-27T19:10:47+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestCancelOrder|TestTrade)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "63c8bac2a5c5c3118cc9ab759fe0a24b439fec0751d732de3a7619f1411405c3",
+          "source_fingerprint": "448c39a668c93ee5b7a8c3f29fb01a6d81c776aa5f6950571b48611fb1b0537e"
+        },
+        {
+          "time": "2026-12-27T19:10:59+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestCancelOrder|TestTrade)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "c4c2ce484eb2862c15be4d11b20188618bad6f1c56ed0b1f8f6197f5461d7170",
+          "source_fingerprint": "448c39a668c93ee5b7a8c3f29fb01a6d81c776aa5f6950571b48611fb1b0537e"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-27T19:10:12+00:00",
+          "command": [
+            "protoc",
+            "--go_out=.",
+            "--go_opt=paths=source_relative",
+            "--go-grpc_out=.",
+            "--go-grpc_opt=paths=source_relative",
+            "api/matching/v1/matching.proto"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "d30414491b467c6d546a0d589a5eec94e4949b5467008d4b65b2f2ee68c6f0c8",
+          "id": "X01",
+          "changed": [
+            "api/matching/v1/matching.pb.go"
+          ]
+        }
+      ]
+    }
+  },
   "changes": {},
   "history": [
     {
@@ -31,13 +352,134 @@
       "event": "published",
       "kind": "bdd",
       "revision": "B3"
+    },
+    {
+      "time": "2026-12-27T18:46:50+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B3",
+      "approval_id": "3d331bc7-909b-4b9f-81bf-194ef4bb2e0a"
+    },
+    {
+      "time": "2026-12-27T19:07:51+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-27T19:07:51+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "e156e354-eac4-4b54-9346-f338ef979033"
+    },
+    {
+      "time": "2026-12-27T19:09:27+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "4052a0528cb0fc95882f5478562da8b58e9dc913",
+      "base": "a2359fda8939553bc424f46236c804277543bb1f"
+    },
+    {
+      "time": "2026-12-27T19:10:59+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "cb025d63adffc749442df78fc946e9cf59029575",
+      "base": "4f9ee4be89bbc9bce63da3f0482db119f5adc292"
+    },
+    {
+      "time": "2026-12-27T19:11:27+00:00",
+      "event": "finalized",
+      "status": "passed"
     }
   ],
-  "final": {},
-  "status": "draft",
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:11:00+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "448c39a668c93ee5b7a8c3f29fb01a6d81c776aa5f6950571b48611fb1b0537e"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:11:11+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "36fd6473088182aad2d06d858c9f8d8c179cb71f31ff915e8a3d7bb368625783",
+          "source_fingerprint": "448c39a668c93ee5b7a8c3f29fb01a6d81c776aa5f6950571b48611fb1b0537e"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T19:11:14+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "6096490467f6ad3130fb6e3203ac85538372d612401550e5b94c2241d5949e27",
+          "source_fingerprint": "448c39a668c93ee5b7a8c3f29fb01a6d81c776aa5f6950571b48611fb1b0537e"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "448c39a668c93ee5b7a8c3f29fb01a6d81c776aa5f6950571b48611fb1b0537e",
   "recheck": [],
   "goal": "G261228333",
+  "timeout": 300,
+  "report_digest": "1f745845294529c064e4c9e36626c02c17abd197c7f674a54f4160e5f1ba7fe7",
   "schema_version": 2
 }

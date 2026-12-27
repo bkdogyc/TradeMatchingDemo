@@ -1,0 +1,21 @@
+{
+  "timeout_seconds": 300,
+  "adrs": [],
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "deps": [],
+      "scenarios": ["F261228900-AC001", "F261228900-AC002"],
+      "mode": "existing",
+      "test_paths": ["test/perf/throughput_test.go"],
+      "test": ["go", "test", "-count=1", "./test/perf", "-run", "^(TestThroughput|TestLoadCorrectness)$"],
+      "write_paths": ["test/perf/throughput_test.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ]
+}

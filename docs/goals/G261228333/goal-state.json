@@ -38,6 +38,11 @@
       }
     }
   },
-  "approved": null,
+  "approved": {
+    "source": "UserPromptSubmit",
+    "time": "2026-12-27T18:46:50+00:00",
+    "approval_id": "6abfff00-1b7f-4cd2-b7a2-4c8f4f7ec4cd",
+    "content_digest": "b08c61aafea7c3dca3112bd1302ba74ecc848fea2f379293ab758c163d50d963"
+  },
   "content_digest": "b08c61aafea7c3dca3112bd1302ba74ecc848fea2f379293ab758c163d50d963"
 }
