@@ -1,0 +1,25 @@
+{
+  "title": "超長交易對名稱不再耗盡記憶體",
+  "timeout_seconds": 300,
+  "adrs": [],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "fix: 拒絕回報不再附上超過 64 位元組的未知交易對名稱",
+      "deps": [],
+      "scenarios": ["F261228995-AC001", "F261228995-AC002", "F261228995-AC003", "F261228995-AC004"],
+      "mode": "new",
+      "test_paths": ["internal/server/symbol_test.go", "internal/server/server_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^(TestLongSymbol|TestTrade|TestCancelOrder)$"],
+      "write_paths": ["internal/server/server.go", "api/matching/v1/matching.proto", "api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ]
+}
