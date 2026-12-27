@@ -6,12 +6,242 @@
       "docs/features/F261228962/requirements.md": "a75d059d65ff1544d51d87c48fe2067d02d2c406cc6ce64285fa739fcd74b823",
       "docs/features/F261228962/acceptance.feature": "c7537724621bbdfa08ea5751039538920bc7fc41e0d7cbb23bb61dcc10089b8a"
     },
-    "approved": null,
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-27T18:46:50+00:00",
+      "revision": "B3",
+      "approval_id": "8de7cae7-40b4-4b0f-85b1-9282c5fbd246",
+      "content_digest": "92ea6116db9204fb55536c33588e2579e0b4d6f5947f8542b822746b74009987"
+    },
     "approval_id": "8de7cae7-40b4-4b0f-85b1-9282c5fbd246",
     "content_digest": "92ea6116db9204fb55536c33588e2579e0b4d6f5947f8542b822746b74009987"
   },
-  "plan": null,
-  "tasks": {},
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261228962/plan.md": "f8c00c49eac088766544556f2ce975ca1f843fc9d8f6fbe13c0c3783bd4312fd",
+      "docs/features/F261228962/tasks.json": "405cdc50ce024496343995a0a158c7a5baaa6e9b223fe5e70d5fb964688ced48"
+    },
+    "approved": {
+      "source": "goal:G261228333",
+      "time": "2026-12-27T18:48:53+00:00",
+      "revision": "P1",
+      "approval_id": "804bba35-62f6-4fb2-ab75-a91916e44fb6",
+      "content_digest": "99dd207062462d50f1761ab97f1d28bed4640289d30f04a7d2bfcd4e2aba2241",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "main",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "bdd_version": "B3",
+    "approval_id": "804bba35-62f6-4fb2-ab75-a91916e44fb6",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "main",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "99dd207062462d50f1761ab97f1d28bed4640289d30f04a7d2bfcd4e2aba2241"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261228962-AC014",
+        "F261228962-AC016",
+        "F261228962-AC017",
+        "F261228962-AC018",
+        "F261228962-AC019"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./internal/decimal",
+        "-run",
+        "^TestDecimal$"
+      ],
+      "test_paths": [
+        "internal/decimal/decimal_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261228962-AC001",
+        "F261228962-AC002",
+        "F261228962-AC003",
+        "F261228962-AC004",
+        "F261228962-AC005",
+        "F261228962-AC006",
+        "F261228962-AC007",
+        "F261228962-AC014",
+        "F261228962-AC015",
+        "F261228962-AC016",
+        "F261228962-AC017",
+        "F261228962-AC018",
+        "F261228962-AC019"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./internal/matching",
+        "-run",
+        "^TestBook$"
+      ],
+      "test_paths": [
+        "internal/matching/book_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    },
+    "T03": {
+      "deps": [
+        "T02"
+      ],
+      "scenarios": [
+        "F261228962-AC008",
+        "F261228962-AC011"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/matching",
+        "-run",
+        "^TestEngine$"
+      ],
+      "test_paths": [
+        "internal/matching/engine_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    },
+    "T04": {
+      "deps": [
+        "T03"
+      ],
+      "scenarios": [
+        "F261228962-AC001",
+        "F261228962-AC002",
+        "F261228962-AC003",
+        "F261228962-AC004",
+        "F261228962-AC005",
+        "F261228962-AC006",
+        "F261228962-AC007",
+        "F261228962-AC008",
+        "F261228962-AC009",
+        "F261228962-AC010",
+        "F261228962-AC012",
+        "F261228962-AC014",
+        "F261228962-AC015",
+        "F261228962-AC016",
+        "F261228962-AC017",
+        "F261228962-AC018",
+        "F261228962-AC019"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^TestTrade$"
+      ],
+      "test_paths": [
+        "internal/server/server_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    },
+    "T05": {
+      "deps": [
+        "T04"
+      ],
+      "scenarios": [
+        "F261228962-AC001",
+        "F261228962-AC011",
+        "F261228962-AC013"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./...",
+        "-run",
+        "^(TestSlowStreamIsTerminated|TestConcurrentStreams|TestRun)$"
+      ],
+      "test_paths": [
+        "internal/server/stream_test.go",
+        "cmd/matching/main_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    }
+  },
   "changes": {},
   "history": [
     {
@@ -31,13 +261,70 @@
       "event": "published",
       "kind": "bdd",
       "revision": "B3"
+    },
+    {
+      "time": "2026-12-27T18:46:50+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B3",
+      "approval_id": "8de7cae7-40b4-4b0f-85b1-9282c5fbd246"
+    },
+    {
+      "time": "2026-12-27T18:48:52+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-27T18:48:53+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "804bba35-62f6-4fb2-ab75-a91916e44fb6"
     }
   ],
-  "final": {},
-  "status": "draft",
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    }
+  },
+  "status": "pending",
   "current": null,
   "checkpoint": null,
   "recheck": [],
   "goal": "G261228333",
+  "timeout": 300,
   "schema_version": 2
 }

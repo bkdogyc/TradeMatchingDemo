@@ -6,7 +6,13 @@
       "docs/features/F261228940/requirements.md": "3e81a8aca8a193012fe51b41e31e55c6c4689b11b07ec42ffce4e64d45e5e793",
       "docs/features/F261228940/acceptance.feature": "f1e6fed853f52599eee25ceb8768923ef9475b218d543ec9a435f673d7e0fb4c"
     },
-    "approved": null,
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-27T18:46:50+00:00",
+      "revision": "B3",
+      "approval_id": "aa783a6a-df53-447e-b49f-4842945c27ca",
+      "content_digest": "65376630d1fe756e26e998ace60a4a00ffa152c63953127f16cee7d18509f329"
+    },
     "approval_id": "aa783a6a-df53-447e-b49f-4842945c27ca",
     "content_digest": "65376630d1fe756e26e998ace60a4a00ffa152c63953127f16cee7d18509f329"
   },
@@ -31,6 +37,13 @@
       "event": "published",
       "kind": "bdd",
       "revision": "B3"
+    },
+    {
+      "time": "2026-12-27T18:46:50+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B3",
+      "approval_id": "aa783a6a-df53-447e-b49f-4842945c27ca"
     }
   ],
   "final": {},
