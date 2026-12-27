@@ -1,7 +1,12 @@
 package server
 
 import (
+	"context"
 	"sync"
+	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	matchingv1 "tradematching/api/matching/v1"
 	"tradematching/internal/matching"
@@ -12,6 +17,9 @@ const maxReportsPerResponse = 1024
 
 // defaultMaxPendingReports 是每條串流待送回報的預設上限。
 const defaultMaxPendingReports = 262144
+
+// defaultStallTimeout 是暫停期間沒有任何回報送出時，中斷串流前的預設等待時間。
+const defaultStallTimeout = 10 * time.Second
 
 // report 是一筆待送回報。reason 不為 UNSPECIFIED 時是拒絕回報，
 // 只使用 event.ClientRef；否則內容來自撮合事件。
@@ -27,7 +35,10 @@ type session struct {
 	ready chan struct{}
 	// overflow 在待送回報超過 limit 時關閉。
 	overflow chan struct{}
+	// progress 在一批回報送出後收到通知。
+	progress chan struct{}
 	limit    int
+	stall    time.Duration
 
 	mu      sync.Mutex
 	pending []report
@@ -37,8 +48,47 @@ type session struct {
 	closed bool
 }
 
-func newSession(limit int) *session {
-	return &session{ready: make(chan struct{}, 1), overflow: make(chan struct{}), limit: limit}
+func newSession(limit int, stall time.Duration) *session {
+	return &session{
+		ready:    make(chan struct{}, 1),
+		overflow: make(chan struct{}),
+		progress: make(chan struct{}, 1),
+		limit:    limit,
+		stall:    stall,
+	}
+}
+
+// wait 等到待送回報低於暫停門檻，回傳剩餘額度。門檻保留 1/8 的上限給其他串流
+// 造成的成交，以及最後一張訂單的超出量。連續 stall 沒有任何回報送出、或串流的
+// 回報已被丟棄時回傳 ResourceExhausted。只由接收端的 goroutine 呼叫。
+func (s *session) wait(ctx context.Context) (int, error) {
+	high := s.limit - s.limit/8
+	var stalled *time.Timer
+	for {
+		s.mu.Lock()
+		room, closed := high-len(s.pending)-s.sending, s.closed
+		s.mu.Unlock()
+		// 溢出會清空佇列，必須先檢查，否則會誤判為有額度。
+		if closed {
+			return 0, status.Error(codes.ResourceExhausted, "待送回報超過上限")
+		}
+		if room > 0 {
+			return room, nil
+		}
+
+		if stalled == nil {
+			stalled = time.NewTimer(s.stall)
+			defer stalled.Stop()
+		}
+		select {
+		case <-s.progress:
+			stalled.Reset(s.stall)
+		case <-stalled.C:
+			return 0, status.Error(codes.ResourceExhausted, "客戶端停止讀取回報")
+		case <-ctx.Done():
+			return 0, ctx.Err()
+		}
+	}
 }
 
 // Deliver 複製事件到佇列，不阻塞撮合。
@@ -92,6 +142,12 @@ func (s *session) close() {
 func (s *session) take() []report {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.sending > 0 {
+		select {
+		case s.progress <- struct{}{}:
+		default:
+		}
+	}
 	n := min(len(s.pending), maxReportsPerResponse)
 	batch := s.pending[:n]
 	s.pending = s.pending[n:]

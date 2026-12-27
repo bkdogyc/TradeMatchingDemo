@@ -66,7 +66,8 @@ func TestSlowStreamIsTerminated(t *testing.T) {
 		batchSize = 500
 		window    = 64 << 10
 	)
-	s, address := startWith(t, server.Config{MaxPendingReports: limit})
+	// 慢速串流先暫停處理指令，停止讀取滿 StallTimeout 後中斷；縮短期限以配合本測試。
+	s, address := startWith(t, server.Config{MaxPendingReports: limit, StallTimeout: time.Second})
 
 	// 慢速串流使用獨立連線與固定的接收視窗，讓流量控制確實生效。
 	slowService := &service{client: dial(t, address,
@@ -108,7 +109,7 @@ func TestSlowStreamIsTerminated(t *testing.T) {
 		case <-s.ended:
 			terminated = true
 		case <-deadline:
-			t.Fatal("待送回報超過上限後，server 沒有中斷慢速串流")
+			t.Fatal("停止讀取後，server 沒有中斷慢速串流")
 		case <-time.After(10 * time.Millisecond):
 		}
 	}
