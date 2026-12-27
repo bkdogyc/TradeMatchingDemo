@@ -1,0 +1,118 @@
+package matching
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sync"
+)
+
+// queueCapacity 是每個交易對可排隊等待撮合的批次數。
+const queueCapacity = 1024
+
+var (
+	errClosed        = errors.New("matching: 引擎已關閉")
+	errUnknownSymbol = errors.New("matching: 未知的交易對")
+)
+
+// submission 是同一串流對同一交易對送出的一批訂單。
+type submission struct {
+	sink   Sink
+	orders []Order
+}
+
+// Engine 管理多個交易對。每個交易對由專屬的 goroutine 擁有其 Book，
+// 因此同一交易對依序撮合，不同交易對可平行執行。
+type Engine struct {
+	queues    map[string]chan submission // 建立後唯讀
+	quit      chan struct{}
+	closeOnce sync.Once
+	workers   sync.WaitGroup
+}
+
+// NewEngine 建立引擎並啟動各交易對的 goroutine。使用完須呼叫 Close。
+func NewEngine(symbols []string) (*Engine, error) {
+	if len(symbols) == 0 {
+		return nil, errors.New("matching: 沒有交易對")
+	}
+	e := &Engine{
+		queues: make(map[string]chan submission, len(symbols)),
+		quit:   make(chan struct{}),
+	}
+	for _, symbol := range symbols {
+		if symbol == "" {
+			return nil, errors.New("matching: 交易對名稱不可為空")
+		}
+		if _, ok := e.queues[symbol]; ok {
+			return nil, fmt.Errorf("matching: 交易對 %q 重複", symbol)
+		}
+		e.queues[symbol] = make(chan submission, queueCapacity)
+	}
+	// 清單全部有效後才啟動 goroutine。
+	for i, symbol := range symbols {
+		queue := e.queues[symbol]
+		e.workers.Go(func() { e.run(symbol, uint64(i), uint64(len(symbols)), queue) })
+	}
+	return e, nil
+}
+
+// HasSymbol 回報 symbol 是否為可交易的交易對。
+func (e *Engine) HasSymbol(symbol string) bool {
+	_, ok := e.queues[symbol]
+	return ok
+}
+
+// Submit 把一批訂單排入 symbol 的佇列，佇列已滿時等待，直到 ctx 取消或引擎關閉。
+// 呼叫後 orders 的所有權交給引擎。結果由 sink 接收；與 Close 同時呼叫時，
+// 已排入的訂單可能不會被處理。
+func (e *Engine) Submit(ctx context.Context, symbol string, sink Sink, orders []Order) error {
+	queue, ok := e.queues[symbol]
+	if !ok {
+		return errUnknownSymbol
+	}
+	// 佇列有空位時 select 會隨機挑選，所以先確認尚未關閉。
+	select {
+	case <-e.quit:
+		return errClosed
+	default:
+	}
+	select {
+	case queue <- submission{sink, orders}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-e.quit:
+		return errClosed
+	}
+}
+
+// Close 停止所有 goroutine 並等待結束，尚未處理的批次直接丟棄。可重複呼叫。
+func (e *Engine) Close() {
+	e.closeOnce.Do(func() { close(e.quit) })
+	e.workers.Wait()
+}
+
+// run 依序撮合一個交易對的批次。index 是該交易對在 count 個交易對中的位置。
+func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission) {
+	var book Book
+	var sequence uint64
+	for {
+		select {
+		case <-e.quit:
+			return
+		case s := <-queue:
+			events := make(map[Sink][]Event)
+			emit := func(sink Sink, event Event) {
+				events[sink] = append(events[sink], event)
+			}
+			for _, order := range s.orders {
+				// 各交易對的 ID 交錯配置，不需跨 goroutine 同步即全服務不重複。
+				book.Submit(sequence*count+index+1, s.sink, order, emit)
+				sequence++
+			}
+			for sink, batch := range events {
+				sink.Deliver(symbol, batch)
+			}
+		}
+	}
+}
