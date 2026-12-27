@@ -115,12 +115,143 @@
         "cmd/matching/main_test.go",
         "test/perf/throughput_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
-      "failures": 0
+      "red": {
+        "time": "2026-12-27T23:09:08+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./...",
+          "-run",
+          "^(TestInt64Book|TestInt64Trade|TestBook|TestCancel|TestMarket|TestEngine|TestProcess|TestTrade|TestMarketOrder|TestCancelOrder|TestPendingLimit|TestPause|TestSlowStreamIsTerminated|TestConcurrentStreams|TestLongSymbol|TestRun|TestLoadCorrectness)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "a48a67ccf7004ebb6bdd222b91fbd6cdadb32cd44d173abe6b2a552cda0f06a6",
+        "expected_reason": "價格與數量仍是字串與 decimal.Decimal，以 int64 呼叫的測試編譯失敗",
+        "test_files": {
+          "cmd/matching/main_test.go": "77faf13a267ba5218149f5d09d0b091a70c1a24b4e33ee9c2d6fe22ea78752a7",
+          "internal/matching/book_test.go": "4c80a23de6c8335896648952a78df22793759412c6df4563a1e88d1fea0aec67",
+          "internal/matching/cancel_test.go": "cb92b793e2bdc63861f426eb3a89f46da362b494ce52673291cad516bd5bf16b",
+          "internal/matching/engine_test.go": "0f31b682b8d6a434f9ae5ace9638744ae72280cee31276ed2875c5997a514c2e",
+          "internal/matching/int64_test.go": "98312eb3613b058ecaa6775e526e416fa924fb01957f80c69e38c29f3d35b8dc",
+          "internal/matching/market_test.go": "3dbd43f28cf718cb0a990d71408c2bbefef15a95c36e5b64da85d98723e6ef0a",
+          "internal/matching/process_test.go": "0fda4b7db557b74b2c0715141d3925cb160d94b7121439f6879b4eee10a882c7",
+          "internal/server/cancel_test.go": "7c176e120c7ad39ffdf621915e9f2877e30333292919911bc18bdbfd005c9761",
+          "internal/server/int64_test.go": "52570984324898957dee72aa99175a92c2468ed8017c524ef011c4d80784b5a1",
+          "internal/server/limit_test.go": "3ee195e1c40c89347604f0cd86f849ab49ab02dd0f29aa74f1f07531b8431e0b",
+          "internal/server/market_test.go": "10b65c6a44ff62c07fd6b034d47eb80a808a4fd8c83256d94ca1c5c882ce7b3c",
+          "internal/server/pause_test.go": "e0a861dac2620042fdf6fa41ae7a7493c84d2bbb6528e570c168ce57cd5df51e",
+          "internal/server/server_test.go": "22a1d28d4e5b44dc905e7628436c0df8b967b350bd3adb7ee38651936cc7f722",
+          "internal/server/stream_test.go": "691f441f214897896ac92eeacb1898748fd6d153f7f5530dc322273d65f4503c",
+          "internal/server/symbol_test.go": "0c02efe4034a8150bda3bb2695d0c22409e6cd09ff4cc8228b8fcf1c6b2f0a46",
+          "test/perf/throughput_test.go": "d87fa3631ac29560d4a39fe7ea964237c6b29b353711b1f3e9b3a53569710de4"
+        },
+        "production_fingerprint": "f31ada16c4b61c2f4855bfe42e26833f9decf8ac6403451c0581457785e545cf",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T23:10:08+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./...",
+          "-run",
+          "^(TestInt64Book|TestInt64Trade|TestBook|TestCancel|TestMarket|TestEngine|TestProcess|TestTrade|TestMarketOrder|TestCancelOrder|TestPendingLimit|TestPause|TestSlowStreamIsTerminated|TestConcurrentStreams|TestLongSymbol|TestRun|TestLoadCorrectness)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "cf80c0dbcf7a4d5c3b2b9815fcce547865d497b4df8d5c87ec6b71041937637a",
+        "source_fingerprint": "e281a712308a2210b951552f44783e016a1981c6c2f447742249621fba4ac2f6"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T23:09:08+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestInt64Book|TestInt64Trade|TestBook|TestCancel|TestMarket|TestEngine|TestProcess|TestTrade|TestMarketOrder|TestCancelOrder|TestPendingLimit|TestPause|TestSlowStreamIsTerminated|TestConcurrentStreams|TestLongSymbol|TestRun|TestLoadCorrectness)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "a48a67ccf7004ebb6bdd222b91fbd6cdadb32cd44d173abe6b2a552cda0f06a6"
+        },
+        {
+          "time": "2026-12-27T23:09:46+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestInt64Book|TestInt64Trade|TestBook|TestCancel|TestMarket|TestEngine|TestProcess|TestTrade|TestMarketOrder|TestCancelOrder|TestPendingLimit|TestPause|TestSlowStreamIsTerminated|TestConcurrentStreams|TestLongSymbol|TestRun|TestLoadCorrectness)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "8f9234be8420090b247400b993194a8298cc44732414d042e82f49b93e819309",
+          "source_fingerprint": "3b46452cc92233aaf31fbd63a2b8a1d225ccfb59d4594cd132aacb69c8c1293e"
+        },
+        {
+          "time": "2026-12-27T23:10:08+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestInt64Book|TestInt64Trade|TestBook|TestCancel|TestMarket|TestEngine|TestProcess|TestTrade|TestMarketOrder|TestCancelOrder|TestPendingLimit|TestPause|TestSlowStreamIsTerminated|TestConcurrentStreams|TestLongSymbol|TestRun|TestLoadCorrectness)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "cf80c0dbcf7a4d5c3b2b9815fcce547865d497b4df8d5c87ec6b71041937637a",
+          "source_fingerprint": "e281a712308a2210b951552f44783e016a1981c6c2f447742249621fba4ac2f6"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-27T23:09:36+00:00",
+          "command": [
+            "protoc",
+            "--go_out=.",
+            "--go_opt=paths=source_relative",
+            "--go-grpc_out=.",
+            "--go-grpc_opt=paths=source_relative",
+            "api/matching/v1/matching.proto"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "6e793efa8c272aecbadec6b2ff1a538545dc7046260a8927f1434258a9891c74",
+          "id": "X01",
+          "changed": [
+            "api/matching/v1/matching.pb.go"
+          ]
+        },
+        {
+          "time": "2026-12-27T23:09:37+00:00",
+          "command": [
+            "rm",
+            "internal/decimal/decimal.go",
+            "internal/decimal/decimal_test.go"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "3b46452cc92233aaf31fbd63a2b8a1d225ccfb59d4594cd132aacb69c8c1293e",
+          "id": "X02",
+          "changed": [
+            "internal/decimal/decimal.go",
+            "internal/decimal/decimal_test.go"
+          ]
+        }
+      ]
     }
   },
   "changes": {},
@@ -156,6 +287,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "55e4bc26-2c71-45e0-bb45-4bf996d6fdb6"
+    },
+    {
+      "time": "2026-12-27T23:10:08+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "432092726ec5d8575a515250144def88e183844d",
+      "base": "5b96da1df25db42c1386c552e5f4da25e3c43eec"
     }
   ],
   "final": {
@@ -197,7 +335,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "e281a712308a2210b951552f44783e016a1981c6c2f447742249621fba4ac2f6",
   "recheck": [],
   "goal": "G261228592",
   "timeout": 300,
