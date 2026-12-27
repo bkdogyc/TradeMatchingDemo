@@ -105,8 +105,9 @@ enum RejectReason {
 ## 實作任務
 ### T01 — 精確定點數值
 - Scenario IDs: AC014、AC016、AC017、AC018、AC019
+- RED 準備：先建立 `go.mod`（`module tradematching`、`go 1.25.0`，此時沒有外部依賴）。它列在 `test_paths`，讓 RED 的失敗原因是缺少 `decimal` 的實作，而不是環境錯誤。
 - RED：`TestDecimal` 以表格測試解析、輸出、比較與相減，含第 20 位差異、`1 - 0.00000000000000000001`、`0.3` 連減三次 `0.1`、38 位全為 9、`100.00` 等於 `100`，以及所有不合格式的輸入。因 `decimal` 尚未實作而失敗。
-- GREEN：實作 `Decimal`，並建立 `go.mod`（`go 1.25.0`，此時沒有外部依賴）。
+- GREEN：實作 `Decimal`。
 - Dependencies: 無
 
 ### T02 — 單一委託簿撮合
@@ -126,8 +127,12 @@ enum RejectReason {
 
 ### T04 — gRPC 下單與回報
 - Scenario IDs: AC001～AC010、AC012、AC014～AC019
+- RED 準備（這些檔案列在 `test_paths`，依序執行）：
+  1. 在 `go.mod` 加入 `google.golang.org/grpc v1.81.1` 與 `google.golang.org/protobuf v1.36.11`，並撰寫 `matching.proto`。
+  2. 用 X01 產生程式碼。
+  3. 用 X02 整理依賴。必須在建立 `server_test.go` 之前執行，因為測試會引用尚未存在的 `internal/server`，會讓 `go mod tidy` 失敗。
 - RED：`TestTrade` 以真實 TCP 連線（`127.0.0.1:0`）啟動 server，每個 Scenario 一個 subtest，Scenario Outline 的每一列各自驗證。因 server 尚未實作而失敗。
-- GREEN：撰寫 proto，用 X01 產生程式碼、X02 整理依賴（`google.golang.org/grpc v1.81.1`、`google.golang.org/protobuf v1.36.11`），實作 server 與 session。
+- GREEN：實作 server 與 session，完成後再執行一次 X02 確認依賴完整。
 - Dependencies: T03
 
 ### T05 — 慢速串流保護與服務程式

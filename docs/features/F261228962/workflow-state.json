@@ -17,17 +17,17 @@
     "content_digest": "92ea6116db9204fb55536c33588e2579e0b4d6f5947f8542b822746b74009987"
   },
   "plan": {
-    "version": "P1",
+    "version": "P2",
     "files": {
-      "docs/features/F261228962/plan.md": "f8c00c49eac088766544556f2ce975ca1f843fc9d8f6fbe13c0c3783bd4312fd",
-      "docs/features/F261228962/tasks.json": "405cdc50ce024496343995a0a158c7a5baaa6e9b223fe5e70d5fb964688ced48"
+      "docs/features/F261228962/plan.md": "4f0d9a7908d27091a2dc56496a671e3176532d7e969615a9531ee0f9e7a636c3",
+      "docs/features/F261228962/tasks.json": "4fc9b4020e3d4f5aba61feeebcc7f09eeb11589e9f8b64cb311f2302cf2cdd2d"
     },
     "approved": {
       "source": "goal:G261228333",
-      "time": "2026-12-27T18:48:53+00:00",
-      "revision": "P1",
-      "approval_id": "804bba35-62f6-4fb2-ab75-a91916e44fb6",
-      "content_digest": "99dd207062462d50f1761ab97f1d28bed4640289d30f04a7d2bfcd4e2aba2241",
+      "time": "2026-12-27T18:52:06+00:00",
+      "revision": "P2",
+      "approval_id": "c5f62fa9-307c-4933-88bd-fa8262ef6215",
+      "content_digest": "b3de7848af4c5cf2d6824a1360d15bb83aad684efa8a65620246db49f5f74cd6",
       "execution": {
         "mode": "orca-local",
         "pool": "claude-serial",
@@ -51,7 +51,7 @@
       "implicit": false
     },
     "bdd_version": "B3",
-    "approval_id": "804bba35-62f6-4fb2-ab75-a91916e44fb6",
+    "approval_id": "c5f62fa9-307c-4933-88bd-fa8262ef6215",
     "execution": {
       "mode": "orca-local",
       "pool": "claude-serial",
@@ -72,7 +72,7 @@
         }
       }
     },
-    "content_digest": "99dd207062462d50f1761ab97f1d28bed4640289d30f04a7d2bfcd4e2aba2241"
+    "content_digest": "b3de7848af4c5cf2d6824a1360d15bb83aad684efa8a65620246db49f5f74cd6"
   },
   "tasks": {
     "T01": {
@@ -94,6 +94,7 @@
         "^TestDecimal$"
       ],
       "test_paths": [
+        "go.mod",
         "internal/decimal/decimal_test.go"
       ],
       "status": "pending",
@@ -202,6 +203,11 @@
         "^TestTrade$"
       ],
       "test_paths": [
+        "go.mod",
+        "go.sum",
+        "api/matching/v1/matching.proto",
+        "api/matching/v1/matching.pb.go",
+        "api/matching/v1/matching_grpc.pb.go",
         "internal/server/server_test.go"
       ],
       "status": "pending",
@@ -281,6 +287,83 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "804bba35-62f6-4fb2-ab75-a91916e44fb6"
+    },
+    {
+      "time": "2026-12-27T18:52:06+00:00",
+      "event": "previous_plan",
+      "revision": "P1",
+      "tasks": {
+        "T01": {
+          "status": "blocked",
+          "runs": []
+        },
+        "T02": {
+          "status": "pending",
+          "runs": []
+        },
+        "T03": {
+          "status": "pending",
+          "runs": []
+        },
+        "T04": {
+          "status": "pending",
+          "runs": []
+        },
+        "T05": {
+          "status": "pending",
+          "runs": []
+        }
+      },
+      "final": {
+        "V01": {
+          "cmd": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "runs": [],
+          "failures": 0,
+          "passed": false
+        },
+        "V02": {
+          "cmd": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "runs": [],
+          "failures": 0,
+          "passed": false
+        },
+        "V03": {
+          "cmd": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/..."
+          ],
+          "runs": [],
+          "failures": 0,
+          "passed": false
+        }
+      }
+    },
+    {
+      "time": "2026-12-27T18:52:06+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P2"
+    },
+    {
+      "time": "2026-12-27T18:52:06+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P2",
+      "approval_id": "c5f62fa9-307c-4933-88bd-fa8262ef6215"
     }
   ],
   "final": {

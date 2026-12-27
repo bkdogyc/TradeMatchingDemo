@@ -11,7 +11,7 @@
       "deps": [],
       "scenarios": ["F261228962-AC014", "F261228962-AC016", "F261228962-AC017", "F261228962-AC018", "F261228962-AC019"],
       "mode": "new",
-      "test_paths": ["internal/decimal/decimal_test.go"],
+      "test_paths": ["go.mod", "internal/decimal/decimal_test.go"],
       "test": ["go", "test", "-count=1", "./internal/decimal", "-run", "^TestDecimal$"],
       "write_paths": ["go.mod", "internal/decimal/decimal.go"]
     },
@@ -38,7 +38,7 @@
       "deps": ["T03"],
       "scenarios": ["F261228962-AC001", "F261228962-AC002", "F261228962-AC003", "F261228962-AC004", "F261228962-AC005", "F261228962-AC006", "F261228962-AC007", "F261228962-AC008", "F261228962-AC009", "F261228962-AC010", "F261228962-AC012", "F261228962-AC014", "F261228962-AC015", "F261228962-AC016", "F261228962-AC017", "F261228962-AC018", "F261228962-AC019"],
       "mode": "new",
-      "test_paths": ["internal/server/server_test.go"],
+      "test_paths": ["go.mod", "go.sum", "api/matching/v1/matching.proto", "api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go", "internal/server/server_test.go"],
       "test": ["go", "test", "-count=1", "./internal/server", "-run", "^TestTrade$"],
       "write_paths": ["go.mod", "go.sum", "api/matching/v1/matching.proto", "api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go", "internal/server/server.go", "internal/server/session.go"]
     },
