@@ -100,11 +100,105 @@
         "internal/server/reuse_test.go",
         "test/perf/alloc_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T23:15:37+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./...",
+          "-run",
+          "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "9b50ab643138455d628d8e51b38489212bf0c22ab4f4a92c54ac5c69160ef5db",
+        "expected_reason": "TestAllocation 的每筆成交配置次數與位元組數超過門檻",
+        "test_files": {
+          "internal/matching/reuse_test.go": "05514d8d217626a898ee78c34016c03697e6449649c9afb8a8e1ba74f07f7bdb",
+          "internal/server/reuse_test.go": "1a7851e5507d7e484f82e2817c47020c29d76b399cd6caa763ccd597f633a3e8",
+          "test/perf/alloc_test.go": "b991fb93c043f2bbb47711a1af09c7bfd3e918741ff17f3e90520a7709890506"
+        },
+        "production_fingerprint": "81e91eaa33ba7f0a942290a13eef3acb7a4f85efefd9d3838605222bf8ed942d",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T23:16:29+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./...",
+          "-run",
+          "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "efefe103f630db5e15af5ee91e91a52f789f03ac7d8292d7a0f2b30414f9b829",
+        "source_fingerprint": "d215c13e8864a1e1787f56b86446aaabd6a1786a990783d325fa93f1816c5087"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T23:15:28+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "fca93b7f7b6b348e982c10c62b409e09cd6a748830efdb26b8acc8d10686af50"
+        },
+        {
+          "time": "2026-12-27T23:15:37+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "9b50ab643138455d628d8e51b38489212bf0c22ab4f4a92c54ac5c69160ef5db"
+        },
+        {
+          "time": "2026-12-27T23:16:19+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "24aad5b8dfe18e4c08718d14f21d0f307487326daca20d6f76e1546bd5673a65",
+          "source_fingerprint": "d215c13e8864a1e1787f56b86446aaabd6a1786a990783d325fa93f1816c5087"
+        },
+        {
+          "time": "2026-12-27T23:16:29+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./...",
+            "-run",
+            "^(TestAllocation|TestReleaseAfterCancel|TestReleaseSink|TestReuse|TestReportsSurviveReuse|TestInt64Book|TestBook|TestCancel|TestMarket|TestEngine|TestProcess)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "efefe103f630db5e15af5ee91e91a52f789f03ac7d8292d7a0f2b30414f9b829",
+          "source_fingerprint": "d215c13e8864a1e1787f56b86446aaabd6a1786a990783d325fa93f1816c5087"
+        }
+      ],
       "failures": 0
     }
   },
@@ -141,6 +235,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "ed878cde-c352-4dcb-88fb-ed430642f4aa"
+    },
+    {
+      "time": "2026-12-27T23:16:29+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "d8defdbc068dd8c0edb18fbecda73bb3200095c4",
+      "base": "cd626a4694d17e46c4620e776326a59cd4347577"
     }
   ],
   "final": {
@@ -182,7 +283,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "d215c13e8864a1e1787f56b86446aaabd6a1786a990783d325fa93f1816c5087",
   "recheck": [],
   "goal": "G261228592",
   "timeout": 300,
