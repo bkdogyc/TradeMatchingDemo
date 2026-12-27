@@ -96,11 +96,94 @@
       "test_paths": [
         "internal/matching/process_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T22:36:00+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestProcess|TestEngine)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "d46de677bb0f652298e74b59f0c0782f4d014e6c45212521e13ede0b4d36c3e9",
+        "expected_reason": "Engine.Process 不存在（e.Process undefined）",
+        "test_files": {
+          "internal/matching/process_test.go": "23d232302417d939fee7dab849a5e3fe171ae17ea318236da8dccb899b77c628"
+        },
+        "production_fingerprint": "f19a0f213455b1642609147858e5495f8d73129ee1b9ffbf8b02a95acca9f756",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T22:36:30+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestProcess|TestEngine)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "1992f51c55b8022b1276606f91c80f871e1e460cb9d3544eee19f8d88adbe1c7",
+        "source_fingerprint": "e5eb9a59d994e330251e1c6ed0814567921e1a37b0f76f55233039e80e51f907"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T22:36:00+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestProcess|TestEngine)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "d46de677bb0f652298e74b59f0c0782f4d014e6c45212521e13ede0b4d36c3e9"
+        },
+        {
+          "time": "2026-12-27T22:36:20+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestProcess|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "59430db699cf81d796d9fee6a16e35a8eb2ce8aeea944d233856a61451425062",
+          "source_fingerprint": "e5eb9a59d994e330251e1c6ed0814567921e1a37b0f76f55233039e80e51f907"
+        },
+        {
+          "time": "2026-12-27T22:36:30+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestProcess|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "1992f51c55b8022b1276606f91c80f871e1e460cb9d3544eee19f8d88adbe1c7",
+          "source_fingerprint": "e5eb9a59d994e330251e1c6ed0814567921e1a37b0f76f55233039e80e51f907"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -171,6 +254,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "1b1be806-991d-4be7-a5a2-60a17ed17bf0"
+    },
+    {
+      "time": "2026-12-27T22:36:30+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "cbaeacff3f2527bd5de2dedbb491af53b70ec610",
+      "base": "7f5ba77ff9afd19aae85a94552c6a49ad110c989"
     }
   ],
   "final": {
@@ -212,7 +302,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "e5eb9a59d994e330251e1c6ed0814567921e1a37b0f76f55233039e80e51f907",
   "recheck": [],
   "goal": "G261228827",
   "timeout": 300,
