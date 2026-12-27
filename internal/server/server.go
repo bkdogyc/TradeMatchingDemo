@@ -1,0 +1,130 @@
+// Package server 提供撮合引擎的 gRPC 介面：格式檢查、轉換與回報傳送。
+package server
+
+import (
+	"errors"
+	"io"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	matchingv1 "tradematching/api/matching/v1"
+	"tradematching/internal/decimal"
+	"tradematching/internal/matching"
+)
+
+// Config 是 Server 的設定。零值代表預設值。
+type Config struct{}
+
+// Server 實作 matchingv1.MatchingServiceServer。
+type Server struct {
+	matchingv1.UnimplementedMatchingServiceServer
+	engine *matching.Engine
+}
+
+// New 建立使用 engine 撮合的 Server。engine 由呼叫端關閉。
+func New(engine *matching.Engine, _ Config) *Server {
+	return &Server{engine: engine}
+}
+
+type tradeStream = grpc.BidiStreamingServer[matchingv1.TradeRequest, matchingv1.TradeResponse]
+
+// Trade 處理一條下單串流。客戶端半關閉後仍繼續傳送回報，直到串流取消。
+func (s *Server) Trade(stream tradeStream) error {
+	session := newSession()
+	defer session.close()
+
+	// 傳送可能卡在流量控制，要等本函式返回才會解除，所以不等待兩個 goroutine 結束。
+	failed := make(chan error, 2)
+	go func() {
+		if err := s.receive(stream, session); err != nil {
+			failed <- err
+		}
+	}()
+	go func() {
+		if err := session.send(stream); err != nil {
+			failed <- err
+		}
+	}()
+
+	select {
+	case <-stream.Context().Done():
+		return status.FromContextError(stream.Context().Err()).Err()
+	case err := <-failed:
+		return err
+	}
+}
+
+// receive 持續接收指令。客戶端半關閉時回傳 nil。
+func (s *Server) receive(stream tradeStream, session *session) error {
+	for {
+		request, err := stream.Recv()
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if err := s.submit(stream, session, request.GetCommands()); err != nil {
+			return err
+		}
+	}
+}
+
+// submit 拒絕無效的指令，有效訂單依交易對分組後送入引擎，組內保持原順序。
+func (s *Server) submit(stream tradeStream, session *session, commands []*matchingv1.Command) error {
+	var symbols []string
+	orders := make(map[string][]matching.Order)
+	for _, command := range commands {
+		symbol := command.GetSymbol()
+		order, reason := s.parse(command)
+		if reason != matchingv1.RejectReason_REJECT_REASON_UNSPECIFIED {
+			session.reject(command.GetClientRef(), symbol, reason)
+			continue
+		}
+		if _, ok := orders[symbol]; !ok {
+			symbols = append(symbols, symbol)
+		}
+		orders[symbol] = append(orders[symbol], order)
+	}
+
+	for _, symbol := range symbols {
+		if err := s.engine.Submit(stream.Context(), symbol, session, orders[symbol]); err != nil {
+			return status.Error(codes.Unavailable, err.Error())
+		}
+	}
+	return nil
+}
+
+// parse 依交易對、方向、價格、數量的順序檢查指令，只回報第一個問題。
+// reason 為 UNSPECIFIED 時代表指令有效。
+func (s *Server) parse(command *matchingv1.Command) (order matching.Order, reason matchingv1.RejectReason) {
+	if !s.engine.HasSymbol(command.GetSymbol()) {
+		return order, matchingv1.RejectReason_REJECT_REASON_UNKNOWN_SYMBOL
+	}
+
+	// 沒有 action 時 newOrder 為 nil，方向讀出來是未指定。
+	newOrder := command.GetNewOrder()
+	switch newOrder.GetSide() {
+	case matchingv1.Side_SIDE_BUY:
+		order.Side = matching.SideBuy
+	case matchingv1.Side_SIDE_SELL:
+		order.Side = matching.SideSell
+	default:
+		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_SIDE
+	}
+
+	var err error
+	order.Price, err = decimal.Parse(newOrder.GetPrice())
+	if err != nil || order.Price.IsZero() {
+		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
+	}
+	order.Quantity, err = decimal.Parse(newOrder.GetQuantity())
+	if err != nil || order.Quantity.IsZero() {
+		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_QUANTITY
+	}
+
+	order.ClientRef = command.GetClientRef()
+	return order, matchingv1.RejectReason_REJECT_REASON_UNSPECIFIED
+}

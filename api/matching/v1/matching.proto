@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package matching.v1;
+
+option go_package = "tradematching/api/matching/v1;matchingv1";
+
+// MatchingService 是限價單撮合服務。
+service MatchingService {
+  // Trade 以雙向串流批次送入指令，並在同一條串流收到回報。
+  //
+  // 客戶端半關閉（CloseSend）後，串流仍繼續傳送回報，直到客戶端取消。
+  // 串流中斷後，已受理的掛單留在委託簿並可成交，期間的回報不補送。
+  rpc Trade(stream TradeRequest) returns (stream TradeResponse);
+}
+
+message TradeRequest {
+  repeated Command commands = 1;
+}
+
+// Command 是一個下單指令。同一串流、同一交易對的指令依送出順序處理。
+message Command {
+  // 下單方自訂的對照編號。系統不以它去重。
+  uint64 client_ref = 1;
+  string symbol = 2;
+  // 未設定時視為未指定買賣方向。
+  oneof action {
+    NewOrder new_order = 3;
+  }
+}
+
+// NewOrder 是一張限價單。價格與數量是大於 0 的十進位字串，
+// 整數部分最多 18 位、小數部分最多 20 位，只接受數字與一個小數點。
+message NewOrder {
+  Side side = 1;
+  string price = 2;
+  string quantity = 3;
+}
+
+message TradeResponse {
+  repeated Report reports = 1;
+}
+
+// Report 是一筆回報。拒絕回報與其他訂單的回報之間不保證先後，
+// 客戶端以 client_ref 對應。
+message Report {
+  // 只用於受理與拒絕。
+  uint64 client_ref = 1;
+  string symbol = 2;
+  // 拒絕時為 0。
+  uint64 order_id = 3;
+  oneof event {
+    Accepted accepted = 4;
+    Rejected rejected = 5;
+    TradeFill trade = 6;
+  }
+}
+
+message Accepted {}
+
+message Rejected {
+  RejectReason reason = 1;
+}
+
+// TradeFill 是某一方訂單的一筆成交。買賣雙方的 trade_id 相同。
+message TradeFill {
+  // 在同一交易對內依成交順序遞增。
+  uint64 trade_id = 1;
+  // 掛單方的價格。
+  string price = 2;
+  string quantity = 3;
+  // 該訂單成交後的剩餘數量。
+  string remaining = 4;
+}
+
+enum Side {
+  SIDE_UNSPECIFIED = 0;
+  SIDE_BUY = 1;
+  SIDE_SELL = 2;
+}
+
+enum RejectReason {
+  REJECT_REASON_UNSPECIFIED = 0;
+  REJECT_REASON_UNKNOWN_SYMBOL = 1;
+  REJECT_REASON_INVALID_SIDE = 2;
+  REJECT_REASON_INVALID_PRICE = 3;
+  REJECT_REASON_INVALID_QUANTITY = 4;
+}
