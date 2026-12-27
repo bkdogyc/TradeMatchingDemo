@@ -1,0 +1,23 @@
+{
+  "title": "待送回報上限準確計算",
+  "timeout_seconds": 300,
+  "adrs": [],
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "fix: 待送回報上限計入正在送出的回報",
+      "deps": [],
+      "scenarios": ["F261228277-AC001", "F261228277-AC002", "F261228277-AC003"],
+      "mode": "new",
+      "test_paths": ["internal/server/limit_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^(TestPendingLimit|TestSlowStreamIsTerminated|TestConcurrentStreams|TestTrade)$"],
+      "write_paths": ["internal/server/session.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ]
+}

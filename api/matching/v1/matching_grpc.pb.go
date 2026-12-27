@@ -32,6 +32,10 @@ type MatchingServiceClient interface {
 	//
 	// 客戶端半關閉（CloseSend）後，串流仍繼續傳送回報，直到客戶端取消。
 	// 串流中斷後，已受理的掛單留在委託簿並可成交，期間的回報不補送。
+	//
+	// 客戶端必須一邊送出一邊讀取。待送回報接近上限時，服務暫停處理該串流的指令；
+	// 連續 10 秒無法送出回報則以 RESOURCE_EXHAUSTED 中斷。中斷時一則訊息可能
+	// 只處理了一部分，尚未處理的指令不受理也不回報。
 	Trade(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[TradeRequest, TradeResponse], error)
 }
 
@@ -66,6 +70,10 @@ type MatchingServiceServer interface {
 	//
 	// 客戶端半關閉（CloseSend）後，串流仍繼續傳送回報，直到客戶端取消。
 	// 串流中斷後，已受理的掛單留在委託簿並可成交，期間的回報不補送。
+	//
+	// 客戶端必須一邊送出一邊讀取。待送回報接近上限時，服務暫停處理該串流的指令；
+	// 連續 10 秒無法送出回報則以 RESOURCE_EXHAUSTED 中斷。中斷時一則訊息可能
+	// 只處理了一部分，尚未處理的指令不受理也不回報。
 	Trade(grpc.BidiStreamingServer[TradeRequest, TradeResponse]) error
 	mustEmbedUnimplementedMatchingServiceServer()
 }

@@ -4,6 +4,7 @@ package server
 import (
 	"errors"
 	"io"
+	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -14,10 +15,18 @@ import (
 	"tradematching/internal/matching"
 )
 
+// maxEchoedSymbolBytes 是拒絕回報附上未知交易對名稱的長度上限。
+const maxEchoedSymbolBytes = 64
+
+// maxEventsPerTurn 限制一次占用撮合 goroutine 產生的回報數，讓其他串流的訂單有機會插入。
+const maxEventsPerTurn = 4096
+
 // Config 是 Server 的設定。零值代表預設值。
 type Config struct {
 	// MaxPendingReports 是每條串流待送回報的上限，超過時中斷該串流。0 代表預設值。
 	MaxPendingReports int
+	// StallTimeout 是串流暫停處理指令後，沒有任何回報送出多久即中斷。0 代表預設值。
+	StallTimeout time.Duration
 }
 
 // Server 實作 matchingv1.MatchingServiceServer。
@@ -25,6 +34,7 @@ type Server struct {
 	matchingv1.UnimplementedMatchingServiceServer
 	engine     *matching.Engine
 	maxPending int
+	stall      time.Duration
 }
 
 // New 建立使用 engine 撮合的 Server。engine 由呼叫端關閉。
@@ -32,14 +42,17 @@ func New(engine *matching.Engine, config Config) *Server {
 	if config.MaxPendingReports == 0 {
 		config.MaxPendingReports = defaultMaxPendingReports
 	}
-	return &Server{engine: engine, maxPending: config.MaxPendingReports}
+	if config.StallTimeout == 0 {
+		config.StallTimeout = defaultStallTimeout
+	}
+	return &Server{engine: engine, maxPending: config.MaxPendingReports, stall: config.StallTimeout}
 }
 
 type tradeStream = grpc.BidiStreamingServer[matchingv1.TradeRequest, matchingv1.TradeResponse]
 
 // Trade 處理一條下單串流。客戶端半關閉後仍繼續傳送回報，直到串流取消。
 func (s *Server) Trade(stream tradeStream) error {
-	session := newSession(s.maxPending)
+	session := newSession(s.maxPending, s.stall)
 	defer session.close()
 
 	// 傳送可能卡在流量控制，要等本函式返回才會解除，所以不等待兩個 goroutine 結束。
@@ -81,7 +94,8 @@ func (s *Server) receive(stream tradeStream, session *session) error {
 	}
 }
 
-// submit 拒絕無效的指令，有效訂單依交易對分組後送入引擎，組內保持原順序。
+// submit 拒絕無效的指令，有效訂單依交易對分組後分段送入引擎，組內保持原順序。
+// 待送回報接近上限時暫停，期間不接收後續訊息，由流量控制擋住客戶端。
 func (s *Server) submit(stream tradeStream, session *session, commands []*matchingv1.Command) error {
 	var symbols []string
 	orders := make(map[string][]matching.Order)
@@ -89,6 +103,13 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 		symbol := command.GetSymbol()
 		order, reason := s.parse(command)
 		if reason != matchingv1.RejectReason_REJECT_REASON_UNSPECIFIED {
+			// 進佇列前就丟棄超長的未知名稱，避免待送回報持有它。
+			if reason == matchingv1.RejectReason_REJECT_REASON_UNKNOWN_SYMBOL && len(symbol) > maxEchoedSymbolBytes {
+				symbol = ""
+			}
+			if _, err := session.wait(stream.Context()); err != nil {
+				return err
+			}
 			session.reject(command.GetClientRef(), symbol, reason)
 			continue
 		}
@@ -99,8 +120,16 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 	}
 
 	for _, symbol := range symbols {
-		if err := s.engine.Submit(stream.Context(), symbol, session, orders[symbol]); err != nil {
-			return status.Error(codes.Unavailable, err.Error())
+		for rest := orders[symbol]; len(rest) > 0; {
+			room, err := session.wait(stream.Context())
+			if err != nil {
+				return err
+			}
+			n, err := s.engine.Process(stream.Context(), symbol, session, rest, min(room, maxEventsPerTurn))
+			if err != nil {
+				return status.Error(codes.Unavailable, err.Error())
+			}
+			rest = rest[n:]
 		}
 	}
 	return nil

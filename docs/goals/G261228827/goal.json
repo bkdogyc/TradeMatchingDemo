@@ -1,0 +1,21 @@
+{
+  "slices": [
+    {"id": "F261228995", "title": "超長交易對名稱不再耗盡記憶體", "deps": [], "paths": ["api/matching/v1/", "internal/server/"]},
+    {"id": "F261228277", "title": "待送回報上限準確計算", "deps": [], "paths": ["internal/server/"]},
+    {"id": "F261228893", "title": "大量成交時不誤斷正常客戶端", "deps": ["F261228277"], "paths": ["api/matching/v1/", "internal/matching/", "internal/server/"]}
+  ],
+  "test_commands": [
+    ["go", "test", "-count=1", "{arg}", "-run", "{arg}"],
+    ["go", "test", "-race", "-count=1", "{arg}", "-run", "{arg}"]
+  ],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false}
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ],
+  "max_tasks": 5,
+  "timeout_seconds": 300
+}

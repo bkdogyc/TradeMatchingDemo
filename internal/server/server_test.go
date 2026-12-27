@@ -36,9 +36,10 @@ type service struct {
 	ended chan struct{}
 }
 
-func start(t *testing.T) *service {
+// start 啟動可交易 BTC-USDT、ETH-USDT 與 extra 所列交易對的服務。
+func start(t *testing.T, extra ...string) *service {
 	t.Helper()
-	engine, err := matching.NewEngine([]string{btc, eth})
+	engine, err := matching.NewEngine(append([]string{btc, eth}, extra...))
 	if err != nil {
 		t.Fatal(err)
 	}

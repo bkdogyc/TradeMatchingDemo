@@ -1,0 +1,349 @@
+{
+  "feature": "F261228995",
+  "bdd": {
+    "version": "B2",
+    "files": {
+      "docs/features/F261228995/requirements.md": "4146e6b77c27a8396c348bcac7347e82425b20d50c9710b3257fe8a315f030b5",
+      "docs/features/F261228995/acceptance.feature": "63953f16d7c9fe5b3d0ab67923b97f6447b06d45e6c47d2de8e5be236f2020cc"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-27T22:25:13+00:00",
+      "revision": "B2",
+      "approval_id": "fa8272e9-53b7-4d88-a0a8-9ee32fc73a2f",
+      "content_digest": "cd9ba3a4fae6b42b4614c4e4f038a6832613d275af03df48f8256daea00234c7"
+    },
+    "approval_id": "fa8272e9-53b7-4d88-a0a8-9ee32fc73a2f",
+    "content_digest": "cd9ba3a4fae6b42b4614c4e4f038a6832613d275af03df48f8256daea00234c7"
+  },
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261228995/plan.md": "1bd0f0bd093ef7cbfd221ad158a06b2682741bafe2729287c4ee33da1a305c22",
+      "docs/features/F261228995/tasks.json": "277c6d92ea24953ff6ff34f7a6ddcb6a392daf557e651af05165f2ead6b3502e"
+    },
+    "approved": {
+      "source": "goal:G261228827",
+      "time": "2026-12-27T22:25:54+00:00",
+      "revision": "P1",
+      "approval_id": "49909294-b097-4869-86e5-9ac773e0c747",
+      "content_digest": "cac6b6af2b93cd3e646511189ff64b87fafca89072b580bf1d7424dfdcacd79f",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "main",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "bdd_version": "B2",
+    "approval_id": "49909294-b097-4869-86e5-9ac773e0c747",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "main",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "cac6b6af2b93cd3e646511189ff64b87fafca89072b580bf1d7424dfdcacd79f"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261228995-AC001",
+        "F261228995-AC002",
+        "F261228995-AC003",
+        "F261228995-AC004"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^(TestLongSymbol|TestTrade|TestCancelOrder)$"
+      ],
+      "test_paths": [
+        "internal/server/symbol_test.go",
+        "internal/server/server_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-27T22:26:55+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestLongSymbol|TestTrade|TestCancelOrder)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "fc61de723b44bec9c8652fcd9066b237664cc56b59354683d55d19a7751cca3d",
+        "expected_reason": "超過 64 位元組的未知名稱仍原樣附在拒絕回報中，且記憶體隨名稱長度成長",
+        "test_files": {
+          "internal/server/server_test.go": "200d295da68989c1d3a38e25cdc1bdff0ab83c4325d428e983884f9663d33bfe",
+          "internal/server/symbol_test.go": "c2411b564259938ea3348e29514e6d0834ca3fa6f99ac465b1bac41b02902270"
+        },
+        "production_fingerprint": "9cd8cd804428edd2df6908d6eeb1a201a58456a9092689d575ffcf7a90b062dc",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T22:27:24+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestLongSymbol|TestTrade|TestCancelOrder)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "38c2bd3832119dc0729b91e5574c0ab54d2573cb8cd9d4770d9139fda95e9367",
+        "source_fingerprint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T22:26:55+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestLongSymbol|TestTrade|TestCancelOrder)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "fc61de723b44bec9c8652fcd9066b237664cc56b59354683d55d19a7751cca3d"
+        },
+        {
+          "time": "2026-12-27T22:27:12+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestLongSymbol|TestTrade|TestCancelOrder)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "4e6710933cca0717dbd9c872c276917125d030b9577025c444c9b8e7ddd4781b",
+          "source_fingerprint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235"
+        },
+        {
+          "time": "2026-12-27T22:27:24+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestLongSymbol|TestTrade|TestCancelOrder)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "38c2bd3832119dc0729b91e5574c0ab54d2573cb8cd9d4770d9139fda95e9367",
+          "source_fingerprint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-27T22:27:02+00:00",
+          "command": [
+            "protoc",
+            "--go_out=.",
+            "--go_opt=paths=source_relative",
+            "--go-grpc_out=.",
+            "--go-grpc_opt=paths=source_relative",
+            "api/matching/v1/matching.proto"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235",
+          "id": "X01",
+          "changed": [
+            "api/matching/v1/matching.pb.go"
+          ]
+        }
+      ]
+    }
+  },
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-27T22:20:38+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-27T22:20:44+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B2"
+    },
+    {
+      "time": "2026-12-27T22:25:13+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B2",
+      "approval_id": "fa8272e9-53b7-4d88-a0a8-9ee32fc73a2f"
+    },
+    {
+      "time": "2026-12-27T22:25:54+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-27T22:25:54+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "49909294-b097-4869-86e5-9ac773e0c747"
+    },
+    {
+      "time": "2026-12-27T22:27:24+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "25fd9fbee7580e65c245fc25fb7f6acb528d4fd7",
+      "base": "0838a5ddb7ba6a82480682fb13a746ea9275dfd2"
+    },
+    {
+      "time": "2026-12-27T22:28:02+00:00",
+      "event": "finalized",
+      "status": "passed"
+    }
+  ],
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T22:27:25+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T22:27:36+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "541603636df9bf1aab7eb3da08bf8b8d38858ffc062a1b72ac8d02f699be1180",
+          "source_fingerprint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-27T22:27:45+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "634fc95ca070c5878ec9b98f4603600519b4c46a2416d517d019aa238fae0d2b",
+          "source_fingerprint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "current": null,
+  "checkpoint": "6002e57a5f8e00bc04a6f89dbf03a5b41825a9bbfadea1dd689ccd8a9c543235",
+  "recheck": [],
+  "goal": "G261228827",
+  "timeout": 300,
+  "report_digest": "9234a784c8d89a46289130412920b40055642c488274fbe4461d412aeb1df988",
+  "schema_version": 2
+}

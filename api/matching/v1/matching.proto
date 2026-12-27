@@ -10,6 +10,10 @@ service MatchingService {
   //
   // 客戶端半關閉（CloseSend）後，串流仍繼續傳送回報，直到客戶端取消。
   // 串流中斷後，已受理的掛單留在委託簿並可成交，期間的回報不補送。
+  //
+  // 客戶端必須一邊送出一邊讀取。待送回報接近上限時，服務暫停處理該串流的指令；
+  // 連續 10 秒無法送出回報則以 RESOURCE_EXHAUSTED 中斷。中斷時一則訊息可能
+  // 只處理了一部分，尚未處理的指令不受理也不回報。
   rpc Trade(stream TradeRequest) returns (stream TradeResponse);
 }
 
@@ -62,6 +66,7 @@ message TradeResponse {
 message Report {
   // 只用於受理、拒絕與取消。
   uint64 client_ref = 1;
+  // 因未知交易對而拒絕時，超過 64 位元組的名稱留空，客戶端以 client_ref 對應。
   string symbol = 2;
   // 拒絕時為 0；撤單成功時是被撤銷的訂單。
   uint64 order_id = 3;
