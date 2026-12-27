@@ -17,7 +17,7 @@ message TradeRequest {
   repeated Command commands = 1;
 }
 
-// Command 是一個下單指令。同一串流、同一交易對的指令依送出順序處理。
+// Command 是一個下單或撤單指令。同一串流、同一交易對的指令依送出順序處理。
 message Command {
   // 下單方自訂的對照編號。系統不以它去重。
   uint64 client_ref = 1;
@@ -25,7 +25,14 @@ message Command {
   // 未設定時視為未指定買賣方向。
   oneof action {
     NewOrder new_order = 3;
+    CancelOrder cancel_order = 4;
   }
+}
+
+// CancelOrder 撤銷仍在委託簿中的掛單剩餘數量。服務不驗證身分，
+// 任何串流只要提供正確的交易對與訂單 ID 就能撤單；結果只回報給送出撤單的串流。
+message CancelOrder {
+  uint64 order_id = 1;
 }
 
 // NewOrder 是一張限價單。價格與數量是大於 0 的十進位字串，
@@ -43,19 +50,26 @@ message TradeResponse {
 // Report 是一筆回報。拒絕回報與其他訂單的回報之間不保證先後，
 // 客戶端以 client_ref 對應。
 message Report {
-  // 只用於受理與拒絕。
+  // 只用於受理、拒絕與撤單成功。
   uint64 client_ref = 1;
   string symbol = 2;
-  // 拒絕時為 0。
+  // 拒絕時為 0；撤單成功時是被撤銷的訂單。
   uint64 order_id = 3;
   oneof event {
     Accepted accepted = 4;
     Rejected rejected = 5;
     TradeFill trade = 6;
+    Canceled canceled = 7;
   }
 }
 
 message Accepted {}
+
+// Canceled 是撤單成功回報，client_ref 是撤單指令的對照編號。
+message Canceled {
+  // 被取消的剩餘數量。
+  string quantity = 1;
+}
 
 message Rejected {
   RejectReason reason = 1;
@@ -84,4 +98,6 @@ enum RejectReason {
   REJECT_REASON_INVALID_SIDE = 2;
   REJECT_REASON_INVALID_PRICE = 3;
   REJECT_REASON_INVALID_QUANTITY = 4;
+  // 撤單目標不在委託簿中：已完全成交、已撤銷或從未存在。
+  REJECT_REASON_ORDER_NOT_FOUND = 5;
 }

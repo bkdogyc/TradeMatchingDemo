@@ -107,10 +107,16 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 }
 
 // parse 依交易對、方向、價格、數量的順序檢查指令，只回報第一個問題。
+// 撤單只檢查交易對，目標訂單是否存在由撮合核心判斷。
 // reason 為 UNSPECIFIED 時代表指令有效。
 func (s *Server) parse(command *matchingv1.Command) (order matching.Order, reason matchingv1.RejectReason) {
 	if !s.engine.HasSymbol(command.GetSymbol()) {
 		return order, matchingv1.RejectReason_REJECT_REASON_UNKNOWN_SYMBOL
+	}
+
+	if cancel := command.GetCancelOrder(); cancel != nil {
+		order = matching.Order{ClientRef: command.GetClientRef(), Type: matching.TypeCancel, Target: cancel.GetOrderId()}
+		return order, matchingv1.RejectReason_REJECT_REASON_UNSPECIFIED
 	}
 
 	// 沒有 action 時 newOrder 為 nil，方向讀出來是未指定。
