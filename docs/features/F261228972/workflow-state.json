@@ -99,11 +99,94 @@
       "test_paths": [
         "internal/matching/cancel_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-27T19:08:45+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "b33aab9a41cb1436ee845d392a2bfbb48c4f36850fb6798f460dcf7d344f8d7b",
+        "expected_reason": "Canceled、CancelRejected、TypeCancel、Order.Target、Book.Cancel 與 Book.orders 尚未實作",
+        "test_files": {
+          "internal/matching/cancel_test.go": "a43756b557daa4614c0251a73391ee8aa2b390fe891360e755027062b208546d"
+        },
+        "production_fingerprint": "6ad1ecb77ee561429ea51b14a8d247e1730f75b53656bf1077243933449090cc",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-27T19:09:27+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestCancel|TestBook|TestEngine)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "8ab3e8456df74e44354cb01c602938fbeca75e22c4b2882269d7e2f0a8d5ce72",
+        "source_fingerprint": "cad323d9cf6d6723b372af1cd480554e084b2df8cde00d56c181055a6d84bec1"
+      },
+      "runs": [
+        {
+          "time": "2026-12-27T19:08:45+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "b33aab9a41cb1436ee845d392a2bfbb48c4f36850fb6798f460dcf7d344f8d7b"
+        },
+        {
+          "time": "2026-12-27T19:09:18+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "ae4b5aaaaafdb6e2df5f5abfc20226e53fd66e47cfa9edb93017e10b56728e34",
+          "source_fingerprint": "cad323d9cf6d6723b372af1cd480554e084b2df8cde00d56c181055a6d84bec1"
+        },
+        {
+          "time": "2026-12-27T19:09:27+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestCancel|TestBook|TestEngine)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "8ab3e8456df74e44354cb01c602938fbeca75e22c4b2882269d7e2f0a8d5ce72",
+          "source_fingerprint": "cad323d9cf6d6723b372af1cd480554e084b2df8cde00d56c181055a6d84bec1"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -182,6 +265,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "e156e354-eac4-4b54-9346-f338ef979033"
+    },
+    {
+      "time": "2026-12-27T19:09:27+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "4052a0528cb0fc95882f5478562da8b58e9dc913",
+      "base": "a2359fda8939553bc424f46236c804277543bb1f"
     }
   ],
   "final": {
@@ -223,7 +313,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "cad323d9cf6d6723b372af1cd480554e084b2df8cde00d56c181055a6d84bec1",
   "recheck": [],
   "goal": "G261228333",
   "timeout": 300,
