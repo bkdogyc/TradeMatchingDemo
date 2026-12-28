@@ -83,7 +83,8 @@ type tradeStream = grpc.BidiStreamingServer[matchingv1.TradeRequest, matchingv1.
 func (s *Server) Trade(stream tradeStream) error {
 	started := time.Now()
 	ctx := stream.Context()
-	logger := s.logger.With("stream", s.streams.Add(1))
+	id := s.streams.Add(1)
+	logger := s.logger.With("stream", id)
 	address := "unknown"
 	if p, ok := peer.FromContext(ctx); ok && p.Addr != nil {
 		address = p.Addr.String()
@@ -91,7 +92,7 @@ func (s *Server) Trade(stream tradeStream) error {
 	logger.Info("串流開始", "peer", address)
 
 	var requests atomic.Uint64
-	err := s.serve(stream, logger, &requests)
+	err := s.serve(stream, id, logger, &requests)
 
 	// 串流的 context 已結束時，失敗的 goroutine 回報的錯誤只是結果，原因由 context 判斷。
 	var reason string
@@ -112,11 +113,15 @@ func (s *Server) Trade(stream tradeStream) error {
 	return err
 }
 
-// serve 接收指令並傳送回報，直到串流結束。requests 累計收到的訊息數。
-func (s *Server) serve(stream tradeStream, logger *slog.Logger, requests *atomic.Uint64) error {
+// serve 接收指令並傳送回報，直到串流結束。id 是串流編號，requests 累計收到的訊息數。
+func (s *Server) serve(stream tradeStream, id uint64, logger *slog.Logger, requests *atomic.Uint64) error {
 	session := newSession(s.maxPending, s.stall, logger)
 	if s.observe != nil {
-		session.observe = &observer{slow: s.observe.SlowRequest, logger: logger, metrics: s.observe.Metrics}
+		session.observe = &observer{slow: s.observe.SlowRequest, logger: logger, metrics: s.observe.Metrics,
+			tracer: s.observe.Tracer, stream: id}
+		if s.observe.Tracer != nil {
+			session.observe.links = clientLinks(stream.Context())
+		}
 		if metrics := s.observe.Metrics; metrics != nil {
 			metrics.StreamStarted()
 			defer metrics.StreamEnded()

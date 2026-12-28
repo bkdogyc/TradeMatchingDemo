@@ -95,11 +95,12 @@ func (s *session) wait(ctx context.Context) (int, error) {
 		if stalled == nil {
 			stalled = time.NewTimer(s.stall)
 			defer stalled.Stop()
+			logContext := context.Background()
 			if s.observe != nil {
-				s.waitStarted()
+				logContext = s.waitStarted()
 				defer s.waitEnded()
 			}
-			s.paused()
+			s.paused(logContext)
 		}
 		select {
 		case <-s.progress:
@@ -113,13 +114,13 @@ func (s *session) wait(ctx context.Context) (int, error) {
 }
 
 // paused 記錄一次暫停。間隔內的暫停只累計次數，附在下一行記錄。
-// 呼叫時不可持有 mu，寫記錄可能阻塞。
-func (s *session) paused() {
+// 呼叫時不可持有 mu，寫記錄可能阻塞。ctx 帶有處理中請求的追蹤。
+func (s *session) paused(ctx context.Context) {
 	if time.Since(s.pauseLogged) < pauseLogInterval {
 		s.suppressed++
 		return
 	}
-	s.logger.Warn("暫停處理指令", "suppressed", s.suppressed)
+	s.logger.WarnContext(ctx, "暫停處理指令", "suppressed", s.suppressed)
 	s.pauseLogged, s.suppressed = time.Now(), 0
 }
 
@@ -128,6 +129,10 @@ func (s *session) Deliver(symbol string, events []matching.Event) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
+		// 回報捨棄，但處理中請求的拒絕數仍要累計。
+		if o := s.observe; o != nil {
+			o.rejectCancels(events)
+		}
 		return
 	}
 	for _, event := range events {
@@ -135,14 +140,7 @@ func (s *session) Deliver(symbol string, events []matching.Event) {
 	}
 	if o := s.observe; o != nil {
 		o.queued += uint64(len(events))
-		// CancelRejected 只送給提出撤單的串流，且在該請求處理期間送達。
-		if o.current != nil {
-			for _, event := range events {
-				if event.Kind == matching.CancelRejected {
-					o.reject(matchingv1.RejectReason_REJECT_REASON_ORDER_NOT_FOUND)
-				}
-			}
-		}
+		o.rejectCancels(events)
 	}
 	s.queued()
 }
