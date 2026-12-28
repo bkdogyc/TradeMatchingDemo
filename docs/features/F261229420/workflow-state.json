@@ -97,11 +97,96 @@
         "internal/server/limit_test.go",
         "internal/server/pause_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T18:47:28+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestStreamLog|TestPause|TestPendingLimit)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "d86ca18f380af354af2d47a62981fca7c1bd62d40df3b02470ed3e1211cffae1",
+        "expected_reason": "Config.Logger 尚未被使用，串流的開始、結束、暫停與中斷都沒有任何記錄",
+        "test_files": {
+          "internal/server/limit_test.go": "93db4347357b600ddbecc6b7a0449d980e2b827469cc8e43d4f7519b7dee9504",
+          "internal/server/log_test.go": "458b8c23d110ad9c8a3dd4a90b587d79f94d6834160e8187c11fba4c6e933a3c",
+          "internal/server/pause_test.go": "0aa8569cd7167a049d45f04b8a20cc1fbcaccc0398255c1189371d45164b7884"
+        },
+        "production_fingerprint": "6870db18169be0b3ac56b000af3b09f656c29ec2c48489092633791194a4e270",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T18:49:25+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestStreamLog|TestPause|TestPendingLimit)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "4d267d29ff9bc46731d742c0bd6110a634f3ce79f3a138fac6db579ea9f8eb9b",
+        "source_fingerprint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T18:47:28+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "d86ca18f380af354af2d47a62981fca7c1bd62d40df3b02470ed3e1211cffae1"
+        },
+        {
+          "time": "2026-12-28T18:48:54+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "8e25bd68a8217fa9e67e4850f795ce243bf85f1bad4e35b16b596fd3c06f184e",
+          "source_fingerprint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5"
+        },
+        {
+          "time": "2026-12-28T18:49:25+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "4d267d29ff9bc46731d742c0bd6110a634f3ce79f3a138fac6db579ea9f8eb9b",
+          "source_fingerprint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -164,6 +249,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "96a4f6f9-9256-4bb4-bd84-7d7ca02d679c"
+    },
+    {
+      "time": "2026-12-28T18:49:25+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "0695085e6e707e05f0b7f79730093f1dec61edc2",
+      "base": "7c21c258a990b44abafba2052aa17459fd91eeca"
     }
   ],
   "final": {
@@ -206,7 +298,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
