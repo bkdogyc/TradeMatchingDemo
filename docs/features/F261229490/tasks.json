@@ -1,0 +1,39 @@
+{
+  "title": "本機觀測環境與操作說明",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229490-AC001": "T01",
+    "F261229490-AC002": "T01",
+    "F261229490-AC003": "T01",
+    "F261229490-AC004": "T02"
+  },
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "feat: 新增本機 Grafana 觀測環境與撮合儀表板",
+      "deps": [],
+      "scenarios": ["F261229490-AC001", "F261229490-AC002", "F261229490-AC003"],
+      "mode": "new",
+      "test_paths": ["test/observability/dashboard_test.go"],
+      "test": ["go", "test", "-count=1", "./test/observability", "-run", "^(TestCompose|TestDashboard|TestDashboardMetrics)$"],
+      "write_paths": ["deploy/observability/compose.yaml", "deploy/observability/dashboards.yaml", "deploy/observability/matching.json"]
+    },
+    {
+      "id": "T02",
+      "commit": "docs: README 說明如何開啟觀測並找出最慢的階段",
+      "deps": ["T01"],
+      "scenarios": ["F261229490-AC004"],
+      "mode": "new",
+      "test_paths": ["test/observability/readme_test.go"],
+      "test": ["go", "test", "-count=1", "./test/observability", "-run", "^TestReadme$"],
+      "write_paths": ["README.md"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
