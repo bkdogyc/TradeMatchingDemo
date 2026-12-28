@@ -275,11 +275,118 @@
       "test_paths": [
         "internal/server/trace_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T19:45:06+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestTrace|TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "9cbcc663c92a4c6bb5bc69e17c988d8da10ca3eb6d1ef38e7159b7ff72cc3b91",
+        "expected_reason": "伺服器尚未建立任何追蹤 span，記錄也沒有帶上請求的 span",
+        "test_files": {
+          "internal/server/trace_test.go": "cf884d00b89f18007d338414d72112bdbac3b2fae00bebbdc313f65d5042b33a"
+        },
+        "production_fingerprint": "d693bb096b4175df0c20eca00569141a46cd109cbf412a0e63e52a30693cf7fa",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:48:14+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestTrace|TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "e666a57fc46bf76fb59bcb9e95723e2c77953ef0a45cefe60b7a973b28ac0fa9",
+        "source_fingerprint": "70feb6306d5f97a331f0e19565a4c9f80a8e8dfcd490a8c02a9dda5098332aba",
+        "tests_changed_after_red": [
+          "internal/server/trace_test.go"
+        ]
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:45:06+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestTrace|TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "9cbcc663c92a4c6bb5bc69e17c988d8da10ca3eb6d1ef38e7159b7ff72cc3b91"
+        },
+        {
+          "time": "2026-12-28T19:46:42+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestTrace|TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "3b57d6f13eb2df9127f9335cdf4c56dd9de236815e39380c288c80dae08187b1"
+        },
+        {
+          "time": "2026-12-28T19:47:09+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestTrace|TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "cae539d8fa7dce06f44bc38af03bd39a2c425dce2af0e15bc809aefd8fc5aa73",
+          "source_fingerprint": "70feb6306d5f97a331f0e19565a4c9f80a8e8dfcd490a8c02a9dda5098332aba",
+          "tests_changed_after_red": [
+            "internal/server/trace_test.go"
+          ]
+        },
+        {
+          "time": "2026-12-28T19:48:14+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestTrace|TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e666a57fc46bf76fb59bcb9e95723e2c77953ef0a45cefe60b7a973b28ac0fa9",
+          "source_fingerprint": "70feb6306d5f97a331f0e19565a4c9f80a8e8dfcd490a8c02a9dda5098332aba",
+          "tests_changed_after_red": [
+            "internal/server/trace_test.go"
+          ]
+        }
+      ],
       "failures": 0
     },
     "T03": {
@@ -347,6 +454,13 @@
       "task": "T01",
       "commit": "3362f4e4494edb42c876c4ac4fb6ea42d07e6e43",
       "base": "9ceb16cb98f83570cb40e72399187802312d9141"
+    },
+    {
+      "time": "2026-12-28T19:48:14+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "926765dd3ffa7bc8e2ace0dfbc623c58b4526341",
+      "base": "5605456fa6f3c23af236b20d573c4072d4da0c57"
     }
   ],
   "final": {
@@ -389,7 +503,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "d693bb096b4175df0c20eca00569141a46cd109cbf412a0e63e52a30693cf7fa",
+  "checkpoint": "70feb6306d5f97a331f0e19565a4c9f80a8e8dfcd490a8c02a9dda5098332aba",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
