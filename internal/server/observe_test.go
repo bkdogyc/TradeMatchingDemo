@@ -91,6 +91,7 @@ func checkCounts(t *testing.T, record map[string]any, commands, rejected, trades
 // F261229890-AC004、F261229890-AC005、F261229890-AC006、F261229890-AC008。
 func TestObserve(t *testing.T) {
 	t.Run("F261229890-AC001 每則請求都列出各階段耗時", testObservePhases)
+	t.Run("F261229890-AC001 不含指令的請求不等待傳送", testObserveEmptyRequests)
 
 	for _, row := range []struct {
 		name string
@@ -261,6 +262,33 @@ func testObservePhases(t *testing.T) {
 	if !slices.Equal(symbols, []any{btc, eth}) {
 		t.Fatalf("交易對 %v，want %s、%s", record["symbols"], btc, eth)
 	}
+}
+
+// testObserveEmptyRequests 擋住 Send 後連續送出不含指令的請求。這些請求沒有回報要寫，
+// 應立即完成，否則會在待送回報上限之外無限累積。
+func testObserveEmptyRequests(t *testing.T) {
+	const requests = 100
+	recorder := &logRecorder{}
+	c, _ := newFakeCase(t, observed(recorder, time.Hour))
+
+	c.send(command(1, btc, buy, minPrice, 1))
+	first := c.awaitSend()
+
+	for range requests {
+		c.send()
+	}
+	for _, record := range recorder.await(t, logRequest, requests) {
+		checkCounts(t, record, 0, 0, 0)
+		checkPhases(t, record)
+		if duration(t, record, "send") != 0 {
+			t.Fatalf("send %v，want 0", record["send"])
+		}
+	}
+
+	// 仍有回報未寫入的請求要到 Send 放行後才完成。
+	c.releaseSend()
+	c.drain(1 - len(first))
+	checkCounts(t, recorder.await(t, logRequest, requests+1)[requests], 1, 0, 0)
 }
 
 func testObserveBackpressure(t *testing.T) {

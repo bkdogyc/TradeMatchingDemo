@@ -227,7 +227,9 @@ func (s *session) handled(r *request) {
 	}
 	o.current = nil
 	r.handled, r.target = now, o.queued
-	if o.sent < r.target {
+	// 不含指令的請求沒有回報要寫。讓它排隊會不受待送回報上限限制而無限累積；
+	// 有指令的請求各至少排入一筆回報，數量因此受上限約束。
+	if r.commands > 0 && o.sent < r.target {
 		o.unsent = append(o.unsent, r)
 		s.mu.Unlock()
 		return
