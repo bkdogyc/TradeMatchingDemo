@@ -1,0 +1,55 @@
+{
+  "title": "匯出耗時與計數指標",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229815-AC001": "T03",
+    "F261229815-AC002": "T02",
+    "F261229815-AC003": "T02",
+    "F261229815-AC004": "T01",
+    "F261229815-AC005": "T03",
+    "F261229815-AC006": "T03",
+    "F261229815-AC007": "T03"
+  },
+  "tools": [
+    {"id": "X01", "command": ["go", "get", "go.opentelemetry.io/otel@v1.46.0", "go.opentelemetry.io/otel/metric@v1.46.0", "go.opentelemetry.io/otel/sdk@v1.46.0", "go.opentelemetry.io/otel/sdk/metric@v1.46.0", "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.46.0"], "writes": ["go.mod", "go.sum"], "integrate": false},
+    {"id": "X03", "command": ["go", "mod", "tidy"], "writes": ["go.mod", "go.sum"], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "feat: 新增耗時與計數指標並以 OTLP 匯出",
+      "deps": [],
+      "scenarios": ["F261229815-AC004", "F261229815-AC007"],
+      "mode": "new",
+      "test_paths": ["internal/telemetry/telemetry_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/telemetry", "-run", "^(TestMetrics|TestStart)$"],
+      "write_paths": ["internal/telemetry/metrics.go", "internal/telemetry/telemetry.go", "go.mod", "go.sum"]
+    },
+    {
+      "id": "T02",
+      "commit": "feat: 開啟觀測時將每則請求、串流數與佇列長度計入指標",
+      "deps": ["T01"],
+      "scenarios": ["F261229815-AC001", "F261229815-AC002", "F261229815-AC003"],
+      "mode": "new",
+      "test_paths": ["internal/server/metrics_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^(TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"],
+      "write_paths": ["internal/matching/engine.go", "internal/server/observe.go", "internal/server/server.go", "internal/server/session.go"]
+    },
+    {
+      "id": "T03",
+      "commit": "feat: 以 -observe 啟動時匯出指標，停止時送出剩餘資料",
+      "deps": ["T02"],
+      "scenarios": ["F261229815-AC001", "F261229815-AC005", "F261229815-AC006", "F261229815-AC007"],
+      "mode": "new",
+      "test_paths": ["cmd/matching/metrics_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./cmd/matching", "-run", "^(TestExport|TestObserveFlags|TestRun)$"],
+      "write_paths": ["cmd/matching/main.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
