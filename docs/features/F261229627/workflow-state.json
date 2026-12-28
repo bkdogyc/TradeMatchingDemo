@@ -412,11 +412,94 @@
       "test_paths": [
         "cmd/matching/trace_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T19:49:47+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestExportTrace|TestExport|TestObserveFlags|TestRun)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "13bbcbb7c54d3a506e8e20affd04c398613c7fdafea7c562c5840e81ce1ea113",
+        "expected_reason": "-observe 目前只匯出指標，收集端收不到追蹤與記錄，stderr 沒有 trace_id",
+        "test_files": {
+          "cmd/matching/trace_test.go": "238bd9235302f82e7094cf579e11b71c0c847869a36d7d46864ed8bd3ac4723e"
+        },
+        "production_fingerprint": "70feb6306d5f97a331f0e19565a4c9f80a8e8dfcd490a8c02a9dda5098332aba",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:50:40+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestExportTrace|TestExport|TestObserveFlags|TestRun)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "ba3fee6350704233d46428e89b1b8c3ab8421e68c9fb6b0c092b8bb5b95081c4",
+        "source_fingerprint": "2b7b82d49d1307b86802545bf9236e1c9b08005fbdb3c9d60deea1b9db484857"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:49:47+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestExportTrace|TestExport|TestObserveFlags|TestRun)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "13bbcbb7c54d3a506e8e20affd04c398613c7fdafea7c562c5840e81ce1ea113"
+        },
+        {
+          "time": "2026-12-28T19:50:11+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestExportTrace|TestExport|TestObserveFlags|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "d0e16ff4e903d69e01aaeef8b92894ade0e996c1300bb5d6dbf9f6f380af8717",
+          "source_fingerprint": "2b7b82d49d1307b86802545bf9236e1c9b08005fbdb3c9d60deea1b9db484857"
+        },
+        {
+          "time": "2026-12-28T19:50:40+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestExportTrace|TestExport|TestObserveFlags|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "ba3fee6350704233d46428e89b1b8c3ab8421e68c9fb6b0c092b8bb5b95081c4",
+          "source_fingerprint": "2b7b82d49d1307b86802545bf9236e1c9b08005fbdb3c9d60deea1b9db484857"
+        }
+      ],
       "failures": 0
     }
   },
@@ -461,6 +544,13 @@
       "task": "T02",
       "commit": "926765dd3ffa7bc8e2ace0dfbc623c58b4526341",
       "base": "5605456fa6f3c23af236b20d573c4072d4da0c57"
+    },
+    {
+      "time": "2026-12-28T19:50:40+00:00",
+      "event": "worker_integrated",
+      "task": "T03",
+      "commit": "15728839afd9fb9cc7751b639205a6f4194437dc",
+      "base": "6ae3b5cc348f25785fd40e40ec0b8def72532c79"
     }
   ],
   "final": {
@@ -503,7 +593,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "70feb6306d5f97a331f0e19565a4c9f80a8e8dfcd490a8c02a9dda5098332aba",
+  "checkpoint": "2b7b82d49d1307b86802545bf9236e1c9b08005fbdb3c9d60deea1b9db484857",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
