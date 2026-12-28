@@ -219,11 +219,89 @@
       "test_paths": [
         "test/perf/baseline_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T20:10:00+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestBaseline$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "9685b95c232b3d07a10d3b7ac09735177d1928fa88d921afa06140c66ad525b8",
+        "expected_reason": "比較程式 test/perf/baseline 尚未實作，編譯失敗",
+        "test_files": {
+          "test/perf/baseline_test.go": "f65ab3415bb143f41e56e45a39381c9dd93c1d90956d81ab605af98b3e8b5cd6"
+        },
+        "production_fingerprint": "38a6035be2099750e853e3dc3ac314ba3caa7bff7afd4520dff4fd58bf238717",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T20:10:45+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestBaseline$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "3594ca3650856bcd6cc8cd2505fc12f350c282e908b77a73e3f13e754db56b55",
+        "source_fingerprint": "b777412fd3eb7f7702b30e3e3d32487e398e16adf49f6dccd33dcd7d776f7546"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T20:10:00+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestBaseline$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "9685b95c232b3d07a10d3b7ac09735177d1928fa88d921afa06140c66ad525b8"
+        },
+        {
+          "time": "2026-12-28T20:10:34+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestBaseline$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "c4be81e24ddf3af7c461d2553215f636bc03f06966d6b10bb5f12f73a107ddba",
+          "source_fingerprint": "b777412fd3eb7f7702b30e3e3d32487e398e16adf49f6dccd33dcd7d776f7546"
+        },
+        {
+          "time": "2026-12-28T20:10:45+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestBaseline$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "3594ca3650856bcd6cc8cd2505fc12f350c282e908b77a73e3f13e754db56b55",
+          "source_fingerprint": "b777412fd3eb7f7702b30e3e3d32487e398e16adf49f6dccd33dcd7d776f7546"
+        }
+      ],
       "failures": 0
     },
     "T03": {
@@ -287,6 +365,13 @@
       "task": "T01",
       "commit": "5b9602b43970cdba2efa574b0930e8fcb96749c1",
       "base": "e789958b398c3ee5a159ad10f6d9847d553507e4"
+    },
+    {
+      "time": "2026-12-28T20:10:45+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "59cb352dbbbc9a6001ab23c10b4ea35895d29cf5",
+      "base": "49cdc099d552c2f657be3822065dadf1b32c65f9"
     }
   ],
   "final": {
@@ -329,7 +414,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "38a6035be2099750e853e3dc3ac314ba3caa7bff7afd4520dff4fd58bf238717",
+  "checkpoint": "b777412fd3eb7f7702b30e3e3d32487e398e16adf49f6dccd33dcd7d776f7546",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
