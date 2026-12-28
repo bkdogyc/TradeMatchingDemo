@@ -375,11 +375,94 @@
       "test_paths": [
         "cmd/matching/metrics_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T19:33:33+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestExport|TestObserveFlags|TestRun)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "ab21fec07c483b4fe8f30821833cab57cea9606ccd9ab28370647bd7f4843507",
+        "expected_reason": "run 在 -observe 時沒有呼叫 telemetry.Start，收集端收不到任何指標，也沒有匯出失敗記錄",
+        "test_files": {
+          "cmd/matching/metrics_test.go": "bb89a6f694d388de98703f61ca9cac76a99643778cd3d140e9091472dae1807a"
+        },
+        "production_fingerprint": "ed7bc052a6bbb3acba649bb3dd4e17f06d9b677c500f74b3fdeb23ee74d09465",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:34:26+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestExport|TestObserveFlags|TestRun)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "6cbce6b663af71cd5d400fe0fc3724004842412fdefce3dcc1132df03ebabf97",
+        "source_fingerprint": "c6ad76ed3a5f16ec4936f520b081dcba2d53194dff6e17f0acdebdece7b89afd"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:33:33+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestExport|TestObserveFlags|TestRun)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "ab21fec07c483b4fe8f30821833cab57cea9606ccd9ab28370647bd7f4843507"
+        },
+        {
+          "time": "2026-12-28T19:34:00+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestExport|TestObserveFlags|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "2f3d9810b5c22713b34728c2d5ff48c263f7a01e1cb087db4335d2c16a50f20f",
+          "source_fingerprint": "c6ad76ed3a5f16ec4936f520b081dcba2d53194dff6e17f0acdebdece7b89afd"
+        },
+        {
+          "time": "2026-12-28T19:34:26+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestExport|TestObserveFlags|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "6cbce6b663af71cd5d400fe0fc3724004842412fdefce3dcc1132df03ebabf97",
+          "source_fingerprint": "c6ad76ed3a5f16ec4936f520b081dcba2d53194dff6e17f0acdebdece7b89afd"
+        }
+      ],
       "failures": 0
     }
   },
@@ -424,6 +507,13 @@
       "task": "T02",
       "commit": "51fe5b71889a18d23477fdbdaa22411036a5410b",
       "base": "7cbb149e66568aec5d9cc1f65c611fd019b8aeb9"
+    },
+    {
+      "time": "2026-12-28T19:34:26+00:00",
+      "event": "worker_integrated",
+      "task": "T03",
+      "commit": "5c59886832c101d2ce7a387facb5f61400c1ff3d",
+      "base": "9bca45de8cffb000e9dad17434e71421609f0b23"
     }
   ],
   "final": {
@@ -466,7 +556,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "ed7bc052a6bbb3acba649bb3dd4e17f06d9b677c500f74b3fdeb23ee74d09465",
+  "checkpoint": "c6ad76ed3a5f16ec4936f520b081dcba2d53194dff6e17f0acdebdece7b89afd",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
