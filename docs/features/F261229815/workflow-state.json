@@ -95,12 +95,150 @@
       "test_paths": [
         "internal/telemetry/telemetry_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
-      "failures": 0
+      "red": {
+        "time": "2026-12-28T19:28:13+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/telemetry",
+          "-run",
+          "^(TestMetrics|TestStart)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "6f775cd2d7c2360a124fb0bde5192c23312fbaf1b3907e30f2efde9a7bd76ae8",
+        "expected_reason": "internal/telemetry 尚無 NewMetrics 與 Start（新增 API）",
+        "test_files": {
+          "internal/telemetry/telemetry_test.go": "6def18c756e2415050016930d9c7f220d680568683f6d806ded052cadab478a0"
+        },
+        "production_fingerprint": "2dc046b3b8cc81db835f9dd667137fde65cb21823db0b910ca68ea6339da2004",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:28:58+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/telemetry",
+          "-run",
+          "^(TestMetrics|TestStart)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "c83260345442d32691963f52dd5b57804dd02f568091f5745ef927a2d18f80b3",
+        "source_fingerprint": "04f8a64bde9a241df7a5cc7058b2a7781bf8a3a55d6276beef528d3eee5d7952"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:28:06+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/telemetry",
+            "-run",
+            "^(TestMetrics|TestStart)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "6f775cd2d7c2360a124fb0bde5192c23312fbaf1b3907e30f2efde9a7bd76ae8"
+        },
+        {
+          "time": "2026-12-28T19:28:13+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/telemetry",
+            "-run",
+            "^(TestMetrics|TestStart)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "6f775cd2d7c2360a124fb0bde5192c23312fbaf1b3907e30f2efde9a7bd76ae8"
+        },
+        {
+          "time": "2026-12-28T19:28:43+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/telemetry",
+            "-run",
+            "^(TestMetrics|TestStart)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "1cd153f4a35af5448c1b63c7317a23b5b33ee30af7c20e97702d214f137bfd58",
+          "source_fingerprint": "04f8a64bde9a241df7a5cc7058b2a7781bf8a3a55d6276beef528d3eee5d7952"
+        },
+        {
+          "time": "2026-12-28T19:28:58+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/telemetry",
+            "-run",
+            "^(TestMetrics|TestStart)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "c83260345442d32691963f52dd5b57804dd02f568091f5745ef927a2d18f80b3",
+          "source_fingerprint": "04f8a64bde9a241df7a5cc7058b2a7781bf8a3a55d6276beef528d3eee5d7952"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-28T19:26:28+00:00",
+          "command": [
+            "go",
+            "get",
+            "go.opentelemetry.io/otel@v1.46.0",
+            "go.opentelemetry.io/otel/metric@v1.46.0",
+            "go.opentelemetry.io/otel/sdk@v1.46.0",
+            "go.opentelemetry.io/otel/sdk/metric@v1.46.0",
+            "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.46.0"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "524fe26af9abaf085b65bc435df3a3bd5619a3836825c5e51f28769403cfa30b",
+          "source_fingerprint": "2dc046b3b8cc81db835f9dd667137fde65cb21823db0b910ca68ea6339da2004",
+          "id": "X01",
+          "changed": [
+            "go.mod",
+            "go.sum"
+          ]
+        },
+        {
+          "time": "2026-12-28T19:28:37+00:00",
+          "command": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "6dbb5223578099737dc8b058a46ed1e92bf1104f4d7aa091419ce8d20aa1ddf6",
+          "source_fingerprint": "04f8a64bde9a241df7a5cc7058b2a7781bf8a3a55d6276beef528d3eee5d7952",
+          "id": "X03",
+          "changed": [
+            "go.mod",
+            "go.sum"
+          ]
+        }
+      ]
     },
     "T02": {
       "deps": [
@@ -189,6 +327,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "bd50cfbc-1358-42bc-a992-a0a6866a9ede"
+    },
+    {
+      "time": "2026-12-28T19:28:58+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "317c6341e917dccc3259e492ea8de1b26f798d14",
+      "base": "04b76c66ea1cb1b7a6ffeb009b1dd6e07a64f586"
     }
   ],
   "final": {
@@ -231,7 +376,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "04f8a64bde9a241df7a5cc7058b2a7781bf8a3a55d6276beef528d3eee5d7952",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
