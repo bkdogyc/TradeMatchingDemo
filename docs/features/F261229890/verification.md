@@ -16,7 +16,7 @@
 
 - Change requests: 無
 
-- Tests changed after RED: cmd/matching/observe_test.go, internal/server/observe_test.go
+- Tests changed after RED: internal/server/observe_test.go
 
 ### Scenario Traceability
 
@@ -36,16 +36,16 @@
 | Task | Status | Expected RED | RED (log sha) | GREEN (log sha) | Blocker |
 |---|---|---|---|---|---|
 | T01 | done | 撮合核心尚無 ProcessTimed 與 Result，無法取得各階段時間與成交筆數 | exit 1 (48d0eb445543) | exit 0 (ea4411fd29b3) | - |
-| T02 | done | server 尚無 Config.Observe、ObserveConfig 與 observeNow，沒有逐請求與慢請求記錄 | exit 1 (9550a929a64a) | exit 0 (43e4aa4d6976) | - |
-| T03 | done | cmd/matching 尚無 -observe 與 -slow-request 參數 | exit 1 (72e0b385bc64) | exit 0 (0fbd64633d7c) | - |
+| T02 | done | server 尚無 Config.Observe、ObserveConfig 與 observeNow，沒有逐請求與慢請求記錄 | exit 1 (9550a929a64a) | exit 0 (cc3250333e3a) | - |
+| T03 | done | cmd/matching 尚無 -observe 與 -slow-request 參數 | exit 1 (72e0b385bc64) | exit 0 (2303ef5e91cc) | - |
 
 ### Final Checks
 
 | Check | Command | Result | Last run (log sha) |
 |---|---|---|---|
 | V01 | go vet ./... | Passed | exit 0 (e3b0c44298fc) |
-| V02 | go test -count=1 -p 1 ./... | Passed | exit 0 (e0be3fa3bb91) |
-| V03 | go test -race -count=1 ./internal/... ./cmd/... | Passed | exit 0 (b29cd839fc62) |
+| V02 | go test -count=1 -p 1 ./... | Passed | exit 0 (c6109202c68b) |
+| V03 | go test -race -count=1 ./internal/... ./cmd/... | Passed | exit 0 (9ccadc227e72) |
 
 <!-- bdd-tdd:evidence:end -->
 
@@ -54,12 +54,17 @@ Coordinator 已讀過全部程式與測試差異，沒有發現阻斷問題。�
 
 非阻斷問題：
 - 傳送端剛取出已完成的請求、還沒寫記錄時服務停止，該筆記錄可能遺失或晚於「串流結束」。F261229815 會讓串流結束前等待進行中的寫入。
-- `server.go`、`session.go`、`observe.go` 有幾處結構欄位的對齊不符合 gofmt，不影響行為。Worker 無法執行 gofmt，最終檢查也不含它。
+- 結構欄位的 gofmt 對齊已在第一輪修正中人工調整（`80dbe0f`），但沒有實際執行 gofmt 確認。
+
+第一輪獨立審查（`8edfc40`）的阻斷問題，**尚未修正**：
+- P1 `unbounded-unsent-requests`（`internal/server/observe.go` 的 `handled`）：開啟觀測時，客戶端停止讀取後持續送出不含指令的請求，等待清單會無限成長，且不受待送回報上限限制，可能耗盡記憶體。
+- 第一輪修正 `80dbe0f` 只調整了格式。Worker 的指引沒有提到 `review-fix-context`，因此它沒有取得這項問題。
+- 預定修正：沒有產生回報的請求在 `handled` 立即完成，不進入等待清單；補一個擋住 Send 後連續送空請求的回歸測試。同時讓 `close` 等待進行中的記錄寫入（P2 `completed-request-log-lost-on-shutdown`）。
 
 ## 變更與偏差
-- Commits：T01 `df70ee7`、T02 `1fbf335`、T03 `be91ad1`。
+- Commits：T01 `df70ee7`、T02 `1fbf335`（格式修正 `80dbe0f`）、T03 `be91ad1`。
 - Changed files: `internal/matching/engine.go`、`internal/matching/timed_test.go`、`internal/server/observe.go`、`internal/server/server.go`、`internal/server/session.go`、`internal/server/observe_test.go`、`internal/server/observe_off_test.go`、`cmd/matching/main.go`、`cmd/matching/observe_test.go`。
-- Deviations: 計畫要求修改過的檔案都符合 gofmt，未完全達成，見上方 Code Review。
+- Deviations: 計畫要求修改過的檔案都符合 gofmt，只有人工檢查，沒有執行 gofmt。
 - Tests changed after RED:
   - `internal/server/observe_test.go`：移除與既有 helper 重複的 `cancelCommand`；溢出情境的賣單由 5,000 張改為 6,000 張。原本受理 5,000 筆加成交最多 5,000 筆，剛好等於上限而不會溢出，屬於測試資料錯誤。斷言不變。
   - `cmd/matching/observe_test.go`：停止服務前先等待預期的記錄出現；預期沒有記錄時改為等待 50 毫秒。原因是請求記錄在回報送出後才寫，停止服務不會等它。對記錄內容與行數的斷言不變。
