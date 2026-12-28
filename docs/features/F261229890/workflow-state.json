@@ -16,8 +16,156 @@
     "approval_id": "32f5f062-f27b-446f-ae62-814a223a190f",
     "content_digest": "5434a3df2a0e48f0529f878c6e574521c5ddf6778898bae289cc23e46daf302b"
   },
-  "plan": null,
-  "tasks": {},
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261229890/plan.md": "2550cc9a645085d4ee20d486be9bc3687859cdd9d52ec2068baeeb090b0738c2",
+      "docs/features/F261229890/tasks.json": "ae0808171f0602f00b6c6095186e437135326bf37a6aa0bf08ad7c711589b48d"
+    },
+    "approved": {
+      "source": "goal:G261229987",
+      "time": "2026-12-28T18:56:59+00:00",
+      "revision": "P1",
+      "approval_id": "775f1096-378c-4a1a-b9de-8a11e1b3c905",
+      "content_digest": "0875dec71d416f3f77d9ccabf59d16b21129956aa9c78eacf71ec73b3d400d6a",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "bdd/F261229420-1266db13",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "base": "bdd/F261229420-1266db13",
+    "bdd_version": "B1",
+    "approval_id": "775f1096-378c-4a1a-b9de-8a11e1b3c905",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "bdd/F261229420-1266db13",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "0875dec71d416f3f77d9ccabf59d16b21129956aa9c78eacf71ec73b3d400d6a"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261229890-AC001"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/matching",
+        "-run",
+        "^(TestProcessTimed|TestProcess)$"
+      ],
+      "test_paths": [
+        "internal/matching/timed_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261229890-AC001",
+        "F261229890-AC002",
+        "F261229890-AC003",
+        "F261229890-AC004",
+        "F261229890-AC005",
+        "F261229890-AC006",
+        "F261229890-AC008"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+      ],
+      "test_paths": [
+        "internal/server/observe_test.go",
+        "internal/server/observe_off_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    },
+    "T03": {
+      "deps": [
+        "T02"
+      ],
+      "scenarios": [
+        "F261229890-AC001",
+        "F261229890-AC002",
+        "F261229890-AC006",
+        "F261229890-AC007"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./cmd/matching",
+        "-run",
+        "^(TestObserveFlags|TestRun)$"
+      ],
+      "test_paths": [
+        "cmd/matching/observe_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    }
+  },
   "changes": {},
   "history": [
     {
@@ -32,13 +180,125 @@
       "kind": "bdd",
       "revision": "B1",
       "approval_id": "32f5f062-f27b-446f-ae62-814a223a190f"
+    },
+    {
+      "time": "2026-12-28T18:56:58+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-28T18:56:59+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "775f1096-378c-4a1a-b9de-8a11e1b3c905"
     }
   ],
-  "final": {},
-  "status": "draft",
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/...",
+        "./cmd/..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    }
+  },
+  "status": "pending",
   "current": null,
   "checkpoint": null,
   "recheck": [],
   "goal": "G261229987",
+  "old_tests": {
+    "baseline": {
+      "F261228221-AC001": [
+        "8c9c7f8d49b31bd3a22fea6fc4cfb7a859269f0666fdd14eaaa6c3e2168fa789"
+      ],
+      "F261228221-AC004": [
+        "763208f05e34cf7a6860b78177363c5b5a1045f11a8f1d90320ae0cb17a1539f"
+      ],
+      "F261228221-AC005": [
+        "288a03e079136192f58827f474ec39097199db5bd4d38e6c789445a90f9cab05"
+      ],
+      "F261228221-AC006": [
+        "bf891290ba40e27c9143e6b965db238aa963b851344411964ef47c9a7ddf8f22"
+      ],
+      "F261228900-AC001": [
+        "28688fc11717d8fc9707b2386023d09070b2cd90c666c2d1618a0e2a4eb5e607"
+      ],
+      "F261228900-AC002": [
+        "3b286bba9387d000ec61ec0fab1695a4589d3535419aa4b717a8296aa043d679"
+      ],
+      "F261228935-AC001": [
+        "7f9ee622e4dab4b39b63245517ca81ec41f64d3c1500b738a4b440959f56d5f2"
+      ],
+      "F261229420-AC001": [
+        "1b9c8a6d7dcd87cdf94e74951c0aa65a779e53a710fb168be825454030e5c71b",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC002": [
+        "1b32fffe5e44a3b83dcd9dd8f36a2f7ee5321356425110b2fae59d8a3d70a00c",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783",
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c",
+        "d6e1b618c9d1e821886708605cabbf4a18de31d80bba487dde19feeb19c4d061",
+        "e465c57623222b425e0a7769fb5570d1d8f0a1e0833697ce9e731669d590152d",
+        "ffe67b4e7b864ca12cc2e6f274824a304f1a8f5fdbe0fddbea09317c1509fbbc"
+      ],
+      "F261229420-AC003": [
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c",
+        "e107dad4efe47b2bc694a6e69ebabb0e6912d0fcdf67dcbd5be19c319118efde"
+      ],
+      "F261229420-AC004": [
+        "13a02bd0dfd11ffd3590aec02c6af88d3818d269e7ea01e807c0542f6493cde1",
+        "a56952f59953ad1f41da81311e8b14e0800ae9a0a7fe8fb4ce7c5a6e5238fcef",
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c"
+      ],
+      "F261229420-AC005": [
+        "0fc03518633983d476816ed5dfc7d9a3b403ddedcd0286cdf99baab9ffc7bcf7",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC006": [
+        "b1dd279f67e28007933eb0e2fcb1f43957d8309c2d3442aa496375c200fe500f",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC007": [
+        "afa22933932f2248b43c8e37d3c8f4c92e21473e5a2d4d2d1918a30d78b9d52d",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ]
+    },
+    "declared": {},
+    "allowed": {},
+    "requests": {}
+  },
+  "timeout": 540,
   "schema_version": 2
 }

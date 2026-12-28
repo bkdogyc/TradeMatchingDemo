@@ -1,0 +1,53 @@
+{
+  "title": "各階段耗時與慢請求記錄",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229890-AC001": "T03",
+    "F261229890-AC002": "T03",
+    "F261229890-AC003": "T02",
+    "F261229890-AC004": "T02",
+    "F261229890-AC005": "T02",
+    "F261229890-AC006": "T02",
+    "F261229890-AC007": "T03",
+    "F261229890-AC008": "T02"
+  },
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "feat: 撮合核心可回傳每批訂單的排隊、撮合與送達時間",
+      "deps": [],
+      "scenarios": ["F261229890-AC001"],
+      "mode": "new",
+      "test_paths": ["internal/matching/timed_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/matching", "-run", "^(TestProcessTimed|TestProcess)$"],
+      "write_paths": ["internal/matching/engine.go"]
+    },
+    {
+      "id": "T02",
+      "commit": "feat: 開啟觀測時記錄每則請求的各階段耗時與慢請求",
+      "deps": ["T01"],
+      "scenarios": ["F261229890-AC001", "F261229890-AC002", "F261229890-AC003", "F261229890-AC004", "F261229890-AC005", "F261229890-AC006", "F261229890-AC008"],
+      "mode": "new",
+      "test_paths": ["internal/server/observe_test.go", "internal/server/observe_off_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"],
+      "write_paths": ["internal/server/observe.go", "internal/server/server.go", "internal/server/session.go"]
+    },
+    {
+      "id": "T03",
+      "commit": "feat: 支援以 -observe 開啟觀測並以 -slow-request 設定慢請求門檻",
+      "deps": ["T02"],
+      "scenarios": ["F261229890-AC001", "F261229890-AC002", "F261229890-AC006", "F261229890-AC007"],
+      "mode": "new",
+      "test_paths": ["cmd/matching/observe_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./cmd/matching", "-run", "^(TestObserveFlags|TestRun)$"],
+      "write_paths": ["cmd/matching/main.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
