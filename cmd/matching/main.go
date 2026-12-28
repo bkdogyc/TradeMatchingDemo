@@ -35,7 +35,7 @@ func main() {
 	}
 }
 
-// shutdownTimeout 是停止服務時送出剩餘指標的期限。
+// shutdownTimeout 是停止服務時送出剩餘指標、追蹤與記錄的期限。
 const shutdownTimeout = 5 * time.Second
 
 // logLevels 是 -log-level 接受的值。
@@ -54,7 +54,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	listen := flags.String("listen", "127.0.0.1:50051", "監聽位址")
 	symbols := flags.String("symbols", "", "可交易的交易對，以逗號分隔（必填）")
 	logLevel := flags.String("log-level", "info", "記錄層級：debug、info、warn、error")
-	observe := flags.Bool("observe", false, "記錄每則請求的各階段耗時與慢請求，並以 OTLP 匯出指標")
+	observe := flags.Bool("observe", false, "記錄每則請求的各階段耗時與慢請求，並以 OTLP 匯出指標、追蹤與記錄")
 	slowRequest := flags.Duration("slow-request", 100*time.Millisecond, "慢請求門檻，須大於 0；開啟 -observe 時生效")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -69,19 +69,23 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if *slowRequest <= 0 {
 		return fmt.Errorf("matching: 慢請求門檻必須大於 0，收到 %v", *slowRequest)
 	}
-	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level}))
-	config := server.Config{Logger: logger}
+	handler := slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level})
+	// 開啟觀測時 logger 會換成同時送往收集端的記錄器。
+	logger := slog.New(handler)
+	config := server.Config{}
 
 	symbolList := strings.Split(*symbols, ",")
 	engine, err := matching.NewEngine(symbolList)
 	if err != nil {
 		return err
 	}
-	// 依序停止 gRPC 服務、送出剩餘指標、關閉引擎。
+	// 依序停止 gRPC 服務、送出剩餘資料、關閉引擎。
 	defer engine.Close()
 
 	if *observe {
-		exporting, err := telemetry.Start(context.Background(), symbolList, engine.QueueLength, logger)
+		// 匯出錯誤只寫 stderr，否則失敗訊息會再送往收集端。
+		local := logger
+		exporting, err := telemetry.Start(context.Background(), symbolList, engine.QueueLength, local)
 		if err != nil {
 			return err
 		}
@@ -90,11 +94,13 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 			ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 			defer cancel()
 			if err := exporting.Shutdown(ctx); err != nil {
-				logger.Error("停止指標匯出失敗", "error", err)
+				local.Error("停止匯出失敗", "error", err)
 			}
 		}()
-		config.Observe = &server.ObserveConfig{SlowRequest: *slowRequest, Metrics: exporting.Metrics}
+		logger = exporting.Logger(handler)
+		config.Observe = &server.ObserveConfig{SlowRequest: *slowRequest, Metrics: exporting.Metrics, Tracer: exporting.Tracer}
 	}
+	config.Logger = logger
 
 	listener, err := net.Listen("tcp", *listen)
 	if err != nil {
