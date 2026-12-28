@@ -2,12 +2,16 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"io"
+	"log/slog"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 
 	matchingv1 "tradematching/api/matching/v1"
@@ -26,6 +30,8 @@ type Config struct {
 	MaxPendingReports int
 	// StallTimeout 是串流暫停處理指令後，沒有任何回報送出多久即中斷。0 代表預設值。
 	StallTimeout time.Duration
+	// Logger 記錄串流的開始、結束、暫停與中斷。nil 代表不記錄。
+	Logger *slog.Logger
 }
 
 // Server 實作 matchingv1.MatchingServiceServer。
@@ -34,6 +40,10 @@ type Server struct {
 	engine     *matching.Engine
 	maxPending int
 	stall      time.Duration
+	logger     *slog.Logger
+	// streams 是已配置的串流編號數。
+	streams  atomic.Uint64
+	stopping atomic.Bool
 }
 
 // New 建立使用 engine 撮合的 Server。engine 由呼叫端關閉。
@@ -44,20 +54,61 @@ func New(engine *matching.Engine, config Config) *Server {
 	if config.StallTimeout == 0 {
 		config.StallTimeout = defaultStallTimeout
 	}
-	return &Server{engine: engine, maxPending: config.MaxPendingReports, stall: config.StallTimeout}
+	if config.Logger == nil {
+		config.Logger = slog.New(slog.DiscardHandler)
+	}
+	return &Server{engine: engine, maxPending: config.MaxPendingReports, stall: config.StallTimeout, logger: config.Logger}
+}
+
+// NotifyStop 告知服務即將停止，之後結束的串流記為「服務停止」。
+func (s *Server) NotifyStop() {
+	s.stopping.Store(true)
 }
 
 type tradeStream = grpc.BidiStreamingServer[matchingv1.TradeRequest, matchingv1.TradeResponse]
 
 // Trade 處理一條下單串流。客戶端半關閉後仍繼續傳送回報，直到串流取消。
 func (s *Server) Trade(stream tradeStream) error {
-	session := newSession(s.maxPending, s.stall)
+	started := time.Now()
+	ctx := stream.Context()
+	logger := s.logger.With("stream", s.streams.Add(1))
+	address := "unknown"
+	if p, ok := peer.FromContext(ctx); ok && p.Addr != nil {
+		address = p.Addr.String()
+	}
+	logger.Info("串流開始", "peer", address)
+
+	var requests atomic.Uint64
+	err := s.serve(stream, logger, &requests)
+
+	// 串流的 context 已結束時，失敗的 goroutine 回報的錯誤只是結果，原因由 context 判斷。
+	var reason string
+	switch {
+	case ctx.Err() == nil:
+		reason = status.Convert(err).Message()
+		if status.Code(err) == codes.ResourceExhausted {
+			logger.Warn("串流中斷", "reason", reason)
+		}
+	case s.stopping.Load():
+		reason = "服務停止"
+	case errors.Is(ctx.Err(), context.DeadlineExceeded):
+		reason = "逾時"
+	default:
+		reason = "客戶端取消"
+	}
+	logger.Info("串流結束", "peer", address, "duration", time.Since(started), "requests", requests.Load(), "reason", reason)
+	return err
+}
+
+// serve 接收指令並傳送回報，直到串流結束。requests 累計收到的訊息數。
+func (s *Server) serve(stream tradeStream, logger *slog.Logger, requests *atomic.Uint64) error {
+	session := newSession(s.maxPending, s.stall, logger)
 	defer session.close()
 
 	// 傳送可能卡在流量控制，要等本函式返回才會解除，所以不等待兩個 goroutine 結束。
 	failed := make(chan error, 2)
 	go func() {
-		if err := s.receive(stream, session); err != nil {
+		if err := s.receive(stream, session, requests); err != nil {
 			failed <- err
 		}
 	}()
@@ -78,7 +129,7 @@ func (s *Server) Trade(stream tradeStream) error {
 }
 
 // receive 持續接收指令。客戶端半關閉時回傳 nil。
-func (s *Server) receive(stream tradeStream, session *session) error {
+func (s *Server) receive(stream tradeStream, session *session, requests *atomic.Uint64) error {
 	for {
 		request, err := stream.Recv()
 		if errors.Is(err, io.EOF) {
@@ -87,6 +138,7 @@ func (s *Server) receive(stream tradeStream, session *session) error {
 		if err != nil {
 			return err
 		}
+		requests.Add(1)
 		if err := s.submit(stream, session, request.GetCommands()); err != nil {
 			return err
 		}

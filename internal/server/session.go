@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -20,6 +21,9 @@ const defaultMaxPendingReports = 262144
 
 // defaultStallTimeout 是暫停期間沒有任何回報送出時，中斷串流前的預設等待時間。
 const defaultStallTimeout = 10 * time.Second
+
+// pauseLogInterval 是同一條串流兩行暫停記錄的最短間隔。
+const pauseLogInterval = time.Second
 
 // report 是一筆待送回報。reason 不為 UNSPECIFIED 時是拒絕回報，
 // 只使用 event.ClientRef；否則內容來自撮合事件。
@@ -40,7 +44,13 @@ type session struct {
 	limit    int
 	stall    time.Duration
 
-	mu      sync.Mutex
+	// 以下三個欄位只由接收端的 goroutine 使用。
+	logger *slog.Logger
+	// pauseLogged 是上一行暫停記錄的時間，suppressed 是之後略過的暫停次數。
+	pauseLogged time.Time
+	suppressed  int
+
+	mu     sync.Mutex
 	pending []report
 	// sending 是已取出、尚未送出的回報數，與 pending 一起計入上限。
 	sending int
@@ -48,8 +58,9 @@ type session struct {
 	closed bool
 }
 
-func newSession(limit int, stall time.Duration) *session {
+func newSession(limit int, stall time.Duration, logger *slog.Logger) *session {
 	return &session{
+		logger:   logger,
 		ready:    make(chan struct{}, 1),
 		overflow: make(chan struct{}),
 		progress: make(chan struct{}, 1),
@@ -79,6 +90,7 @@ func (s *session) wait(ctx context.Context) (int, error) {
 		if stalled == nil {
 			stalled = time.NewTimer(s.stall)
 			defer stalled.Stop()
+			s.paused()
 		}
 		select {
 		case <-s.progress:
@@ -89,6 +101,17 @@ func (s *session) wait(ctx context.Context) (int, error) {
 			return 0, ctx.Err()
 		}
 	}
+}
+
+// paused 記錄一次暫停。間隔內的暫停只累計次數，附在下一行記錄。
+// 呼叫時不可持有 mu，寫記錄可能阻塞。
+func (s *session) paused() {
+	if time.Since(s.pauseLogged) < pauseLogInterval {
+		s.suppressed++
+		return
+	}
+	s.logger.Warn("暫停處理指令", "suppressed", s.suppressed)
+	s.pauseLogged, s.suppressed = time.Now(), 0
 }
 
 // Deliver 複製事件到佇列，不阻塞撮合。
