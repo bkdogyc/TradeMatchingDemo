@@ -214,11 +214,95 @@
         "cmd/matching/log_test.go",
         "cmd/matching/main_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T18:50:40+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestLog|TestRun)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "4fa56a290fd95a063d63cb6e3e2700e8ed22ef03e76801919eab1b686e9edb44",
+        "expected_reason": "run 尚未寫任何記錄到 stderr，也沒有 -log-level 參數",
+        "test_files": {
+          "cmd/matching/log_test.go": "b6e8483cb06d636cdfb06f755b87824a2a0b43de4e3a8aed9cce3e316f1c10cb",
+          "cmd/matching/main_test.go": "c6f139f6db1e5ef696b1edfc6061b2a86ba2d4c1330c67579f537669cdfffe34"
+        },
+        "production_fingerprint": "30b9992958e1a0faf330a81a6669c21d6512ec44453d9698ff82d5a3bd170d7a",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T18:51:52+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestLog|TestRun)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "35d46bfb65a05404a55251d1435a1b6ad5fcd2c72d083187199fd3c27e7f2534",
+        "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T18:50:40+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestLog|TestRun)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "4fa56a290fd95a063d63cb6e3e2700e8ed22ef03e76801919eab1b686e9edb44"
+        },
+        {
+          "time": "2026-12-28T18:51:22+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestLog|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "320bc10fcca9a360e9ebcfc60bbfe0a353316f7b8a2104635d6d5581a8225aca",
+          "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+        },
+        {
+          "time": "2026-12-28T18:51:52+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestLog|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "35d46bfb65a05404a55251d1435a1b6ad5fcd2c72d083187199fd3c27e7f2534",
+          "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+        }
+      ],
       "failures": 0
     }
   },
@@ -256,6 +340,13 @@
       "task": "T01",
       "commit": "0695085e6e707e05f0b7f79730093f1dec61edc2",
       "base": "7c21c258a990b44abafba2052aa17459fd91eeca"
+    },
+    {
+      "time": "2026-12-28T18:51:52+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "29a1646be0459244b2ec353dd05f520e0ea5072d",
+      "base": "8610ca0ae59c6e2e35decc3cad55ef50a399d523"
     }
   ],
   "final": {
@@ -298,7 +389,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5",
+  "checkpoint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
