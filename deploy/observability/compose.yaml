@@ -1,0 +1,10 @@
+# 本機觀測環境：Grafana 與 OTLP 接收端。只供開發使用，容器刪除後資料即消失。
+services:
+  lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    ports:
+      - "127.0.0.1:3000:3000" # Grafana
+      - "127.0.0.1:4317:4317" # OTLP/gRPC
+    volumes:
+      - ./dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/custom.yaml:ro
+      - ./matching.json:/otel-lgtm/grafana/conf/provisioning/dashboards/custom/matching.json:ro
