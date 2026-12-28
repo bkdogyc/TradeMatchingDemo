@@ -20,6 +20,7 @@ import (
 	matchingv1 "tradematching/api/matching/v1"
 	"tradematching/internal/matching"
 	"tradematching/internal/server"
+	"tradematching/internal/telemetry"
 )
 
 func main() {
@@ -33,6 +34,9 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+// shutdownTimeout 是停止服務時送出剩餘指標的期限。
+const shutdownTimeout = 5 * time.Second
 
 // logLevels 是 -log-level 接受的值。
 var logLevels = map[string]slog.Level{
@@ -50,7 +54,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	listen := flags.String("listen", "127.0.0.1:50051", "監聽位址")
 	symbols := flags.String("symbols", "", "可交易的交易對，以逗號分隔（必填）")
 	logLevel := flags.String("log-level", "info", "記錄層級：debug、info、warn、error")
-	observe := flags.Bool("observe", false, "記錄每則請求的各階段耗時與慢請求")
+	observe := flags.Bool("observe", false, "記錄每則請求的各階段耗時與慢請求，並以 OTLP 匯出指標")
 	slowRequest := flags.Duration("slow-request", 100*time.Millisecond, "慢請求門檻，須大於 0；開啟 -observe 時生效")
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -67,16 +71,30 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level}))
 	config := server.Config{Logger: logger}
-	if *observe {
-		config.Observe = &server.ObserveConfig{SlowRequest: *slowRequest}
-	}
 
-	engine, err := matching.NewEngine(strings.Split(*symbols, ","))
+	symbolList := strings.Split(*symbols, ",")
+	engine, err := matching.NewEngine(symbolList)
 	if err != nil {
 		return err
 	}
-	// 先停止 gRPC 服務，再關閉引擎。
+	// 依序停止 gRPC 服務、送出剩餘指標、關閉引擎。
 	defer engine.Close()
+
+	if *observe {
+		exporting, err := telemetry.Start(context.Background(), symbolList, engine.QueueLength, logger)
+		if err != nil {
+			return err
+		}
+		defer func() {
+			// ctx 此時已取消，另設期限。
+			ctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+			defer cancel()
+			if err := exporting.Shutdown(ctx); err != nil {
+				logger.Error("停止指標匯出失敗", "error", err)
+			}
+		}()
+		config.Observe = &server.ObserveConfig{SlowRequest: *slowRequest, Metrics: exporting.Metrics}
+	}
 
 	listener, err := net.Listen("tcp", *listen)
 	if err != nil {
