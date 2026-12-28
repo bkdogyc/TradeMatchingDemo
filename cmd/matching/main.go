@@ -13,6 +13,7 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+	"time"
 
 	"google.golang.org/grpc"
 
@@ -49,6 +50,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	listen := flags.String("listen", "127.0.0.1:50051", "監聽位址")
 	symbols := flags.String("symbols", "", "可交易的交易對，以逗號分隔（必填）")
 	logLevel := flags.String("log-level", "info", "記錄層級：debug、info、warn、error")
+	observe := flags.Bool("observe", false, "記錄每則請求的各階段耗時與慢請求")
+	slowRequest := flags.Duration("slow-request", 100*time.Millisecond, "慢請求門檻，須大於 0；開啟 -observe 時生效")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -59,7 +62,14 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if !ok {
 		return fmt.Errorf("matching: 無法辨識的記錄層級 %q", *logLevel)
 	}
+	if *slowRequest <= 0 {
+		return fmt.Errorf("matching: 慢請求門檻必須大於 0，收到 %v", *slowRequest)
+	}
 	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level}))
+	config := server.Config{Logger: logger}
+	if *observe {
+		config.Observe = &server.ObserveConfig{SlowRequest: *slowRequest}
+	}
 
 	engine, err := matching.NewEngine(strings.Split(*symbols, ","))
 	if err != nil {
@@ -74,7 +84,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	// WaitForHandlers 讓 Stop 等到各串流寫完結束記錄。
 	grpcServer := grpc.NewServer(grpc.WaitForHandlers(true))
-	service := server.New(engine, server.Config{Logger: logger})
+	service := server.New(engine, config)
 	matchingv1.RegisterMatchingServiceServer(grpcServer, service)
 
 	if _, err := fmt.Fprintf(stdout, "listening on %s\n", listener.Addr()); err != nil {
