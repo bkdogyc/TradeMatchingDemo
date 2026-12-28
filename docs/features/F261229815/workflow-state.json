@@ -262,11 +262,94 @@
       "test_paths": [
         "internal/server/metrics_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T19:30:26+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "9a5268bf62e54d4753771f89031bde7e6e72d4cc69c0dca1e75721a79cd0c28d",
+        "expected_reason": "server 尚未記錄任何指標、QueueLength 固定為 0、Trade 返回前不等待記錄寫入",
+        "test_files": {
+          "internal/server/metrics_test.go": "b689cded76c707a06ba1b64013d4f7e0ace33f5593ed3a16df3b994c3daa5610"
+        },
+        "production_fingerprint": "04f8a64bde9a241df7a5cc7058b2a7781bf8a3a55d6276beef528d3eee5d7952",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:32:18+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "776bd297bd34fad6ce9cf65a8133519bcf790fe06733e13343d8d68185d93b6e",
+        "source_fingerprint": "ed7bc052a6bbb3acba649bb3dd4e17f06d9b677c500f74b3fdeb23ee74d09465"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:30:26+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "9a5268bf62e54d4753771f89031bde7e6e72d4cc69c0dca1e75721a79cd0c28d"
+        },
+        {
+          "time": "2026-12-28T19:31:40+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "ac239e78b70476587676a0c0b88d082dbf240ba88d1fc247f257e79d2110bcf4",
+          "source_fingerprint": "ed7bc052a6bbb3acba649bb3dd4e17f06d9b677c500f74b3fdeb23ee74d09465"
+        },
+        {
+          "time": "2026-12-28T19:32:18+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "776bd297bd34fad6ce9cf65a8133519bcf790fe06733e13343d8d68185d93b6e",
+          "source_fingerprint": "ed7bc052a6bbb3acba649bb3dd4e17f06d9b677c500f74b3fdeb23ee74d09465"
+        }
+      ],
       "failures": 0
     },
     "T03": {
@@ -334,6 +417,13 @@
       "task": "T01",
       "commit": "317c6341e917dccc3259e492ea8de1b26f798d14",
       "base": "04b76c66ea1cb1b7a6ffeb009b1dd6e07a64f586"
+    },
+    {
+      "time": "2026-12-28T19:32:18+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "51fe5b71889a18d23477fdbdaa22411036a5410b",
+      "base": "7cbb149e66568aec5d9cc1f65c611fd019b8aeb9"
     }
   ],
   "final": {
@@ -376,7 +466,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "04f8a64bde9a241df7a5cc7058b2a7781bf8a3a55d6276beef528d3eee5d7952",
+  "checkpoint": "ed7bc052a6bbb3acba649bb3dd4e17f06d9b677c500f74b3fdeb23ee74d09465",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
