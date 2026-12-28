@@ -32,6 +32,8 @@ type Config struct {
 	StallTimeout time.Duration
 	// Logger 記錄串流的開始、結束、暫停與中斷。nil 代表不記錄。
 	Logger *slog.Logger
+	// Observe 開啟每則請求的耗時量測與慢請求記錄。nil 代表關閉。
+	Observe *ObserveConfig
 }
 
 // Server 實作 matchingv1.MatchingServiceServer。
@@ -41,6 +43,8 @@ type Server struct {
 	maxPending int
 	stall      time.Duration
 	logger     *slog.Logger
+	// observe 為 nil 代表關閉觀測。
+	observe    *ObserveConfig
 	// streams 是已配置的串流編號數。
 	streams  atomic.Uint64
 	stopping atomic.Bool
@@ -57,7 +61,15 @@ func New(engine *matching.Engine, config Config) *Server {
 	if config.Logger == nil {
 		config.Logger = slog.New(slog.DiscardHandler)
 	}
-	return &Server{engine: engine, maxPending: config.MaxPendingReports, stall: config.StallTimeout, logger: config.Logger}
+	s := &Server{engine: engine, maxPending: config.MaxPendingReports, stall: config.StallTimeout, logger: config.Logger}
+	if config.Observe != nil {
+		observe := *config.Observe
+		if observe.SlowRequest == 0 {
+			observe.SlowRequest = defaultSlowRequest
+		}
+		s.observe = &observe
+	}
+	return s
 }
 
 // NotifyStop 告知服務即將停止，之後結束的串流記為「服務停止」。
@@ -103,6 +115,9 @@ func (s *Server) Trade(stream tradeStream) error {
 // serve 接收指令並傳送回報，直到串流結束。requests 累計收到的訊息數。
 func (s *Server) serve(stream tradeStream, logger *slog.Logger, requests *atomic.Uint64) error {
 	session := newSession(s.maxPending, s.stall, logger)
+	if s.observe != nil {
+		session.observe = &observer{slow: s.observe.SlowRequest, logger: logger}
+	}
 	defer session.close()
 
 	// 傳送可能卡在流量控制，要等本函式返回才會解除，所以不等待兩個 goroutine 結束。
@@ -148,6 +163,8 @@ func (s *Server) receive(stream tradeStream, session *session, requests *atomic.
 // submit 拒絕無效的指令，有效訂單依交易對分組後分段送入引擎，組內保持原順序。
 // 待送回報接近上限時暫停，期間不接收後續訊息，由流量控制擋住客戶端。
 func (s *Server) submit(stream tradeStream, session *session, commands []*matchingv1.Command) error {
+	// observed 為 nil 代表關閉觀測。
+	observed := session.begin(len(commands))
 	var symbols []string
 	orders := make(map[string][]matching.Order)
 	for _, command := range commands {
@@ -169,6 +186,9 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 		}
 		orders[symbol] = append(orders[symbol], order)
 	}
+	if observed != nil {
+		session.validated(observed, symbols)
+	}
 
 	for _, symbol := range symbols {
 		for rest := orders[symbol]; len(rest) > 0; {
@@ -176,14 +196,31 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 			if err != nil {
 				return err
 			}
-			n, err := s.engine.Process(stream.Context(), symbol, session, rest, min(room, maxEventsPerTurn))
+			n, err := s.process(stream.Context(), symbol, session, observed, rest, min(room, maxEventsPerTurn))
 			if err != nil {
 				return status.Error(codes.Unavailable, err.Error())
 			}
 			rest = rest[n:]
 		}
 	}
+	if observed != nil {
+		session.handled(observed)
+	}
 	return nil
+}
+
+// process 把一段訂單交給核心並回傳已處理的張數。observed 非 nil 時一併累計耗時與成交筆數。
+func (s *Server) process(ctx context.Context, symbol string, session *session, observed *request,
+	orders []matching.Order, maxEvents int) (int, error) {
+	if observed == nil {
+		return s.engine.Process(ctx, symbol, session, orders, maxEvents)
+	}
+	result, err := s.engine.ProcessTimed(ctx, symbol, session, orders, maxEvents)
+	if err != nil {
+		return 0, err
+	}
+	session.processed(observed, result)
+	return result.Processed, nil
 }
 
 // parse 依交易對、訂單類型、方向、價格、數量的順序檢查指令，只回報第一個問題。

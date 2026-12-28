@@ -50,12 +50,17 @@ type session struct {
 	pauseLogged time.Time
 	suppressed  int
 
-	mu     sync.Mutex
+	// observe 在串流開始前設定，nil 代表關閉觀測。指標本身唯讀，內容由 mu 保護。
+	observe *observer
+
+	mu      sync.Mutex
 	pending []report
 	// sending 是已取出、尚未送出的回報數，與 pending 一起計入上限。
 	sending int
 	// closed 之後的回報直接捨棄。
-	closed bool
+	closed  bool
+	// done 在串流結束後為 true，不再開始觀測新的請求。
+	done    bool
 }
 
 func newSession(limit int, stall time.Duration, logger *slog.Logger) *session {
@@ -90,6 +95,10 @@ func (s *session) wait(ctx context.Context) (int, error) {
 		if stalled == nil {
 			stalled = time.NewTimer(s.stall)
 			defer stalled.Stop()
+			if s.observe != nil {
+				s.waitStarted()
+				defer s.waitEnded()
+			}
 			s.paused()
 		}
 		select {
@@ -124,6 +133,17 @@ func (s *session) Deliver(symbol string, events []matching.Event) {
 	for _, event := range events {
 		s.pending = append(s.pending, report{symbol: symbol, event: event})
 	}
+	if o := s.observe; o != nil {
+		o.queued += uint64(len(events))
+		// CancelRejected 只送給提出撤單的串流，且在該請求處理期間送達。
+		if o.current != nil {
+			for _, event := range events {
+				if event.Kind == matching.CancelRejected {
+					o.current.rejected++
+				}
+			}
+		}
+	}
 	s.queued()
 }
 
@@ -134,6 +154,12 @@ func (s *session) reject(clientRef uint64, symbol string, reason matchingv1.Reje
 		return
 	}
 	s.pending = append(s.pending, report{symbol: symbol, event: matching.Event{ClientRef: clientRef}, reason: reason})
+	if o := s.observe; o != nil {
+		o.queued++
+		if o.current != nil {
+			o.current.rejected++
+		}
+	}
 	s.queued()
 }
 
@@ -153,19 +179,37 @@ func (s *session) queued() {
 }
 
 // close 丟棄待送回報。仍在委託簿中的掛單之後成交時，回報直接捨棄。
+// 尚未完成的觀測請求在此以未完成記錄，即使佇列已因溢出而關閉。
 func (s *session) close() {
+	var unfinished []*request
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.closed = true
+	s.closed, s.done = true, true
 	s.pending = nil
+	if s.observe != nil {
+		unfinished = s.observe.interrupt()
+	}
+	s.mu.Unlock()
+	if s.observe != nil {
+		s.observe.write(unfinished)
+	}
 }
 
 // take 從佇列前端取出一批回報，佇列為空時回傳空的批次。呼叫即代表上一批
 // 已成功送出。每次只取一批，讓送完的回報能被釋放。
 func (s *session) take() []report {
+	// 延後執行的順序是先解鎖再寫記錄。
+	var completed []*request
+	defer func() {
+		if len(completed) > 0 {
+			s.observe.write(completed)
+		}
+	}()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.sending > 0 {
+		if s.observe != nil {
+			completed = s.observe.advance(s.sending)
+		}
 		select {
 		case s.progress <- struct{}{}:
 		default:
