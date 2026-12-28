@@ -368,11 +368,103 @@
       "test_paths": [
         "cmd/matching/observe_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T19:03:23+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestObserveFlags|TestRun)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "72e0b385bc640dc220ae2702dcef48a0cebac544be6282ad23f7768ccc091d11",
+        "expected_reason": "cmd/matching 尚無 -observe 與 -slow-request 參數",
+        "test_files": {
+          "cmd/matching/observe_test.go": "d58799dd584c53811f2135cbdee5b34528898b657a48d5b7b50bf2f628d77e08"
+        },
+        "production_fingerprint": "73f36fcbb4855e5650a8be1930eef14d8d9cfbb61b17dad24162387ea9f02157",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:04:17+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestObserveFlags|TestRun)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "0fbd64633d7cd8134dea73ba1af4cd86c13a1b4c6315c5068c566cdc95a312d2",
+        "source_fingerprint": "ea206b1b272eeda7728f24b08c72c5ad081d7d6f812bd179a7fc52d896d1ce1c",
+        "tests_changed_after_red": [
+          "cmd/matching/observe_test.go"
+        ]
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:03:23+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestObserveFlags|TestRun)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "72e0b385bc640dc220ae2702dcef48a0cebac544be6282ad23f7768ccc091d11"
+        },
+        {
+          "time": "2026-12-28T19:04:00+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestObserveFlags|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "73ce07c5a5bdb186148e17b75590fe5c4d82c4ec99e2337684a5573c23b14716",
+          "source_fingerprint": "ea206b1b272eeda7728f24b08c72c5ad081d7d6f812bd179a7fc52d896d1ce1c",
+          "tests_changed_after_red": [
+            "cmd/matching/observe_test.go"
+          ]
+        },
+        {
+          "time": "2026-12-28T19:04:17+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestObserveFlags|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "0fbd64633d7cd8134dea73ba1af4cd86c13a1b4c6315c5068c566cdc95a312d2",
+          "source_fingerprint": "ea206b1b272eeda7728f24b08c72c5ad081d7d6f812bd179a7fc52d896d1ce1c",
+          "tests_changed_after_red": [
+            "cmd/matching/observe_test.go"
+          ]
+        }
+      ],
       "failures": 0
     }
   },
@@ -417,6 +509,13 @@
       "task": "T02",
       "commit": "b5e07cb47ce82c6b643c0fcd3bb9bd9aeee7e949",
       "base": "6047172ad2aa0915f636c0faf3c1fbc92bd1cbbc"
+    },
+    {
+      "time": "2026-12-28T19:04:17+00:00",
+      "event": "worker_integrated",
+      "task": "T03",
+      "commit": "f7ab634ca7ec79ea7ba3ffc8309e1599b2e4bd9f",
+      "base": "109c3889aa3e2265ae626b94ea9a52d9d84bd84a"
     }
   ],
   "final": {
@@ -459,7 +558,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "73f36fcbb4855e5650a8be1930eef14d8d9cfbb61b17dad24162387ea9f02157",
+  "checkpoint": "ea206b1b272eeda7728f24b08c72c5ad081d7d6f812bd179a7fc52d896d1ce1c",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
