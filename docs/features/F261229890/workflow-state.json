@@ -211,7 +211,7 @@
         "internal/server/observe_test.go",
         "internal/server/observe_off_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "red": {
         "time": "2026-12-28T19:00:11+00:00",
@@ -235,8 +235,84 @@
         "production_fingerprint": "6309abae67d244463470a1965ae56d97e4acb0b203c6bfa2916e6dea58dbb422",
         "production_edited": true
       },
-      "green": null,
-      "runs": [],
+      "green": {
+        "time": "2026-12-28T19:11:56+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "cc3250333e3a081dadaebea9659f1aae9385c416c8efcc7e2778724c1700d6f6",
+        "source_fingerprint": "08af6c0d2b3fd0b4296373ce7b315c7fe928961ea14991426c63194c9cf2e03c",
+        "tests_changed_after_red": [
+          "internal/server/observe_test.go"
+        ]
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:10:37+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "82fe1817d1bd4af940c6ee77f356bffeb46d20cb6d4e4c588e4aa7c252f4a053",
+          "source_fingerprint": "ea206b1b272eeda7728f24b08c72c5ad081d7d6f812bd179a7fc52d896d1ce1c",
+          "tests_changed_after_red": [
+            "internal/server/observe_test.go"
+          ]
+        },
+        {
+          "time": "2026-12-28T19:11:33+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "3e3f161be794c367e594d7b9ff109bbd992ca23ebacc6bc088507213567ace59",
+          "source_fingerprint": "08af6c0d2b3fd0b4296373ce7b315c7fe928961ea14991426c63194c9cf2e03c",
+          "tests_changed_after_red": [
+            "internal/server/observe_test.go"
+          ]
+        },
+        {
+          "time": "2026-12-28T19:11:56+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "cc3250333e3a081dadaebea9659f1aae9385c416c8efcc7e2778724c1700d6f6",
+          "source_fingerprint": "08af6c0d2b3fd0b4296373ce7b315c7fe928961ea14991426c63194c9cf2e03c",
+          "tests_changed_after_red": [
+            "internal/server/observe_test.go"
+          ]
+        }
+      ],
       "failures": 0,
       "historical_red": true
     },
@@ -427,6 +503,13 @@
       "finding_ids": [
         "4326e5243b4cbc2885f1"
       ]
+    },
+    {
+      "time": "2026-12-28T19:11:56+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "b10b3112265c147417c2605a159b91ac08fc909d",
+      "base": "abff7b69f72f3161e5ddee9f93ef03093dab3aae"
     }
   ],
   "final": {
@@ -517,8 +600,10 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
-  "recheck": [],
+  "checkpoint": "08af6c0d2b3fd0b4296373ce7b315c7fe928961ea14991426c63194c9cf2e03c",
+  "recheck": [
+    "T03"
+  ],
   "goal": "G261229987",
   "old_tests": {
     "baseline": {
