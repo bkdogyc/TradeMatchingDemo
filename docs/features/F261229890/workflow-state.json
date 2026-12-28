@@ -211,7 +211,7 @@
         "internal/server/observe_test.go",
         "internal/server/observe_off_test.go"
       ],
-      "status": "done",
+      "status": "pending",
       "attempts": 0,
       "red": {
         "time": "2026-12-28T19:00:11+00:00",
@@ -235,115 +235,10 @@
         "production_fingerprint": "6309abae67d244463470a1965ae56d97e4acb0b203c6bfa2916e6dea58dbb422",
         "production_edited": true
       },
-      "green": {
-        "time": "2026-12-28T19:02:51+00:00",
-        "command": [
-          "go",
-          "test",
-          "-race",
-          "-count=1",
-          "./internal/server",
-          "-run",
-          "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
-        ],
-        "exit": 0,
-        "timeout": false,
-        "log_sha256": "43e4aa4d69760bfb1b0b3492364f421554e632fed52ddf1dec5c3b001981fc10",
-        "source_fingerprint": "73f36fcbb4855e5650a8be1930eef14d8d9cfbb61b17dad24162387ea9f02157",
-        "tests_changed_after_red": [
-          "internal/server/observe_test.go"
-        ]
-      },
-      "runs": [
-        {
-          "time": "2026-12-28T19:00:11+00:00",
-          "command": [
-            "go",
-            "test",
-            "-race",
-            "-count=1",
-            "./internal/server",
-            "-run",
-            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
-          ],
-          "exit": 1,
-          "timeout": false,
-          "log_sha256": "9550a929a64a1c375580e43d39d5a4c83e6c3d5455039e480c60a09c0c3c2638"
-        },
-        {
-          "time": "2026-12-28T19:01:24+00:00",
-          "command": [
-            "go",
-            "test",
-            "-race",
-            "-count=1",
-            "./internal/server",
-            "-run",
-            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
-          ],
-          "exit": 1,
-          "timeout": false,
-          "log_sha256": "4a54ad43830009153df74089d7c476fe70ddcf85f627519c020a964cbbfb6746"
-        },
-        {
-          "time": "2026-12-28T19:01:48+00:00",
-          "command": [
-            "go",
-            "test",
-            "-race",
-            "-count=1",
-            "./internal/server",
-            "-run",
-            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
-          ],
-          "exit": 0,
-          "timeout": false,
-          "log_sha256": "7d81527dc0d9da8b14903229919b4c57e01d8cba6f37d1e6a4881d75e5c9f9e4",
-          "source_fingerprint": "f7e0f7a7a2d04d2fa56d22801ca6d4114c1a38736b56db37b9a7dab9b6cb8f28",
-          "tests_changed_after_red": [
-            "internal/server/observe_test.go"
-          ]
-        },
-        {
-          "time": "2026-12-28T19:02:26+00:00",
-          "command": [
-            "go",
-            "test",
-            "-race",
-            "-count=1",
-            "./internal/server",
-            "-run",
-            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
-          ],
-          "exit": 0,
-          "timeout": false,
-          "log_sha256": "c57c68e6ebfd6055a3c4f3b5dbcbaca3b63b81ae5c0730dcd27ba4b0df2302b4",
-          "source_fingerprint": "73f36fcbb4855e5650a8be1930eef14d8d9cfbb61b17dad24162387ea9f02157",
-          "tests_changed_after_red": [
-            "internal/server/observe_test.go"
-          ]
-        },
-        {
-          "time": "2026-12-28T19:02:51+00:00",
-          "command": [
-            "go",
-            "test",
-            "-race",
-            "-count=1",
-            "./internal/server",
-            "-run",
-            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
-          ],
-          "exit": 0,
-          "timeout": false,
-          "log_sha256": "43e4aa4d69760bfb1b0b3492364f421554e632fed52ddf1dec5c3b001981fc10",
-          "source_fingerprint": "73f36fcbb4855e5650a8be1930eef14d8d9cfbb61b17dad24162387ea9f02157",
-          "tests_changed_after_red": [
-            "internal/server/observe_test.go"
-          ]
-        }
-      ],
-      "failures": 0
+      "green": null,
+      "runs": [],
+      "failures": 0,
+      "historical_red": true
     },
     "T03": {
       "deps": [
@@ -521,6 +416,17 @@
       "time": "2026-12-28T19:06:31+00:00",
       "event": "finalized",
       "status": "passed"
+    },
+    {
+      "time": "2026-12-28T19:09:30+00:00",
+      "event": "review_repair",
+      "round": 1,
+      "tasks": [
+        "T02"
+      ],
+      "finding_ids": [
+        "4326e5243b4cbc2885f1"
+      ]
     }
   ],
   "final": {
@@ -545,7 +451,8 @@
         }
       ],
       "failures": 0,
-      "passed": true
+      "passed": false,
+      "rerun": true
     },
     "V02": {
       "cmd": [
@@ -574,7 +481,8 @@
         }
       ],
       "failures": 0,
-      "passed": true
+      "passed": false,
+      "rerun": true
     },
     "V03": {
       "cmd": [
@@ -603,12 +511,13 @@
         }
       ],
       "failures": 0,
-      "passed": true
+      "passed": false,
+      "rerun": true
     }
   },
-  "status": "passed",
+  "status": "pending",
   "current": null,
-  "checkpoint": "ea206b1b272eeda7728f24b08c72c5ad081d7d6f812bd179a7fc52d896d1ce1c",
+  "checkpoint": null,
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
