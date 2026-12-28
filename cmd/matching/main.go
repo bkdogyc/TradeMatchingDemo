@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"os"
 	"os/signal"
@@ -23,7 +24,7 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx, os.Args[1:], os.Stdout); err != nil {
+	if err := run(ctx, os.Args[1:], os.Stdout, os.Stderr); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return
 		}
@@ -32,18 +33,33 @@ func main() {
 	}
 }
 
-// run 啟動服務直到 ctx 取消。開始監聽後在 stdout 輸出實際位址。
+// logLevels 是 -log-level 接受的值。
+var logLevels = map[string]slog.Level{
+	"debug": slog.LevelDebug,
+	"info":  slog.LevelInfo,
+	"warn":  slog.LevelWarn,
+	"error": slog.LevelError,
+}
+
+// run 啟動服務直到 ctx 取消。開始監聽後在 stdout 輸出實際位址，運作記錄寫到 stderr。
 // 委託簿只在記憶體中，返回後即消失。
-func run(ctx context.Context, args []string, stdout io.Writer) error {
+func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	flags := flag.NewFlagSet("matching", flag.ContinueOnError)
+	flags.SetOutput(stderr)
 	listen := flags.String("listen", "127.0.0.1:50051", "監聽位址")
 	symbols := flags.String("symbols", "", "可交易的交易對，以逗號分隔（必填）")
+	logLevel := flags.String("log-level", "info", "記錄層級：debug、info、warn、error")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
 	if *symbols == "" {
 		return errors.New("matching: 必須以 -symbols 指定交易對")
 	}
+	level, ok := logLevels[*logLevel]
+	if !ok {
+		return fmt.Errorf("matching: 無法辨識的記錄層級 %q", *logLevel)
+	}
+	logger := slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level}))
 
 	engine, err := matching.NewEngine(strings.Split(*symbols, ","))
 	if err != nil {
@@ -56,15 +72,22 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	grpcServer := grpc.NewServer()
-	matchingv1.RegisterMatchingServiceServer(grpcServer, server.New(engine, server.Config{}))
-	// 串流在客戶端取消前不會結束，所以用 Stop 而不是 GracefulStop。
-	defer grpcServer.Stop()
+	// WaitForHandlers 讓 Stop 等到各串流寫完結束記錄。
+	grpcServer := grpc.NewServer(grpc.WaitForHandlers(true))
+	service := server.New(engine, server.Config{Logger: logger})
+	matchingv1.RegisterMatchingServiceServer(grpcServer, service)
 
 	if _, err := fmt.Fprintf(stdout, "listening on %s\n", listener.Addr()); err != nil {
 		listener.Close()
 		return err
 	}
+	logger.Info("服務啟動", "address", listener.Addr().String(), "symbols", *symbols)
+	// 串流在客戶端取消前不會結束，所以用 Stop 而不是 GracefulStop。
+	defer func() {
+		service.NotifyStop()
+		grpcServer.Stop()
+		logger.Info("服務停止")
+	}()
 	served := make(chan error, 1)
 	go func() { served <- grpcServer.Serve(listener) }()
 
