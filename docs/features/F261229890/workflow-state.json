@@ -94,11 +94,94 @@
       "test_paths": [
         "internal/matching/timed_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T18:57:47+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestProcessTimed|TestProcess)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "48d0eb4455437d6051922eec1a3c5d5049bdb8592d5b6d23f44f51d624b33c2d",
+        "expected_reason": "撮合核心尚無 ProcessTimed 與 Result，無法取得各階段時間與成交筆數",
+        "test_files": {
+          "internal/matching/timed_test.go": "3e579c4ff68d7b03cf126ad9566ff342736d085e7495656aa99f6e82e9005593"
+        },
+        "production_fingerprint": "2dfa06718dc42848725ddc32b60ba0ab80f100674dc1a8cad4d256009f3d9769",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T18:58:13+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/matching",
+          "-run",
+          "^(TestProcessTimed|TestProcess)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "ea4411fd29b3f966bd123d4ecfdd82f60d11a57ef63dc7b930aff78a776b92ed",
+        "source_fingerprint": "6309abae67d244463470a1965ae56d97e4acb0b203c6bfa2916e6dea58dbb422"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T18:57:47+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestProcessTimed|TestProcess)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "48d0eb4455437d6051922eec1a3c5d5049bdb8592d5b6d23f44f51d624b33c2d"
+        },
+        {
+          "time": "2026-12-28T18:58:02+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestProcessTimed|TestProcess)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "66ca052d7151a2ec524af606f24ec89a0f279a0e49eca02def259b7e14d49794",
+          "source_fingerprint": "6309abae67d244463470a1965ae56d97e4acb0b203c6bfa2916e6dea58dbb422"
+        },
+        {
+          "time": "2026-12-28T18:58:13+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/matching",
+            "-run",
+            "^(TestProcessTimed|TestProcess)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "ea4411fd29b3f966bd123d4ecfdd82f60d11a57ef63dc7b930aff78a776b92ed",
+          "source_fingerprint": "6309abae67d244463470a1965ae56d97e4acb0b203c6bfa2916e6dea58dbb422"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -193,6 +276,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "775f1096-378c-4a1a-b9de-8a11e1b3c905"
+    },
+    {
+      "time": "2026-12-28T18:58:13+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "769e79c9bacd3d57e501342a6a14d3f971b28a2b",
+      "base": "86d69edc7709428dfe26100cf9b955ba2f72139d"
     }
   ],
   "final": {
@@ -235,7 +325,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "6309abae67d244463470a1965ae56d97e4acb0b203c6bfa2916e6dea58dbb422",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
