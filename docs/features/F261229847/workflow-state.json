@@ -93,12 +93,112 @@
       "test_paths": [
         "test/perf/observe_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
-      "failures": 0
+      "red": {
+        "time": "2026-12-28T20:07:00+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestObserveLoad$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "1e554a0adc6c683b2da582ca0606da48da2846000260ba5cc6b1846ed6757c60",
+        "expected_reason": "尚無共用負載套件 test/perf/load，八種模式與負載的組合無法量測",
+        "test_files": {
+          "test/perf/observe_test.go": "c58498861230debed8a97650766422e1bb06948c4eeeb076db8d101d9ff8addc"
+        },
+        "production_fingerprint": "5e15353851359446ae55dee52f7d6fc0f5fcaf26b621fa329ce962cb5489a3e8",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T20:08:56+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestObserveLoad$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "cc7bef1ea9e5726a8fc0c855496d7c513aa3cd2dd3ccff1406f1751064ed215b",
+        "source_fingerprint": "38a6035be2099750e853e3dc3ac314ba3caa7bff7afd4520dff4fd58bf238717"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T20:07:00+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestObserveLoad$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "1e554a0adc6c683b2da582ca0606da48da2846000260ba5cc6b1846ed6757c60"
+        },
+        {
+          "time": "2026-12-28T20:07:27+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestObserveLoad$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "dfbcc4a3a622d230d678750e7710355bbe3da4788dcb0dadf118e54d0aa9b467",
+          "source_fingerprint": "38a6035be2099750e853e3dc3ac314ba3caa7bff7afd4520dff4fd58bf238717"
+        },
+        {
+          "time": "2026-12-28T20:08:56+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestObserveLoad$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "cc7bef1ea9e5726a8fc0c855496d7c513aa3cd2dd3ccff1406f1751064ed215b",
+          "source_fingerprint": "38a6035be2099750e853e3dc3ac314ba3caa7bff7afd4520dff4fd58bf238717"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-28T20:08:37+00:00",
+          "command": [
+            "go",
+            "test",
+            "-run",
+            "^$",
+            "-bench",
+            "^BenchmarkObserve$/^single$",
+            "-benchmem",
+            "-count=10",
+            "./test/perf"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "756bf6dfb7dc0261b1e65878bf3ecffe6d020e8dba817267bf47f4c938772dee",
+          "source_fingerprint": "38a6035be2099750e853e3dc3ac314ba3caa7bff7afd4520dff4fd58bf238717",
+          "id": "X04",
+          "changed": []
+        }
+      ]
     },
     "T02": {
       "deps": [
@@ -180,6 +280,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "cc386a73-3b9a-4eb7-a755-dfc5f39f4a30"
+    },
+    {
+      "time": "2026-12-28T20:08:56+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "5b9602b43970cdba2efa574b0930e8fcb96749c1",
+      "base": "e789958b398c3ee5a159ad10f6d9847d553507e4"
     }
   ],
   "final": {
@@ -222,7 +329,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "38a6035be2099750e853e3dc3ac314ba3caa7bff7afd4520dff4fd58bf238717",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
