@@ -323,12 +323,170 @@
       "test_paths": [
         "test/perf/readme_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
-      "failures": 0
+      "red": {
+        "time": "2026-12-28T20:11:40+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestReadmeResults$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "8e6468c6113b24eabf44c37a00a53b32704ef2b4876b3d52f0a0746ebd5af064",
+        "expected_reason": "README 尚未有「觀測對效能的影響」一節",
+        "test_files": {
+          "test/perf/readme_test.go": "3a7b4a8e063297eedcf9c473e5e09976c507cd69c2965bc586c12cb62e17db4d"
+        },
+        "production_fingerprint": "b777412fd3eb7f7702b30e3e3d32487e398e16adf49f6dccd33dcd7d776f7546",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T20:15:57+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestReadmeResults$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "dd493ed6f20532abc8137683899e03054ebe2c0c6826569e36192d8efbb3f1de",
+        "source_fingerprint": "c7946ab58455070762cd9f3d292b674fec04738ce9cd79d3bc8eea38ba19f80e",
+        "tests_changed_after_red": [
+          "test/perf/readme_test.go"
+        ]
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T20:11:40+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestReadmeResults$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "8e6468c6113b24eabf44c37a00a53b32704ef2b4876b3d52f0a0746ebd5af064"
+        },
+        {
+          "time": "2026-12-28T20:15:23+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestReadmeResults$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "a5ac6cb833a81387ec05ff7542b0f17bdf5ef5f44fe1a668fcf33ab10396f72b",
+          "source_fingerprint": "fab22c7b9765230c269822e54c6e2cc6d50fb83700e3d927b65268fd2df8fcbb"
+        },
+        {
+          "time": "2026-12-28T20:15:34+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestReadmeResults$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "b7b885498d7fd5b511cb97f20cc2d3fb45bd1474d8ba2677cbd3a671ab14eedb",
+          "source_fingerprint": "c7946ab58455070762cd9f3d292b674fec04738ce9cd79d3bc8eea38ba19f80e",
+          "tests_changed_after_red": [
+            "test/perf/readme_test.go"
+          ]
+        },
+        {
+          "time": "2026-12-28T20:15:57+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestReadmeResults$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "dd493ed6f20532abc8137683899e03054ebe2c0c6826569e36192d8efbb3f1de",
+          "source_fingerprint": "c7946ab58455070762cd9f3d292b674fec04738ce9cd79d3bc8eea38ba19f80e",
+          "tests_changed_after_red": [
+            "test/perf/readme_test.go"
+          ]
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-28T20:12:53+00:00",
+          "command": [
+            "go",
+            "test",
+            "-run",
+            "^$",
+            "-bench",
+            "^BenchmarkObserve$/^single$",
+            "-benchmem",
+            "-count=10",
+            "./test/perf"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "f166424800380ec73c183ce179d1e881e1216f42ed281e8d93b5a6da7c60cbfc",
+          "source_fingerprint": "07a4af65e911de864a0a1d5c0320add91189e387f33150eda3a6f844fe886c23",
+          "id": "X04",
+          "changed": []
+        },
+        {
+          "time": "2026-12-28T20:14:05+00:00",
+          "command": [
+            "go",
+            "test",
+            "-run",
+            "^$",
+            "-bench",
+            "^BenchmarkObserve$/^batch$",
+            "-benchmem",
+            "-count=10",
+            "./test/perf"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "8c3d72599ccbd80f921c2a5e73b524f4ea3539823f3bfb5c70117ea0cae098ed",
+          "source_fingerprint": "07a4af65e911de864a0a1d5c0320add91189e387f33150eda3a6f844fe886c23",
+          "id": "X05",
+          "changed": []
+        },
+        {
+          "time": "2026-12-28T20:14:51+00:00",
+          "command": [
+            "go",
+            "run",
+            "./test/perf/baseline"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "2946d510f2d4f6f748ca43ad4a6ce23e4557c936df81ec5201d682bcc4f439c4",
+          "source_fingerprint": "07a4af65e911de864a0a1d5c0320add91189e387f33150eda3a6f844fe886c23",
+          "id": "X06",
+          "changed": []
+        }
+      ]
     }
   },
   "changes": {},
@@ -372,6 +530,13 @@
       "task": "T02",
       "commit": "59cb352dbbbc9a6001ab23c10b4ea35895d29cf5",
       "base": "49cdc099d552c2f657be3822065dadf1b32c65f9"
+    },
+    {
+      "time": "2026-12-28T20:15:57+00:00",
+      "event": "worker_integrated",
+      "task": "T03",
+      "commit": "19c346d97a9d8df7903f295fe0f3c2d2b08e01d5",
+      "base": "c7e8c625f281dfea4ae362805af8cefc1ce82127"
     }
   ],
   "final": {
@@ -414,7 +579,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "b777412fd3eb7f7702b30e3e3d32487e398e16adf49f6dccd33dcd7d776f7546",
+  "checkpoint": "c7946ab58455070762cd9f3d292b674fec04738ce9cd79d3bc8eea38ba19f80e",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
