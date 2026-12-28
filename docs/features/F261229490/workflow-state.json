@@ -199,11 +199,104 @@
       "test_paths": [
         "test/observability/readme_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T19:59:19+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/observability",
+          "-run",
+          "^TestReadme$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "05ff3b53f63cd762378032b307e0e6025d1a8d43caf5d84314a0228942f25859",
+        "expected_reason": "README 沒有觀測說明與新參數的預設值",
+        "test_files": {
+          "test/observability/readme_test.go": "719a421b1bc97d37e74f5a0b418065333919dc47f47b5f92c25c0aa0b8cd40d6"
+        },
+        "production_fingerprint": "e6560cd43f38c3c276b39c1d44674b53e849e3166789b968991809a30f509b2e",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:59:58+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/observability",
+          "-run",
+          "^TestReadme$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "b3d4bb0269239a6a7f25088d78dba59a8723602de3a919dfd4000ebcfff2a998",
+        "source_fingerprint": "f57300d42adac0382835ce70869fc73cc8d8d738fd4de5395939228ea6052348"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:59:19+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/observability",
+            "-run",
+            "^TestReadme$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "05ff3b53f63cd762378032b307e0e6025d1a8d43caf5d84314a0228942f25859"
+        },
+        {
+          "time": "2026-12-28T19:59:37+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/observability",
+            "-run",
+            "^TestReadme$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "40dad088f52d1f605b0af3ec8007ce7fcd0339604da8f3c1ba2598d1b1ed8e7e",
+          "source_fingerprint": "2421890891c12bfd6f29eb6ddf6d8bd9330a88349744f1dfda7652e7ff44408b"
+        },
+        {
+          "time": "2026-12-28T19:59:48+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/observability",
+            "-run",
+            "^TestReadme$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "2e231b670ee8f6b162ed2c0728f5f2ec89da37a531d22cf465c7736e30f73fb1",
+          "source_fingerprint": "f57300d42adac0382835ce70869fc73cc8d8d738fd4de5395939228ea6052348"
+        },
+        {
+          "time": "2026-12-28T19:59:58+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/observability",
+            "-run",
+            "^TestReadme$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "b3d4bb0269239a6a7f25088d78dba59a8723602de3a919dfd4000ebcfff2a998",
+          "source_fingerprint": "f57300d42adac0382835ce70869fc73cc8d8d738fd4de5395939228ea6052348"
+        }
+      ],
       "failures": 0
     }
   },
@@ -241,6 +334,13 @@
       "task": "T01",
       "commit": "0baaabf15715efb631cc9049f0dd324519931e33",
       "base": "41045cd5b8d5ef9342745c91ad479ae182f54500"
+    },
+    {
+      "time": "2026-12-28T19:59:58+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "e3f825a5c47a8eba05e4cfacb65bb49ac7b4c25d",
+      "base": "9f423f756534d359c281675fe8b8e620388eac38"
     }
   ],
   "final": {
@@ -283,7 +383,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "e6560cd43f38c3c276b39c1d44674b53e849e3166789b968991809a30f509b2e",
+  "checkpoint": "f57300d42adac0382835ce70869fc73cc8d8d738fd4de5395939228ea6052348",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
