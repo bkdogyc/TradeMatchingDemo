@@ -2,9 +2,8 @@
 package matching
 
 import (
+	"cmp"
 	"slices"
-
-	"tradematching/internal/decimal"
 )
 
 // Side 是買賣方向。零值代表未指定。
@@ -25,14 +24,14 @@ const (
 )
 
 // Order 是一張限價單、市價單或撤單指令。撤單只使用 ClientRef、Type 與 Target；
-// 市價單忽略 Price。
+// 市價單忽略 Price。價格與數量的單位是 0.00000001。
 // Book.Submit 假設 Side 有效、Quantity 大於 0，限價單的 Price 大於 0。
 type Order struct {
 	ClientRef uint64
 	Type      OrderType
 	Side      Side
-	Price     decimal.Decimal
-	Quantity  decimal.Decimal
+	Price     int64
+	Quantity  int64
 	Target    uint64 // 要撤銷的訂單 ID
 }
 
@@ -46,7 +45,7 @@ const (
 	CancelRejected
 )
 
-// Event 是不含指標的回報事件。
+// Event 是不含指標的回報事件。價格與數量的單位是 0.00000001。
 // Accepted 只填 ClientRef 與 OrderID；Trade 填 ClientRef 以外的欄位。
 // Canceled 填 ClientRef、OrderID（被撤銷的訂單，或未完全成交的市價單）
 // 與 Quantity（取消的剩餘數量）；
@@ -56,9 +55,9 @@ type Event struct {
 	ClientRef uint64
 	OrderID   uint64
 	TradeID   uint64
-	Price     decimal.Decimal
-	Quantity  decimal.Decimal
-	Remaining decimal.Decimal
+	Price     int64
+	Quantity  int64
+	Remaining int64
 }
 
 // Sink 接收一條下單串流的回報。
@@ -71,15 +70,15 @@ type Sink interface {
 type resting struct {
 	id         uint64
 	sink       Sink
-	remaining  decimal.Decimal
+	remaining  int64
 	side       Side
-	price      decimal.Decimal
+	price      int64
 	prev, next *resting
 }
 
 // level 是單一價位，head 最早受理。
 type level struct {
-	price      decimal.Decimal
+	price      int64
 	head, tail *resting
 }
 
@@ -106,6 +105,12 @@ func (l *level) remove(o *resting) {
 	}
 }
 
+// 每個 Book 留用供之後掛單使用的物件數上限，超過的交給 GC。
+const (
+	maxFreeOrders = 4096
+	maxFreeLevels = 1024
+)
+
 // Book 是單一交易對的委託簿。零值可直接使用。
 // 只能由單一 goroutine 使用。
 type Book struct {
@@ -114,6 +119,9 @@ type Book struct {
 	trades     uint64
 	// orders 只索引仍在委託簿中的掛單，第一次掛單時建立。
 	orders map[uint64]*resting
+	// 已離開委託簿、欄位清為零值的物件。
+	freeOrders []*resting
+	freeLevels []*level
 }
 
 // Submit 受理一張訂單並撮合。剩餘數量：限價單掛入委託簿，市價單取消。
@@ -128,7 +136,7 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 	}
 
 	remaining := order.Quantity
-	for !remaining.IsZero() && len(*opposite) > 0 {
+	for remaining > 0 && len(*opposite) > 0 {
 		last := len(*opposite) - 1
 		best := (*opposite)[last]
 		if !crosses(order, best.price) {
@@ -136,12 +144,9 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 		}
 
 		maker := best.head
-		quantity := remaining
-		if maker.remaining.Cmp(quantity) < 0 {
-			quantity = maker.remaining
-		}
-		remaining = remaining.Sub(quantity)
-		maker.remaining = maker.remaining.Sub(quantity)
+		quantity := min(remaining, maker.remaining)
+		remaining -= quantity
+		maker.remaining -= quantity
 		b.trades++
 
 		fill := Event{Kind: Trade, TradeID: b.trades, Price: best.price, Quantity: quantity}
@@ -150,17 +155,19 @@ func (b *Book) Submit(orderID uint64, sink Sink, order Order, emit func(Sink, Ev
 		fill.OrderID, fill.Remaining = maker.id, maker.remaining
 		emit(maker.sink, fill)
 
-		if maker.remaining.IsZero() {
+		if maker.remaining == 0 {
 			b.remove(maker)
 		}
 	}
 
 	switch {
-	case remaining.IsZero():
+	case remaining == 0:
 	case order.Type == TypeMarket:
 		emit(sink, Event{Kind: Canceled, ClientRef: order.ClientRef, OrderID: orderID, Quantity: remaining})
 	default:
-		b.rest(&resting{id: orderID, sink: sink, remaining: remaining, side: order.Side, price: order.Price})
+		o := reuse(&b.freeOrders)
+		*o = resting{id: orderID, sink: sink, remaining: remaining, side: order.Side, price: order.Price}
+		b.rest(o)
 	}
 }
 
@@ -171,19 +178,20 @@ func (b *Book) Cancel(target uint64, sink Sink, clientRef uint64, emit func(Sink
 		emit(sink, Event{Kind: CancelRejected, ClientRef: clientRef})
 		return
 	}
+	quantity := o.remaining // remove 之後 o 已清空
 	b.remove(o)
-	emit(sink, Event{Kind: Canceled, ClientRef: clientRef, OrderID: target, Quantity: o.remaining})
+	emit(sink, Event{Kind: Canceled, ClientRef: clientRef, OrderID: target, Quantity: quantity})
 }
 
 // crosses 回報新單能否與價格為 price 的掛單成交。
-func crosses(order Order, price decimal.Decimal) bool {
+func crosses(order Order, price int64) bool {
 	if order.Type == TypeMarket {
 		return true
 	}
 	if order.Side == SideBuy {
-		return order.Price.Cmp(price) >= 0
+		return order.Price >= price
 	}
-	return order.Price.Cmp(price) <= 0
+	return order.Price <= price
 }
 
 // rest 把掛單接到所屬價位的尾端，沒有該價位時依序插入。
@@ -191,7 +199,9 @@ func (b *Book) rest(o *resting) {
 	levels := b.levels(o.side)
 	i, found := search(*levels, o.side, o.price)
 	if !found {
-		*levels = slices.Insert(*levels, i, &level{price: o.price})
+		l := reuse(&b.freeLevels)
+		l.price = o.price
+		*levels = slices.Insert(*levels, i, l)
 	}
 	(*levels)[i].push(o)
 	if b.orders == nil {
@@ -200,7 +210,28 @@ func (b *Book) rest(o *resting) {
 	b.orders[o.id] = o
 }
 
-// remove 把掛單移出委託簿與索引，價位清空時一併移除。
+// reuse 從空閒串列取出一個零值物件，串列為空時新建。
+func reuse[T any](free *[]*T) *T {
+	n := len(*free)
+	if n == 0 {
+		return new(T)
+	}
+	x := (*free)[n-1]
+	(*free)[n-1] = nil
+	*free = (*free)[:n-1]
+	return x
+}
+
+// recycle 把物件清為零值後放回空閒串列，串列已滿時丟棄。
+func recycle[T any](free *[]*T, x *T, limit int) {
+	var zero T
+	*x = zero
+	if len(*free) < limit {
+		*free = append(*free, x)
+	}
+}
+
+// remove 把掛單移出委託簿與索引，價位清空時一併移除。返回後不得再使用 o。
 func (b *Book) remove(o *resting) {
 	levels := b.levels(o.side)
 	i, _ := search(*levels, o.side, o.price)
@@ -208,8 +239,10 @@ func (b *Book) remove(o *resting) {
 	l.remove(o)
 	if l.head == nil {
 		*levels = slices.Delete(*levels, i, i+1)
+		recycle(&b.freeLevels, l, maxFreeLevels)
 	}
 	delete(b.orders, o.id)
+	recycle(&b.freeOrders, o, maxFreeOrders)
 }
 
 func (b *Book) levels(side Side) *[]*level {
@@ -220,12 +253,12 @@ func (b *Book) levels(side Side) *[]*level {
 }
 
 // search 二分搜尋 price 在 side 這一側的位置。
-func search(levels []*level, side Side, price decimal.Decimal) (int, bool) {
+func search(levels []*level, side Side, price int64) (int, bool) {
 	direction := 1
 	if side == SideSell {
 		direction = -1
 	}
-	return slices.BinarySearchFunc(levels, price, func(l *level, target decimal.Decimal) int {
-		return direction * l.price.Cmp(target)
+	return slices.BinarySearchFunc(levels, price, func(l *level, target int64) int {
+		return direction * cmp.Compare(l.price, target)
 	})
 }

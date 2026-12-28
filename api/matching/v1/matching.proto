@@ -39,13 +39,21 @@ message CancelOrder {
   uint64 order_id = 1;
 }
 
-// NewOrder 是一張限價單或市價單。價格與數量是大於 0 的十進位字串，
-// 整數部分最多 18 位、小數部分最多 20 位，只接受數字與一個小數點。
+// NewOrder 是一張限價單或市價單。
+//
+// 本服務所有的價格與數量（含回報中的剩餘數量與取消數量）都是整數，
+// 1 代表 0.00000001。下單價格與數量、成交價格與數量、取消數量的範圍是
+// 1 到 9223372036854775807；市價單的價格必須是 0。
+// 服務不計算成交金額。價格 × 數量的單位是 10^-16，很容易超出 int64，
+// 客戶端必須以 128 位元或大數計算；換算回小數 8 位後仍可能超出 int64，
+// 多筆金額或數量加總也有相同風險。
 message NewOrder {
+  // 2、3 是舊版的字串價格與數量，不得重用。
+  reserved 2, 3;
   Side side = 1;
-  // 市價單不得帶價格，必須是空字串。
-  string price = 2;
-  string quantity = 3;
+  // 市價單的價格必須是 0（與未填相同）。
+  int64 price = 5;
+  int64 quantity = 6;
   // 未指定視為限價單。
   OrderType type = 4;
 }
@@ -84,8 +92,9 @@ message Accepted {}
 // 撤單時 client_ref 是撤單指令的對照編號、order_id 是被撤銷的訂單；
 // 市價單時兩者都屬於該市價單。
 message Canceled {
-  // 被取消的剩餘數量。
-  string quantity = 1;
+  reserved 1;
+  // 被取消的剩餘數量，單位為 0.00000001。
+  int64 quantity = 2;
 }
 
 message Rejected {
@@ -96,11 +105,13 @@ message Rejected {
 message TradeFill {
   // 在同一交易對內依成交順序遞增。
   uint64 trade_id = 1;
-  // 掛單方的價格。
-  string price = 2;
-  string quantity = 3;
-  // 該訂單成交後的剩餘數量。
-  string remaining = 4;
+  reserved 2, 3, 4;
+  // 掛單方的價格，單位為 0.00000001。
+  int64 price = 5;
+  // 成交數量，單位為 0.00000001。
+  int64 quantity = 6;
+  // 該訂單成交後的剩餘數量，範圍是 0 到 9223372036854775806，完全成交時為 0。
+  int64 remaining = 7;
 }
 
 enum Side {

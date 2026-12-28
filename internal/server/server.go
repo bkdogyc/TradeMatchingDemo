@@ -11,7 +11,6 @@ import (
 	"google.golang.org/grpc/status"
 
 	matchingv1 "tradematching/api/matching/v1"
-	"tradematching/internal/decimal"
 	"tradematching/internal/matching"
 )
 
@@ -168,20 +167,14 @@ func (s *Server) parse(command *matchingv1.Command) (order matching.Order, reaso
 		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_SIDE
 	}
 
-	var err error
-	if order.Type == matching.TypeMarket {
-		// 市價單不得帶價格，包含 0。
-		if newOrder.GetPrice() != "" {
-			return order, matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
-		}
-	} else {
-		order.Price, err = decimal.Parse(newOrder.GetPrice())
-		if err != nil || order.Price.IsZero() {
-			return order, matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
-		}
+	order.Price = newOrder.GetPrice()
+	// 市價單的價格必須是 0，限價單的價格必須大於 0。
+	if order.Type == matching.TypeMarket && order.Price != 0 ||
+		order.Type == matching.TypeLimit && order.Price <= 0 {
+		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_PRICE
 	}
-	order.Quantity, err = decimal.Parse(newOrder.GetQuantity())
-	if err != nil || order.Quantity.IsZero() {
+	order.Quantity = newOrder.GetQuantity()
+	if order.Quantity <= 0 {
 		return order, matchingv1.RejectReason_REJECT_REASON_INVALID_QUANTITY
 	}
 

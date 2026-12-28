@@ -17,7 +17,7 @@ func cancelCommand(ref uint64, symbol string, orderID uint64) *matchingv1.Comman
 	}
 }
 
-func canceled(ref uint64, symbol string, orderID uint64, quantity string) *matchingv1.Report {
+func canceled(ref uint64, symbol string, orderID uint64, quantity int64) *matchingv1.Report {
 	return &matchingv1.Report{
 		ClientRef: ref,
 		Symbol:    symbol,
@@ -31,11 +31,11 @@ func TestCancelOrder(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "5")
+		sellID := seller.place(btc, sell, 100, 5)
 		seller.send(cancelCommand(3, btc, sellID))
-		seller.expect(canceled(3, btc, sellID, "5"))
+		seller.expect(canceled(3, btc, sellID, 5))
 
-		buyer.place(btc, buy, "100", "5")
+		buyer.place(btc, buy, 100, 5)
 		buyer.noTrade(btc)
 		seller.noTrade(btc)
 	})
@@ -44,32 +44,32 @@ func TestCancelOrder(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "5")
-		buyID := buyer.place(btc, buy, "100", "2")
-		buyer.expect(fill(btc, buyID, 1, "100", "2", "0"))
-		seller.expect(fill(btc, sellID, 1, "100", "2", "3"))
+		sellID := seller.place(btc, sell, 100, 5)
+		buyID := buyer.place(btc, buy, 100, 2)
+		buyer.expect(fill(btc, buyID, 1, 100, 2, 0))
+		seller.expect(fill(btc, sellID, 1, 100, 2, 3))
 
 		seller.send(cancelCommand(3, btc, sellID))
-		seller.expect(canceled(3, btc, sellID, "3"))
+		seller.expect(canceled(3, btc, sellID, 3))
 	})
 
 	t.Run("AC003 撤銷中間順位的掛單後其餘掛單順位不變", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		a := seller.place(btc, sell, "100", "1")
-		b := seller.place(btc, sell, "100", "1")
-		c := seller.place(btc, sell, "100", "1")
+		a := seller.place(btc, sell, 100, 1)
+		b := seller.place(btc, sell, 100, 1)
+		c := seller.place(btc, sell, 100, 1)
 		seller.send(cancelCommand(3, btc, b))
-		seller.expect(canceled(3, btc, b, "1"))
+		seller.expect(canceled(3, btc, b, 1))
 
-		buyID := buyer.place(btc, buy, "100", "2")
+		buyID := buyer.place(btc, buy, 100, 2)
 		buyer.expect(
-			fill(btc, buyID, 1, "100", "1", "1"),
-			fill(btc, buyID, 2, "100", "1", "0"))
+			fill(btc, buyID, 1, 100, 1, 1),
+			fill(btc, buyID, 2, 100, 1, 0))
 		seller.expect(
-			fill(btc, a, 1, "100", "1", "0"),
-			fill(btc, c, 2, "100", "1", "0"))
+			fill(btc, a, 1, 100, 1, 0),
+			fill(btc, c, 2, 100, 1, 0))
 	})
 
 	// 每一列的 arrange 建立訂單狀況，回傳撤單指令要填的訂單 ID。
@@ -83,24 +83,24 @@ func TestCancelOrder(t *testing.T) {
 			return 999999
 		}},
 		{"AC004 已完全成交的訂單", btc, notFound, func(tr *trader) uint64 {
-			sellID := tr.place(btc, sell, "100", "1")
-			buyID := tr.place(btc, buy, "100", "1")
+			sellID := tr.place(btc, sell, 100, 1)
+			buyID := tr.place(btc, buy, 100, 1)
 			tr.expect(
-				fill(btc, buyID, 1, "100", "1", "0"),
-				fill(btc, sellID, 1, "100", "1", "0"))
+				fill(btc, buyID, 1, 100, 1, 0),
+				fill(btc, sellID, 1, 100, 1, 0))
 			return sellID
 		}},
 		{"AC004 已撤銷過的訂單", btc, notFound, func(tr *trader) uint64 {
-			sellID := tr.place(btc, sell, "100", "1")
+			sellID := tr.place(btc, sell, 100, 1)
 			tr.send(cancelCommand(3, btc, sellID))
-			tr.expect(canceled(3, btc, sellID, "1"))
+			tr.expect(canceled(3, btc, sellID, 1))
 			return sellID
 		}},
 		{"AC004 掛單的交易對填錯", eth, notFound, func(tr *trader) uint64 {
-			return tr.place(btc, sell, "100", "1")
+			return tr.place(btc, sell, 100, 1)
 		}},
 		{"AC004 未知的交易對", "DOGE-USDT", matchingv1.RejectReason_REJECT_REASON_UNKNOWN_SYMBOL, func(tr *trader) uint64 {
-			return tr.place(btc, sell, "100", "1")
+			return tr.place(btc, sell, 100, 1)
 		}},
 	} {
 		t.Run(row.name, func(t *testing.T) {
@@ -120,7 +120,7 @@ func TestCancelOrder(t *testing.T) {
 		s := start(t)
 		first := s.trader(t)
 
-		sellID := first.place(btc, sell, "100", "5")
+		sellID := first.place(btc, sell, 100, 5)
 		first.cancel()
 		select {
 		case <-s.ended:
@@ -130,31 +130,31 @@ func TestCancelOrder(t *testing.T) {
 
 		second := s.trader(t)
 		second.send(cancelCommand(3, btc, sellID))
-		second.expect(canceled(3, btc, sellID, "5"))
+		second.expect(canceled(3, btc, sellID, 5))
 	})
 
 	t.Run("AC006 撤單與成交同時發生時結果一致", testCancelRace)
 
-	t.Run("AC007 取消數量精確到小數第 20 位", func(t *testing.T) {
+	t.Run("AC007 取消數量精確到 1 個單位", func(t *testing.T) {
 		s := start(t)
 		seller, buyer := s.trader(t), s.trader(t)
 
-		sellID := seller.place(btc, sell, "100", "1")
-		buyID := buyer.place(btc, buy, "100", "0.00000000000000000001")
-		buyer.expect(fill(btc, buyID, 1, "100", "0.00000000000000000001", "0"))
-		seller.expect(fill(btc, sellID, 1, "100", "0.00000000000000000001", "0.99999999999999999999"))
+		sellID := seller.place(btc, sell, 100, 100000000)
+		buyID := buyer.place(btc, buy, 100, 1)
+		buyer.expect(fill(btc, buyID, 1, 100, 1, 0))
+		seller.expect(fill(btc, sellID, 1, 100, 1, 99999999))
 
 		seller.send(cancelCommand(3, btc, sellID))
-		seller.expect(canceled(3, btc, sellID, "0.99999999999999999999"))
+		seller.expect(canceled(3, btc, sellID, 99999999))
 	})
 
 	t.Run("撤單結果只回報給送出撤單的串流", func(t *testing.T) {
 		s := start(t)
 		owner, other := s.trader(t), s.trader(t)
 
-		sellID := owner.place(btc, sell, "100", "1")
+		sellID := owner.place(btc, sell, 100, 1)
 		other.send(cancelCommand(3, btc, sellID))
-		other.expect(canceled(3, btc, sellID, "1"))
+		other.expect(canceled(3, btc, sellID, 1))
 		owner.noTrade(btc)
 	})
 
@@ -162,17 +162,17 @@ func TestCancelOrder(t *testing.T) {
 		s := start(t)
 		tr := s.trader(t)
 
-		sellID := tr.place(btc, sell, "100", "2")
+		sellID := tr.place(btc, sell, 100, 2)
 		tr.send(
-			command(1, btc, buy, "100", "1"),
+			command(1, btc, buy, 100, 1),
 			cancelCommand(2, btc, sellID),
-			command(3, btc, buy, "100", "1"))
+			command(3, btc, buy, 100, 1))
 
 		buyID := accepted(t, tr.next(), 1, btc)
 		tr.expect(
-			fill(btc, buyID, 1, "100", "1", "0"),
-			fill(btc, sellID, 1, "100", "1", "1"),
-			canceled(2, btc, sellID, "1"))
+			fill(btc, buyID, 1, 100, 1, 0),
+			fill(btc, sellID, 1, 100, 1, 1),
+			canceled(2, btc, sellID, 1))
 		accepted(t, tr.next(), 3, btc)
 		tr.noTrade(btc)
 	})
@@ -187,7 +187,7 @@ func testCancelRace(t *testing.T) {
 
 	sells := make([]*matchingv1.Command, count)
 	for i := range sells {
-		sells[i] = command(uint64(i+1), btc, sell, "100", "1")
+		sells[i] = command(uint64(i+1), btc, sell, 100, 1)
 	}
 	seller.send(sells...)
 	sellIDs := make([]uint64, count)
@@ -212,7 +212,7 @@ func testCancelRace(t *testing.T) {
 		return cancelCommand(uint64(i+1), btc, sellIDs[i])
 	})
 	go sendEach(buyer, func(i int) *matchingv1.Command {
-		return command(uint64(i+1), btc, buy, "100", "1")
+		return command(uint64(i+1), btc, buy, 100, 1)
 	})
 	close(begin)
 	for range 2 {
@@ -231,7 +231,7 @@ func testCancelRace(t *testing.T) {
 			missed++
 			continue
 		}
-		check(t, report, canceled(ref, btc, sellIDs[i], "1"))
+		check(t, report, canceled(ref, btc, sellIDs[i], 1))
 		canceledIDs[sellIDs[i]] = true
 	}
 
@@ -240,7 +240,7 @@ func testCancelRace(t *testing.T) {
 	for range missed {
 		report := seller.next()
 		id := report.GetOrderId()
-		if report.GetTrade().GetQuantity() != "1" || report.GetTrade().GetRemaining() != "0" {
+		if report.GetTrade().GetQuantity() != 1 || report.GetTrade().GetRemaining() != 0 {
 			t.Fatalf("賣單回報不是完全成交：%v", report)
 		}
 		if canceledIDs[id] || filledIDs[id] {

@@ -44,7 +44,7 @@ func TestLongSymbol(t *testing.T) {
 			if row.cancel {
 				tr.send(cancelCommand(9, row.symbol, 1))
 			} else {
-				tr.send(command(9, row.symbol, buy, "100", "1"))
+				tr.send(command(9, row.symbol, buy, 100, 1))
 			}
 			want := ""
 			if row.echoed {
@@ -59,9 +59,9 @@ func TestLongSymbol(t *testing.T) {
 		tr := s.trader(t)
 
 		tr.send(
-			command(1, btc, sell, "100", "1"),
-			command(2, strings.Repeat("A", hugeName), buy, "100", "1"),
-			command(3, btc, buy, "100", "1"))
+			command(1, btc, sell, 100, 1),
+			command(2, strings.Repeat("A", hugeName), buy, 100, 1),
+			command(3, btc, buy, 100, 1))
 
 		// 拒絕回報與其他回報之間不保證先後。
 		want := rejected(2, "", matchingv1.RejectReason_REJECT_REASON_UNKNOWN_SYMBOL)
@@ -84,8 +84,8 @@ func TestLongSymbol(t *testing.T) {
 		}
 		sellID := accepted(t, others[0], 1, btc)
 		buyID := accepted(t, others[1], 3, btc)
-		check(t, others[2], fill(btc, buyID, 1, "100", "1", "0"))
-		check(t, others[3], fill(btc, sellID, 1, "100", "1", "0"))
+		check(t, others[2], fill(btc, buyID, 1, 100, 1, 0))
+		check(t, others[3], fill(btc, sellID, 1, 100, 1, 0))
 
 		tr.noTrade(btc)
 	})
@@ -95,14 +95,14 @@ func TestLongSymbol(t *testing.T) {
 		s := start(t, long)
 		tr := s.trader(t)
 
-		sellID := tr.place(long, sell, "100", "1")
-		buyID := tr.place(long, buy, "100", "1")
+		sellID := tr.place(long, sell, 100, 1)
+		buyID := tr.place(long, buy, 100, 1)
 		tr.expect(
-			fill(long, buyID, 1, "100", "1", "0"),
-			fill(long, sellID, 1, "100", "1", "0"))
+			fill(long, buyID, 1, 100, 1, 0),
+			fill(long, sellID, 1, 100, 1, 0))
 
 		// 其他拒絕原因仍附上完整名稱。
-		tr.send(command(9, long, buy, "100", "0"))
+		tr.send(command(9, long, buy, 100, 0))
 		tr.expect(rejected(9, long, matchingv1.RejectReason_REJECT_REASON_INVALID_QUANTITY))
 	})
 }
@@ -126,8 +126,8 @@ func testLongSymbolMemory(t *testing.T) {
 	}
 
 	observer := open()
-	btcSell := observer.place(btc, sell, "100", "5")
-	ethSell := observer.place(eth, sell, "10", "1")
+	btcSell := observer.place(btc, sell, 100, 5)
+	ethSell := observer.place(eth, sell, 10, 1)
 
 	padding := strings.Repeat("A", hugeName)
 	before := heapAlloc()
@@ -135,11 +135,11 @@ func testLongSymbolMemory(t *testing.T) {
 	flooder := open()
 	for i := range count {
 		prefix := fmt.Sprintf("%06d", i)
-		flooder.send(command(uint64(i+1), prefix+padding[len(prefix):], buy, "100", "1"))
+		flooder.send(command(uint64(i+1), prefix+padding[len(prefix):], buy, 100, 1))
 	}
 	// 這張訂單成交代表前面的訂單都已處理完。
-	flooder.send(command(count+1, eth, buy, "10", "1"))
-	observer.expect(fill(eth, ethSell, 1, "10", "1", "0"))
+	flooder.send(command(count+1, eth, buy, 10, 1))
+	observer.expect(fill(eth, ethSell, 1, 10, 1, 0))
 
 	// flooder 仍開啟，待送回報還留在服務端。
 	growth := int64(heapAlloc()) - int64(before)
@@ -149,9 +149,9 @@ func testLongSymbolMemory(t *testing.T) {
 	}
 
 	buyer := open()
-	buyID := buyer.place(btc, buy, "100", "5")
-	buyer.expect(fill(btc, buyID, 1, "100", "5", "0"))
-	observer.expect(fill(btc, btcSell, 1, "100", "5", "0"))
+	buyID := buyer.place(btc, buy, 100, 5)
+	buyer.expect(fill(btc, buyID, 1, 100, 5, 0))
+	observer.expect(fill(btc, btcSell, 1, 100, 5, 0))
 }
 
 // heapAlloc 回傳回收垃圾後的堆積用量。多次回收是為了清掉 gRPC 的緩衝池。

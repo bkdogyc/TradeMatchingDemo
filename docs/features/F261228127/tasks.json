@@ -1,0 +1,52 @@
+{
+  "title": "價格與數量改用 int64",
+  "timeout_seconds": 300,
+  "adrs": [],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false},
+    {"id": "X02", "command": ["rm", "internal/decimal/decimal.go", "internal/decimal/decimal_test.go"], "writes": ["internal/decimal/decimal.go", "internal/decimal/decimal_test.go"], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "feat: 價格與數量改用 int64，單位為 0.00000001",
+      "deps": [],
+      "scenarios": ["F261228127-AC001", "F261228127-AC002", "F261228127-AC003", "F261228127-AC004", "F261228127-AC005", "F261228127-AC006", "F261228127-AC007", "F261228127-AC008", "F261228127-AC009"],
+      "mode": "new",
+      "test_paths": [
+        "internal/matching/int64_test.go",
+        "internal/matching/book_test.go",
+        "internal/matching/cancel_test.go",
+        "internal/matching/engine_test.go",
+        "internal/matching/market_test.go",
+        "internal/matching/process_test.go",
+        "internal/server/int64_test.go",
+        "internal/server/server_test.go",
+        "internal/server/cancel_test.go",
+        "internal/server/limit_test.go",
+        "internal/server/market_test.go",
+        "internal/server/pause_test.go",
+        "internal/server/stream_test.go",
+        "internal/server/symbol_test.go",
+        "cmd/matching/main_test.go",
+        "test/perf/throughput_test.go"
+      ],
+      "test": ["go", "test", "-count=1", "./...", "-run", "^(TestInt64Book|TestInt64Trade|TestBook|TestCancel|TestMarket|TestEngine|TestProcess|TestTrade|TestMarketOrder|TestCancelOrder|TestPendingLimit|TestPause|TestSlowStreamIsTerminated|TestConcurrentStreams|TestLongSymbol|TestRun|TestLoadCorrectness)$"],
+      "write_paths": [
+        "api/matching/v1/matching.proto",
+        "api/matching/v1/matching.pb.go",
+        "api/matching/v1/matching_grpc.pb.go",
+        "internal/matching/book.go",
+        "internal/server/server.go",
+        "internal/server/session.go",
+        "internal/decimal/decimal.go",
+        "internal/decimal/decimal_test.go"
+      ]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/..."]}
+  ]
+}

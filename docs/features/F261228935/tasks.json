@@ -1,0 +1,23 @@
+{
+  "title": "修正剩餘數量的範圍註解",
+  "timeout_seconds": 300,
+  "adrs": [],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "docs: 說明成交回報的剩餘數量在完全成交時為 0",
+      "deps": [],
+      "scenarios": ["F261228935-AC001"],
+      "mode": "new",
+      "test_paths": ["api/matching/v1/comment_test.go"],
+      "test": ["go", "test", "-count=1", "./api/matching/v1", "-run", "^TestRangeComments$"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]}
+  ]
+}

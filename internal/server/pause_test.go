@@ -12,7 +12,6 @@ import (
 	"google.golang.org/grpc/status"
 
 	matchingv1 "tradematching/api/matching/v1"
-	"tradematching/internal/decimal"
 	"tradematching/internal/matching"
 	"tradematching/internal/server"
 )
@@ -33,7 +32,7 @@ func openTrader(t *testing.T, client matchingv1.MatchingServiceClient) *trader {
 }
 
 // orderBatch 產生 ref 從 first 起、內容相同的 n 張訂單。
-func orderBatch(first, n int, symbol string, side matchingv1.Side, price, quantity string) []*matchingv1.Command {
+func orderBatch(first, n int, symbol string, side matchingv1.Side, price, quantity int64) []*matchingv1.Command {
 	commands := make([]*matchingv1.Command, n)
 	for i := range commands {
 		commands[i] = command(uint64(first+i), symbol, side, price, quantity)
@@ -90,16 +89,9 @@ type collector []matching.Event
 func (c *collector) Deliver(_ string, events []matching.Event) { *c = append(*c, events...) }
 
 // process 直接對引擎下一張限價單，回傳下單方收到的事件。
-func process(t *testing.T, engine *matching.Engine, side matching.Side, price, quantity string) collector {
+func process(t *testing.T, engine *matching.Engine, side matching.Side, price, quantity int64) collector {
 	t.Helper()
-	order := matching.Order{Type: matching.TypeLimit, Side: side}
-	var err error
-	if order.Price, err = decimal.Parse(price); err != nil {
-		t.Fatal(err)
-	}
-	if order.Quantity, err = decimal.Parse(quantity); err != nil {
-		t.Fatal(err)
-	}
+	order := matching.Order{Type: matching.TypeLimit, Side: side, Price: price, Quantity: quantity}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	var events collector
@@ -153,8 +145,8 @@ func TestPause(t *testing.T) {
 		tr := openTrader(t, s.client)
 
 		sent := sendAsync(tr, append(
-			orderBatch(1, half, btc, sell, "1", "1"),
-			orderBatch(half+1, half, btc, buy, "1", "1")...))
+			orderBatch(1, half, btc, sell, 2, 1),
+			orderBatch(half+1, half, btc, buy, 2, 1)...))
 		ids, trades := readOrders(t, tr, 2*half, 2*half)
 		if err := <-sent; err != nil {
 			t.Fatalf("送出訂單：%v", err)
@@ -163,7 +155,7 @@ func TestPause(t *testing.T) {
 		last := uint64(0)
 		for ref := uint64(1); ref <= 2*half; ref++ {
 			fills := trades[ids[ref]]
-			if len(fills) != 1 || fills[0].GetRemaining() != "0" {
+			if len(fills) != 1 || fills[0].GetRemaining() != 0 {
 				t.Fatalf("訂單 %d 沒有完全成交：%v", ref, fills)
 			}
 			if ref <= half {
@@ -173,7 +165,7 @@ func TestPause(t *testing.T) {
 				last = fills[0].GetTradeId()
 			}
 		}
-		tr.place(btc, buy, minPrice, "1")
+		tr.place(btc, buy, minPrice, 1)
 	})
 
 	t.Run("AC002 連續送出大量訊息時不中斷", func(t *testing.T) {
@@ -187,15 +179,15 @@ func TestPause(t *testing.T) {
 		requests := make([][]*matchingv1.Command, messages)
 		for i := range requests {
 			requests[i] = append(
-				orderBatch(2*half*i+1, half, btc, sell, "1", "1"),
-				orderBatch(2*half*i+half+1, half, btc, buy, "1", "1")...)
+				orderBatch(2*half*i+1, half, btc, sell, 2, 1),
+				orderBatch(2*half*i+half+1, half, btc, buy, 2, 1)...)
 		}
 		sent := sendAsync(tr, requests...)
 		readOrders(t, tr, 2*half*messages, 2*half*messages)
 		if err := <-sent; err != nil {
 			t.Fatalf("送出訂單：%v", err)
 		}
-		tr.place(btc, buy, minPrice, "1")
+		tr.place(btc, buy, minPrice, 1)
 	})
 
 	t.Run("AC003 大量無效訂單的拒絕回報也不會造成中斷", func(t *testing.T) {
@@ -203,7 +195,7 @@ func TestPause(t *testing.T) {
 		s, _ := startWith(t, server.Config{MaxPendingReports: pendingLimit})
 		tr := openTrader(t, s.client)
 
-		sent := sendAsync(tr, orderBatch(1, orders, "DOGE-USDT", buy, "1", "1"))
+		sent := sendAsync(tr, orderBatch(1, orders, "DOGE-USDT", buy, 2, 1))
 		seen := make(map[uint64]bool, orders)
 		for range orders {
 			report := tr.next()
@@ -217,14 +209,14 @@ func TestPause(t *testing.T) {
 		if err := <-sent; err != nil {
 			t.Fatalf("送出訂單：%v", err)
 		}
-		tr.place(btc, buy, minPrice, "1")
+		tr.place(btc, buy, minPrice, 1)
 	})
 
 	t.Run("AC004 短暫停止讀取後恢復，不遺漏回報也不改變順序", func(t *testing.T) {
 		const orders = 50_000
 		c, _ := newStallCase(t, 5*time.Second)
 
-		c.send(orderBatch(1, orders, btc, buy, "1", "1")...)
+		c.send(orderBatch(1, orders, btc, buy, 2, 1)...)
 		reports := c.awaitSend()
 		c.running(500 * time.Millisecond)
 		c.releaseSend()
@@ -241,7 +233,7 @@ func TestPause(t *testing.T) {
 		)
 		c, _ := newStallCase(t, stall)
 
-		c.send(orderBatch(1, orders, btc, buy, "1", "1")...)
+		c.send(orderBatch(1, orders, btc, buy, 2, 1)...)
 		var reports []*matchingv1.Report
 		started := time.Now()
 		for len(reports) < orders {
@@ -266,13 +258,13 @@ func TestPause(t *testing.T) {
 		const orders = 50_000
 		c, cancel := newStallCase(t, time.Minute)
 
-		c.send(orderBatch(1, orders, btc, buy, "1", "1")...)
+		c.send(orderBatch(1, orders, btc, buy, 2, 1)...)
 		c.awaitSend()
 		// 引擎只有一個交易對，訂單 ID 連續，可由標記訂單得知串流已受理幾張。
 		// 第一次 Send 一直阻塞，受理數達到暫停門檻（上限的 7/8）後，服務無法再送入訂單。
 		deadline := time.Now().Add(timeout)
 		for markers := uint64(1); ; markers++ {
-			id := process(t, c.engine, matching.SideBuy, minPrice, "1")[0].OrderID
+			id := process(t, c.engine, matching.SideBuy, minPrice, 1)[0].OrderID
 			if id-markers >= pendingLimit-pendingLimit/8 {
 				break
 			}
@@ -288,12 +280,12 @@ func TestPause(t *testing.T) {
 			t.Fatal("取消後 Trade 沒有返回")
 		}
 
-		events := process(t, c.engine, matching.SideSell, "1", "50000")
+		events := process(t, c.engine, matching.SideSell, 2, 50000)
 		if accepted := len(events) - 1; accepted <= 0 || accepted > pendingLimit {
 			t.Fatalf("已受理的買單 %d 張，want 大於 0 且不超過 %d", accepted, pendingLimit)
 		}
 		// 剩餘的賣單掛在委託簿，後續買單照常受理與成交。
-		if after := process(t, c.engine, matching.SideBuy, "1", "1"); len(after) != 2 ||
+		if after := process(t, c.engine, matching.SideBuy, 2, 1); len(after) != 2 ||
 			after[0].Kind != matching.Accepted || after[1].Kind != matching.Trade {
 			t.Fatalf("後續訂單沒有照常受理與成交：%v", after)
 		}
@@ -309,15 +301,15 @@ func TestPause(t *testing.T) {
 		tr := openTrader(t, s.client)
 
 		for placed := 0; placed < sells; placed += 1000 {
-			tr.send(orderBatch(placed+1, 1000, btc, sell, "100", "1")...)
+			tr.send(orderBatch(placed+1, 1000, btc, sell, 100, 1)...)
 			readOrders(t, tr, 1000, 0)
 		}
-		sent := sendAsync(tr, orderBatch(sells+1, buys, btc, buy, "100", "100"))
+		sent := sendAsync(tr, orderBatch(sells+1, buys, btc, buy, 100, 100))
 		readOrders(t, tr, buys, 2*buys*sweep)
 		if err := <-sent; err != nil {
 			t.Fatalf("送出訂單：%v", err)
 		}
-		tr.place(btc, buy, minPrice, "1")
+		tr.place(btc, buy, minPrice, 1)
 	})
 }
 
@@ -335,14 +327,14 @@ func testStalledStream(t *testing.T) {
 	other := openTrader(t, s.client)
 
 	started := time.Now()
-	sent := sendAsync(slow, orderBatch(1, orders, btc, buy, "1", "1"))
+	sent := sendAsync(slow, orderBatch(1, orders, btc, buy, 2, 1))
 	trade := func() {
 		t.Helper()
-		sellID := other.place(btc, sell, "100", "1")
-		buyID := other.place(btc, buy, "100", "1")
+		sellID := other.place(btc, sell, 100, 1)
+		buyID := other.place(btc, buy, 100, 1)
 		for _, want := range []uint64{buyID, sellID} {
 			report := other.next()
-			if report.GetOrderId() != want || report.GetTrade().GetQuantity() != "1" {
+			if report.GetOrderId() != want || report.GetTrade().GetQuantity() != 1 {
 				t.Fatalf("成交回報不符：%v，want 訂單 %d", report, want)
 			}
 		}
@@ -384,7 +376,7 @@ func testStalledStream(t *testing.T) {
 	// 分批吃掉慢速串流已受理的買單。標記訂單受理代表該張賣單的成交已全部回報。
 	resting := 0
 	for ref := uint64(1); ; ref += 2 {
-		other.send(command(ref, btc, sell, "1", "1000"), command(ref+1, btc, buy, minPrice, "1"))
+		other.send(command(ref, btc, sell, 2, 1000), command(ref+1, btc, buy, minPrice, 1))
 		filled := 0
 		for {
 			report := other.next()

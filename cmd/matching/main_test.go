@@ -67,7 +67,7 @@ func testServe(t *testing.T) {
 			ClientRef: ref,
 			Symbol:    symbol,
 			Action: &matchingv1.Command_NewOrder{
-				NewOrder: &matchingv1.NewOrder{Side: side, Price: "100", Quantity: "5"},
+				NewOrder: &matchingv1.NewOrder{Side: side, Price: 100, Quantity: 5},
 			},
 		}}})
 		if err != nil {
@@ -94,7 +94,7 @@ func testServe(t *testing.T) {
 	}
 	for _, report := range got[1:] {
 		fill := report.GetTrade()
-		if fill.GetPrice() != "100" || fill.GetQuantity() != "5" || fill.GetRemaining() != "0" {
+		if fill.GetPrice() != 100 || fill.GetQuantity() != 5 || fill.GetRemaining() != 0 {
 			t.Fatalf("成交回報不符：%v", report)
 		}
 	}
