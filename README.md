@@ -128,6 +128,9 @@ go build -o matching ./cmd/matching
 |---|---|---|
 | `-symbols` | 無（必填） | 可交易的交易對，以逗號分隔；名稱不可為空或重複 |
 | `-listen` | `127.0.0.1:50051` | 監聽位址 |
+| `-log-level` | `info` | stderr 的記錄層級：`debug`、`info`、`warn`、`error`。開啟 `-observe` 時，`debug` 會為每則請求寫一行各階段耗時 |
+| `-observe` | `false` | 量測每則請求的各階段耗時、記錄慢請求，並以 OTLP 匯出指標、追蹤與記錄，見[觀測](#觀測) |
+| `-slow-request` | `100ms` | 請求總耗時達到此值即記為慢請求，須大於 0；開啟 `-observe` 時生效 |
 
 ### 以 grpcurl 下單
 
@@ -277,6 +280,67 @@ func main() {
 
 價格 × 數量的單位是 10⁻¹⁶，很容易超出 `int64`。服務不計算成交金額，客戶端計算時必須使用 128 位元或大數。
 
+## 觀測
+
+觀測預設關閉。關閉時不量測各階段、不匯出資料，服務與串流的記錄仍寫在 stderr。以 `-observe` 啟動後，服務量測每則請求，慢請求寫一行「慢請求」記錄（同一條串流每秒最多一行），並以 OTLP/gRPC 匯出指標、追蹤與記錄。
+
+收集端無法連線時不影響撮合，匯出失敗只寫到 stderr，停止服務時最多多等 5 秒。
+
+### 環境變數
+
+匯出方式以 OpenTelemetry 的標準環境變數設定：
+
+| 環境變數 | 未設定時 | 說明 |
+|---|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://127.0.0.1:4317` | 收集端位址 |
+| `OTEL_SERVICE_NAME` | `tradematching` | 服務名稱 |
+| `OTEL_TRACES_SAMPLER` | 依 trace ID 取樣 1% | 追蹤的取樣方式，例如 `always_on` 全部取樣 |
+| `OTEL_TRACES_SAMPLER_ARG` | 取樣比例 1% | 比例取樣器的參數（0 到 1），需同時設定 `OTEL_TRACES_SAMPLER`，例如 `traceidratio` |
+| `OTEL_METRIC_EXPORT_INTERVAL` | `60000` | 指標匯出週期，單位毫秒 |
+
+取樣只影響追蹤，指標與慢請求記錄涵蓋所有請求。
+
+### 六個階段
+
+一則 `TradeRequest` 的處理分為六個階段。跨多個交易對或分段送入引擎的請求，各段時間會加總。
+
+| 階段 | 起點與終點 | 變慢時代表的意義 |
+|---|---|---|
+| `validate` | 收到訊息到格式檢查與分組完成，不含期間的額度等待 | 單一訊息的指令太多，或服務的 CPU 不足 |
+| `backpressure` | 待送回報接近上限而暫停，到重新有額度 | 客戶端讀取回報太慢 |
+| `queue` | 排入交易對的指令佇列之前，到撮合 goroutine 取出該批 | 該交易對的指令量超過撮合 goroutine 的處理速度 |
+| `match` | 取出該批到撮合完成 | 單批成交的掛單很多，或 CPU 不足 |
+| `deliver` | 撮合完成到事件都放進各串流的待送回報佇列 | 事件或接收回報的串流很多，或串流的佇列鎖競爭 |
+| `send` | 請求的指令全部處理完，到處理完當時已排入的回報都寫入串流 | 傳送端跟不上或受流量控制阻擋，通常是客戶端或網路太慢；結束只代表已寫入串流，不代表客戶端已收到 |
+
+追蹤中的 `validate` span 若在檢查期間遇到暫停，長度包含暫停時間；記錄與指標的 `validate` 已扣除。
+
+### 找出最慢的階段
+
+本機觀測環境在 [`deploy/observability/compose.yaml`](deploy/observability/compose.yaml)，需要 Docker Compose。它只供開發使用，Grafana（3000）與 OTLP（4317）只綁定本機，容器刪除後資料即消失。以下指令在專案根目錄執行。
+
+1. 啟動本機觀測環境：
+
+   ```sh
+   docker compose -f deploy/observability/compose.yaml up -d
+   ```
+
+2. 開啟觀測啟動服務。這裡改為追蹤全部取樣、每 5 秒匯出指標，並把慢請求門檻降到 1 毫秒，方便在本機觀察：
+
+   ```sh
+   OTEL_TRACES_SAMPLER=always_on OTEL_METRIC_EXPORT_INTERVAL=5000 \
+     go run ./cmd/matching -symbols BTC-USDT,ETH-USDT -observe -slow-request 1ms
+   ```
+
+3. 在另一個終端機下單，例如重複執行[以 grpcurl 下單](#以-grpcurl-下單)的指令。圖表以速率計算，需要持續下單一段時間才有資料。
+4. 開啟 `http://127.0.0.1:3000` 的「撮合服務」儀表板，比較各階段的 p50、p95 與 p99，找出偏高的階段，再對照上表。
+5. 查單一請求：在服務的 stderr 找「慢請求」記錄，`slowest_phase` 是該請求耗時最長的階段；以同一行的 `trace_id` 在 Grafana 的 Explore 選 Tempo 資料來源查詢追蹤。只有被取樣的請求帶有 `trace_id`。沒有慢請求時，可再降低 `-slow-request`。
+6. 按 `Ctrl+C` 停止服務，再停止本機觀測環境：
+
+   ```sh
+   docker compose -f deploy/observability/compose.yaml down
+   ```
+
 ## 注意事項與限制
 
 - **不持久化**：服務停止後委託簿即消失。
@@ -290,12 +354,15 @@ func main() {
 ### 專案結構
 
 ```text
-cmd/matching/        服務進入點
-internal/matching/   撮合核心：委託簿與引擎
-internal/server/     gRPC 介面：格式檢查、轉換與回報傳送
-api/matching/v1/     proto 定義與產生的 Go 程式碼
-test/perf/           吞吐量與記憶體配置測試
-docs/                各功能的需求、計畫與驗證紀錄
+cmd/matching/          服務進入點
+internal/matching/     撮合核心：委託簿與引擎
+internal/server/       gRPC 介面：格式檢查、轉換與回報傳送
+internal/telemetry/    指標、追蹤與記錄的 OTLP 匯出
+api/matching/v1/       proto 定義與產生的 Go 程式碼
+deploy/observability/  本機觀測環境：Grafana 與儀表板
+test/perf/             吞吐量與記憶體配置測試
+test/observability/    觀測環境設定、儀表板與說明的檢查
+docs/                  各功能的需求、計畫與驗證紀錄
 ```
 
 ### 測試
