@@ -3,9 +3,13 @@ package server
 import (
 	"context"
 	"log/slog"
+	"strings"
+	"sync"
 	"time"
 
+	matchingv1 "tradematching/api/matching/v1"
 	"tradematching/internal/matching"
+	"tradematching/internal/telemetry"
 )
 
 // defaultSlowRequest 是慢請求的預設門檻。
@@ -21,6 +25,8 @@ var observeNow = time.Now
 type ObserveConfig struct {
 	// SlowRequest 是慢請求的門檻。0 代表預設值。
 	SlowRequest time.Duration
+	// Metrics 記錄每則請求與串流的指標。nil 代表不記錄。
+	Metrics *telemetry.Metrics
 }
 
 // phase 是一則請求的處理階段。
@@ -38,6 +44,24 @@ const (
 
 var phaseNames = [phaseCount]string{"validate", "backpressure", "queue", "match", "deliver", "send"}
 
+// rejectReasons 是各拒絕原因在指標中的名稱：列舉名稱去掉前綴並轉小寫。
+var rejectReasons = func() map[matchingv1.RejectReason]string {
+	names := make(map[matchingv1.RejectReason]string, len(matchingv1.RejectReason_name))
+	for value, name := range matchingv1.RejectReason_name {
+		names[matchingv1.RejectReason(value)] = strings.ToLower(strings.TrimPrefix(name, "REJECT_REASON_"))
+	}
+	return names
+}()
+
+// symbolStats 是一則請求在一個交易對上累計的指標。
+type symbolStats struct {
+	symbol string
+	// 三種指令數只計核心已處理的張數。
+	limits, markets, cancels int
+	trades                   int
+	queue, match, deliver    time.Duration
+}
+
 // request 是一則請求的觀測狀態。完成或中斷前由 session.mu 保護，之後只由寫記錄的一方讀取。
 type request struct {
 	started  time.Time
@@ -46,6 +70,12 @@ type request struct {
 	trades   int
 	symbols  []string
 	phases   [phaseCount]time.Duration
+
+	// stats 與 rejections 只在記錄指標時累計。
+	stats      []symbolStats
+	rejections map[matchingv1.RejectReason]int
+	// isValidated 表示格式檢查與分組已完成。
+	isValidated bool
 
 	// waiting 是正在進行的額度等待起點，零值代表沒有等待。
 	waiting time.Time
@@ -61,10 +91,16 @@ type request struct {
 	suppressed int
 }
 
-// observer 是一條串流的觀測狀態。slow 與 logger 建立後唯讀，其餘欄位由 session.mu 保護。
+// observer 是一條串流的觀測狀態。slow、logger 與 metrics 建立後唯讀，
+// 其餘欄位除 writing 外由 session.mu 保護。
 type observer struct {
 	slow   time.Duration
 	logger *slog.Logger
+	// metrics 為 nil 代表不記錄指標。
+	metrics *telemetry.Metrics
+
+	// writing 是已取出、記錄與指標尚未寫完的批次數。Add 只在持有 session.mu 時呼叫。
+	writing sync.WaitGroup
 
 	// queued 與 sent 是累計已排入與已送出的回報數。
 	queued, sent uint64
@@ -95,7 +131,8 @@ func (o *observer) finish(r *request, now time.Time) {
 	o.warned, o.suppressed = now, 0
 }
 
-// advance 累計剛送出的 n 筆回報，取出回報已送完的請求。呼叫時須持有 session.mu。
+// advance 累計剛送出的 n 筆回報，取出回報已送完的請求。呼叫時須持有 session.mu，
+// 取出的請求須交給 write。
 func (o *observer) advance(n int) []*request {
 	o.sent += uint64(n)
 	count := 0
@@ -105,6 +142,7 @@ func (o *observer) advance(n int) []*request {
 	if count == 0 {
 		return nil
 	}
+	o.writing.Add(1)
 	completed := o.unsent[:count]
 	o.unsent = o.unsent[count:]
 	now := observeNow()
@@ -114,7 +152,8 @@ func (o *observer) advance(n int) []*request {
 	return completed
 }
 
-// interrupt 取出所有尚未完成的請求並標示未完成。呼叫時須持有 session.mu。
+// interrupt 取出所有尚未完成的請求並標示未完成。呼叫時須持有 session.mu，
+// 取出的請求須交給 write。
 func (o *observer) interrupt() []*request {
 	requests := o.unsent
 	if o.current != nil {
@@ -124,6 +163,7 @@ func (o *observer) interrupt() []*request {
 	if len(requests) == 0 {
 		return nil
 	}
+	o.writing.Add(1)
 	now := observeNow()
 	for _, r := range requests {
 		if !r.waiting.IsZero() {
@@ -135,10 +175,61 @@ func (o *observer) interrupt() []*request {
 	return requests
 }
 
-// write 寫出已結束請求的記錄。呼叫時不可持有 session.mu，寫記錄可能阻塞。
+// reject 為處理中的請求累計一個被拒絕的指令。呼叫時須持有 session.mu。
+func (o *observer) reject(reason matchingv1.RejectReason) {
+	r := o.current
+	if r == nil {
+		return
+	}
+	r.rejected++
+	if o.metrics == nil {
+		return
+	}
+	if r.rejections == nil {
+		r.rejections = make(map[matchingv1.RejectReason]int)
+	}
+	r.rejections[reason]++
+}
+
+// record 記錄一則已結束請求的全部指標。沒有發生的階段不記樣本。
+func (o *observer) record(r *request) {
+	m := o.metrics
+	m.Request(r.total)
+	if r.isValidated {
+		m.Phase(phaseNames[phaseValidate], r.phases[phaseValidate])
+	}
+	if r.phases[phaseBackpressure] > 0 {
+		m.Phase(phaseNames[phaseBackpressure], r.phases[phaseBackpressure])
+	}
+	if !r.handled.IsZero() {
+		m.Phase(phaseNames[phaseSend], r.phases[phaseSend])
+	}
+	for _, s := range r.stats {
+		m.SymbolPhase(phaseNames[phaseQueue], s.symbol, s.queue)
+		m.SymbolPhase(phaseNames[phaseMatch], s.symbol, s.match)
+		m.SymbolPhase(phaseNames[phaseDeliver], s.symbol, s.deliver)
+		m.Commands("limit", s.symbol, s.limits)
+		m.Commands("market", s.symbol, s.markets)
+		m.Commands("cancel", s.symbol, s.cancels)
+		m.Trades(s.symbol, s.trades)
+	}
+	for reason, n := range r.rejections {
+		m.Rejections(rejectReasons[reason], n)
+	}
+}
+
+// write 記錄 advance、interrupt 取出或 handled 完成的請求。
+// 呼叫時不可持有 session.mu，寫記錄可能阻塞。
 func (o *observer) write(requests []*request) {
+	if len(requests) == 0 {
+		return
+	}
+	defer o.writing.Done()
 	ctx := context.Background()
 	for _, r := range requests {
+		if o.metrics != nil {
+			o.record(r)
+		}
 		debug := o.logger.Enabled(ctx, slog.LevelDebug)
 		if !debug && !r.slow {
 			continue
@@ -200,20 +291,47 @@ func (s *session) validated(r *request, symbols []string) {
 		return
 	}
 	r.symbols = symbols
+	r.isValidated = true
 	r.phases[phaseValidate] = now.Sub(r.started) - r.phases[phaseBackpressure]
 }
 
-// processed 累計核心處理一段訂單的結果。
-func (s *session) processed(r *request, result matching.Result) {
+// processed 累計核心處理一段訂單的結果，orders 是該段中已處理的訂單。
+func (s *session) processed(r *request, symbol string, orders []matching.Order, result matching.Result) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.observe.current != r {
 		return
 	}
+	queue := result.Started.Sub(result.Enqueued)
+	match := result.Matched.Sub(result.Started)
+	deliver := result.Delivered.Sub(result.Matched)
 	r.trades += result.Trades
-	r.phases[phaseQueue] += result.Started.Sub(result.Enqueued)
-	r.phases[phaseMatch] += result.Matched.Sub(result.Started)
-	r.phases[phaseDeliver] += result.Delivered.Sub(result.Matched)
+	r.phases[phaseQueue] += queue
+	r.phases[phaseMatch] += match
+	r.phases[phaseDeliver] += deliver
+	if s.observe.metrics == nil {
+		return
+	}
+
+	// 同一交易對的各段連續處理，只需比對最後一筆。
+	if n := len(r.stats); n == 0 || r.stats[n-1].symbol != symbol {
+		r.stats = append(r.stats, symbolStats{symbol: symbol})
+	}
+	stats := &r.stats[len(r.stats)-1]
+	stats.trades += result.Trades
+	stats.queue += queue
+	stats.match += match
+	stats.deliver += deliver
+	for _, order := range orders {
+		switch order.Type {
+		case matching.TypeLimit:
+			stats.limits++
+		case matching.TypeMarket:
+			stats.markets++
+		case matching.TypeCancel:
+			stats.cancels++
+		}
+	}
 }
 
 // handled 登記請求已全部處理完。回報都已送出時立即完成，否則等傳送端。
@@ -235,6 +353,7 @@ func (s *session) handled(r *request) {
 		return
 	}
 	o.finish(r, now)
+	o.writing.Add(1)
 	s.mu.Unlock()
 	o.write([]*request{r})
 }

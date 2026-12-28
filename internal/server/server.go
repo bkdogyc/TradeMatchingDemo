@@ -116,7 +116,11 @@ func (s *Server) Trade(stream tradeStream) error {
 func (s *Server) serve(stream tradeStream, logger *slog.Logger, requests *atomic.Uint64) error {
 	session := newSession(s.maxPending, s.stall, logger)
 	if s.observe != nil {
-		session.observe = &observer{slow: s.observe.SlowRequest, logger: logger}
+		session.observe = &observer{slow: s.observe.SlowRequest, logger: logger, metrics: s.observe.Metrics}
+		if metrics := s.observe.Metrics; metrics != nil {
+			metrics.StreamStarted()
+			defer metrics.StreamEnded()
+		}
 	}
 	defer session.close()
 
@@ -219,7 +223,7 @@ func (s *Server) process(ctx context.Context, symbol string, session *session, o
 	if err != nil {
 		return 0, err
 	}
-	session.processed(observed, result)
+	session.processed(observed, symbol, orders[:result.Processed], result)
 	return result.Processed, nil
 }
 

@@ -138,6 +138,11 @@ func (e *Engine) HasSymbol(symbol string) bool {
 	return ok
 }
 
+// QueueLength 回傳 symbol 佇列中等待撮合的批次數，未知的交易對為 0。
+func (e *Engine) QueueLength(symbol string) int {
+	return len(e.queues[symbol])
+}
+
 // Submit 把一批訂單排入 symbol 的佇列，佇列已滿時等待，直到 ctx 取消或引擎關閉。
 // 呼叫後 orders 的所有權交給引擎。結果由 sink 接收；與 Close 同時呼叫時，
 // 已排入的訂單可能不會被處理。

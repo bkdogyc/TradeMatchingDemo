@@ -139,7 +139,7 @@ func (s *session) Deliver(symbol string, events []matching.Event) {
 		if o.current != nil {
 			for _, event := range events {
 				if event.Kind == matching.CancelRejected {
-					o.current.rejected++
+					o.reject(matchingv1.RejectReason_REJECT_REASON_ORDER_NOT_FOUND)
 				}
 			}
 		}
@@ -156,9 +156,7 @@ func (s *session) reject(clientRef uint64, symbol string, reason matchingv1.Reje
 	s.pending = append(s.pending, report{symbol: symbol, event: matching.Event{ClientRef: clientRef}, reason: reason})
 	if o := s.observe; o != nil {
 		o.queued++
-		if o.current != nil {
-			o.current.rejected++
-		}
+		o.reject(reason)
 	}
 	s.queued()
 }
@@ -180,6 +178,7 @@ func (s *session) queued() {
 
 // close 丟棄待送回報。仍在委託簿中的掛單之後成交時，回報直接捨棄。
 // 尚未完成的觀測請求在此以未完成記錄，即使佇列已因溢出而關閉。
+// 返回前等待進行中的記錄與指標寫完，但不等待可能卡在流量控制的傳送。
 func (s *session) close() {
 	var unfinished []*request
 	s.mu.Lock()
@@ -191,6 +190,8 @@ func (s *session) close() {
 	s.mu.Unlock()
 	if s.observe != nil {
 		s.observe.write(unfinished)
+		// done 已設定且待送回報已清空，之後不會再有 Add。
+		s.observe.writing.Wait()
 	}
 }
 
