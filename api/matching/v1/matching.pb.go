@@ -382,7 +382,8 @@ func (x *CancelOrder) GetOrderId() uint64 {
 // NewOrder 是一張限價單或市價單。
 //
 // 本服務所有的價格與數量（含回報中的剩餘數量與取消數量）都是整數，
-// 1 代表 0.00000001，有效範圍是 1 到 9223372036854775807。
+// 1 代表 0.00000001。下單價格與數量、成交價格與數量、取消數量的範圍是
+// 1 到 9223372036854775807；市價單的價格必須是 0。
 // 服務不計算成交金額。價格 × 數量的單位是 10^-16，很容易超出 int64，
 // 客戶端必須以 128 位元或大數計算；換算回小數 8 位後仍可能超出 int64，
 // 多筆金額或數量加總也有相同風險。
@@ -792,7 +793,7 @@ type TradeFill struct {
 	Price int64 `protobuf:"varint,5,opt,name=price,proto3" json:"price,omitempty"`
 	// 成交數量，單位為 0.00000001。
 	Quantity int64 `protobuf:"varint,6,opt,name=quantity,proto3" json:"quantity,omitempty"`
-	// 該訂單成交後的剩餘數量。
+	// 該訂單成交後的剩餘數量，範圍是 0 到 9223372036854775806，完全成交時為 0。
 	Remaining int64 `protobuf:"varint,7,opt,name=remaining,proto3" json:"remaining,omitempty"`
 }
 

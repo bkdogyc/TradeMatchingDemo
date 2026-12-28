@@ -1,0 +1,250 @@
+{
+  "feature": "F261228935",
+  "bdd": {
+    "version": "B1",
+    "files": {
+      "docs/features/F261228935/requirements.md": "018a2b135444a2c548be12e6d672ece67088831e4ca7ffc125d2df9c855a58bf",
+      "docs/features/F261228935/acceptance.feature": "7750f7d4ca8b9872887c99e9c05a25ddfdfa0b989e28ecbbbcf50dfcece25c5e"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-28T04:14:08+00:00",
+      "revision": "B1",
+      "approval_id": "d3ef8087-0ca3-4040-b133-92378b6acd39",
+      "content_digest": "7e535e7cb51aa6b19a7941575c7cf8b908af4dfc6c9669e8dbcccd7cb25278e7"
+    },
+    "track": "fix",
+    "approval_id": "d3ef8087-0ca3-4040-b133-92378b6acd39",
+    "content_digest": "7e535e7cb51aa6b19a7941575c7cf8b908af4dfc6c9669e8dbcccd7cb25278e7"
+  },
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261228935/plan.md": "5404e5441882235386a81a57a64b5a8313a40ab75d10967c8cbf8ae0a5dc5ca8",
+      "docs/features/F261228935/tasks.json": "f43d386d80f37344998768f8b7008a7a17f32e2743cface4bb1664c015c03319"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-28T04:14:08+00:00",
+      "revision": "P1",
+      "approval_id": "13e9b9b6-6e99-497c-a11b-fba572b9c725",
+      "content_digest": "28a6279cde799b67b2980eadf6d5f40993f97a7a710d2e101f66019e672ad2a4",
+      "execution": {
+        "mode": "standalone"
+      },
+      "implicit": true
+    },
+    "track": "fix",
+    "bdd_version": "B1",
+    "approval_id": "13e9b9b6-6e99-497c-a11b-fba572b9c725",
+    "execution": {
+      "mode": "standalone"
+    },
+    "content_digest": "28a6279cde799b67b2980eadf6d5f40993f97a7a710d2e101f66019e672ad2a4"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261228935-AC001"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./api/matching/v1",
+        "-run",
+        "^TestRangeComments$"
+      ],
+      "test_paths": [
+        "api/matching/v1/comment_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-28T04:14:17+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./api/matching/v1",
+          "-run",
+          "^TestRangeComments$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "442a116dfe24c563bf2060ec887ecfb4903bf33dd294138197ebc2d34a6c5d40",
+        "expected_reason": "註解仍是舊的範圍說明，缺少剩餘數量可為 0 的文字",
+        "test_files": {
+          "api/matching/v1/comment_test.go": "5c4a6b85e62759273cf8083a8e82ea4e4ce7c4b5b3d2434f2fe2a0282a5a2622"
+        },
+        "production_fingerprint": "e8ed13a91661b801370bd4d1e60ddc4f1597fd23e179af44fd8eccb0635f739e",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T04:14:26+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./api/matching/v1",
+          "-run",
+          "^TestRangeComments$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "3a541c386ae2df2236ac96d217e584ce4f32a70eec888455291c7011d6962600",
+        "source_fingerprint": "0c935aec59a11b04e9d689b518d444814fdaf108fde7c634edaf94bdd23efd30"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T04:14:17+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./api/matching/v1",
+            "-run",
+            "^TestRangeComments$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "442a116dfe24c563bf2060ec887ecfb4903bf33dd294138197ebc2d34a6c5d40"
+        },
+        {
+          "time": "2026-12-28T04:14:26+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./api/matching/v1",
+            "-run",
+            "^TestRangeComments$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "3a541c386ae2df2236ac96d217e584ce4f32a70eec888455291c7011d6962600",
+          "source_fingerprint": "0c935aec59a11b04e9d689b518d444814fdaf108fde7c634edaf94bdd23efd30"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-28T04:14:22+00:00",
+          "command": [
+            "protoc",
+            "--go_out=.",
+            "--go_opt=paths=source_relative",
+            "--go-grpc_out=.",
+            "--go-grpc_opt=paths=source_relative",
+            "api/matching/v1/matching.proto"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "0c935aec59a11b04e9d689b518d444814fdaf108fde7c634edaf94bdd23efd30",
+          "id": "X01",
+          "changed": [
+            "api/matching/v1/matching.pb.go"
+          ]
+        }
+      ]
+    }
+  },
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-28T04:13:42+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-28T04:13:42+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-28T04:14:08+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B1",
+      "approval_id": "d3ef8087-0ca3-4040-b133-92378b6acd39"
+    },
+    {
+      "time": "2026-12-28T04:14:08+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "13e9b9b6-6e99-497c-a11b-fba572b9c725"
+    },
+    {
+      "time": "2026-12-28T04:14:53+00:00",
+      "event": "finalized",
+      "status": "passed"
+    }
+  ],
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-28T04:14:29+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "0c935aec59a11b04e9d689b518d444814fdaf108fde7c634edaf94bdd23efd30"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-28T04:14:45+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "1186f958171fe56dad4faf94c823abcd9838ddd39a2a2dda389b797292efa75a",
+          "source_fingerprint": "0c935aec59a11b04e9d689b518d444814fdaf108fde7c634edaf94bdd23efd30"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "current": null,
+  "checkpoint": "0c935aec59a11b04e9d689b518d444814fdaf108fde7c634edaf94bdd23efd30",
+  "recheck": [],
+  "timeout": 300,
+  "report_digest": "bd91fdb09f82d753a4fe582aee066d3247580afa157440862b5b14a06b3017db",
+  "schema_version": 2
+}
