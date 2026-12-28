@@ -1,0 +1,44 @@
+{
+  "feature": "F261229890",
+  "bdd": {
+    "version": "B1",
+    "files": {
+      "docs/features/F261229890/requirements.md": "2e0be34b7b6b04a820e9be9119c6a1924c4cbf30fa882d0e52a8c1f6323a4dd1",
+      "docs/features/F261229890/acceptance.feature": "ac15a5ec2488ef1b154c44e0bec4d3684fa2bc1d89c6504baed1688fece440a3"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-28T18:43:49+00:00",
+      "revision": "B1",
+      "approval_id": "32f5f062-f27b-446f-ae62-814a223a190f",
+      "content_digest": "5434a3df2a0e48f0529f878c6e574521c5ddf6778898bae289cc23e46daf302b"
+    },
+    "approval_id": "32f5f062-f27b-446f-ae62-814a223a190f",
+    "content_digest": "5434a3df2a0e48f0529f878c6e574521c5ddf6778898bae289cc23e46daf302b"
+  },
+  "plan": null,
+  "tasks": {},
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-28T18:25:50+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-28T18:43:49+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B1",
+      "approval_id": "32f5f062-f27b-446f-ae62-814a223a190f"
+    }
+  ],
+  "final": {},
+  "status": "draft",
+  "current": null,
+  "checkpoint": null,
+  "recheck": [],
+  "goal": "G261229987",
+  "schema_version": 2
+}

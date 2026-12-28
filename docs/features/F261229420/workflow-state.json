@@ -1,0 +1,242 @@
+{
+  "feature": "F261229420",
+  "bdd": {
+    "version": "B1",
+    "files": {
+      "docs/features/F261229420/requirements.md": "2781b85792a3dbdd1ab8a02c71494ec6885b2c5013c3000937573d89f88b15d9",
+      "docs/features/F261229420/acceptance.feature": "9d2250465bfa1e878288ac7ee9b571a6d57c4a9d7ad9340ae77cf712870177ab"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-28T18:43:49+00:00",
+      "revision": "B1",
+      "approval_id": "6d15b120-0705-4316-98ed-b91c5f0e9cd3",
+      "content_digest": "4401cebcc6d898f3d933a03b227c1a7dbd06284c8d72a4f59cf169da633822bf"
+    },
+    "approval_id": "6d15b120-0705-4316-98ed-b91c5f0e9cd3",
+    "content_digest": "4401cebcc6d898f3d933a03b227c1a7dbd06284c8d72a4f59cf169da633822bf"
+  },
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261229420/plan.md": "02092e4edc800319db4636bb4aadeccc5f86ff1dd104d778bef334b4501b0ff4",
+      "docs/features/F261229420/tasks.json": "ceeda8b31244d11b5a7f2ee9ea9a814e674eeabce19c0226e2908c45032a379a"
+    },
+    "approved": {
+      "source": "goal:G261229987",
+      "time": "2026-12-28T18:45:54+00:00",
+      "revision": "P1",
+      "approval_id": "96a4f6f9-9256-4bb4-bd84-7d7ca02d679c",
+      "content_digest": "93080d8765722e2a96433abdced65c6270696dd23e4a9cc1e609311cde36334a",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "main",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "bdd_version": "B1",
+    "approval_id": "96a4f6f9-9256-4bb4-bd84-7d7ca02d679c",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "main",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "93080d8765722e2a96433abdced65c6270696dd23e4a9cc1e609311cde36334a"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261229420-AC002",
+        "F261229420-AC003",
+        "F261229420-AC004"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^(TestStreamLog|TestPause|TestPendingLimit)$"
+      ],
+      "test_paths": [
+        "internal/server/log_test.go",
+        "internal/server/limit_test.go",
+        "internal/server/pause_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261229420-AC001",
+        "F261229420-AC002",
+        "F261229420-AC005",
+        "F261229420-AC006",
+        "F261229420-AC007"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./cmd/matching",
+        "-run",
+        "^(TestLog|TestRun)$"
+      ],
+      "test_paths": [
+        "cmd/matching/log_test.go",
+        "cmd/matching/main_test.go"
+      ],
+      "status": "pending",
+      "attempts": 0,
+      "red": null,
+      "green": null,
+      "runs": [],
+      "failures": 0
+    }
+  },
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-28T18:25:50+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-28T18:43:49+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B1",
+      "approval_id": "6d15b120-0705-4316-98ed-b91c5f0e9cd3"
+    },
+    {
+      "time": "2026-12-28T18:45:54+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-28T18:45:54+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "96a4f6f9-9256-4bb4-bd84-7d7ca02d679c"
+    }
+  ],
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/...",
+        "./cmd/..."
+      ],
+      "runs": [],
+      "failures": 0,
+      "passed": false
+    }
+  },
+  "status": "pending",
+  "current": null,
+  "checkpoint": null,
+  "recheck": [],
+  "goal": "G261229987",
+  "old_tests": {
+    "baseline": {
+      "F261228221-AC001": [
+        "8c9c7f8d49b31bd3a22fea6fc4cfb7a859269f0666fdd14eaaa6c3e2168fa789"
+      ],
+      "F261228221-AC004": [
+        "763208f05e34cf7a6860b78177363c5b5a1045f11a8f1d90320ae0cb17a1539f"
+      ],
+      "F261228221-AC005": [
+        "288a03e079136192f58827f474ec39097199db5bd4d38e6c789445a90f9cab05"
+      ],
+      "F261228221-AC006": [
+        "bf891290ba40e27c9143e6b965db238aa963b851344411964ef47c9a7ddf8f22"
+      ],
+      "F261228900-AC001": [
+        "28688fc11717d8fc9707b2386023d09070b2cd90c666c2d1618a0e2a4eb5e607"
+      ],
+      "F261228900-AC002": [
+        "3b286bba9387d000ec61ec0fab1695a4589d3535419aa4b717a8296aa043d679"
+      ],
+      "F261228935-AC001": [
+        "7f9ee622e4dab4b39b63245517ca81ec41f64d3c1500b738a4b440959f56d5f2"
+      ]
+    },
+    "declared": {},
+    "allowed": {},
+    "requests": {}
+  },
+  "timeout": 540,
+  "schema_version": 2
+}

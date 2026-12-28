@@ -1,0 +1,29 @@
+{
+  "slices": [
+    {"id": "F261229420", "title": "服務與串流的運作記錄", "deps": [], "paths": ["cmd/matching/", "internal/server/", "internal/telemetry/"]},
+    {"id": "F261229890", "title": "各階段耗時與慢請求記錄", "deps": ["F261229420"], "paths": ["cmd/matching/", "internal/matching/", "internal/server/", "internal/telemetry/"]},
+    {"id": "F261229815", "title": "匯出耗時與計數指標", "deps": ["F261229890"], "paths": ["cmd/matching/", "internal/matching/", "internal/server/", "internal/telemetry/", "go.mod", "go.sum"]},
+    {"id": "F261229627", "title": "匯出請求追蹤並與記錄關聯", "deps": ["F261229815"], "paths": ["cmd/matching/", "internal/matching/", "internal/server/", "internal/telemetry/", "go.mod", "go.sum"]},
+    {"id": "F261229490", "title": "本機觀測環境與操作說明", "deps": ["F261229627"], "paths": ["deploy/observability/", "test/", "README.md"]},
+    {"id": "F261229847", "title": "觀測開啟與關閉的效能對照", "deps": ["F261229627", "F261229490"], "paths": ["test/perf/", "README.md"]}
+  ],
+  "test_commands": [
+    ["go", "test", "-count=1", "{arg}", "-run", "{arg}"],
+    ["go", "test", "-race", "-count=1", "{arg}", "-run", "{arg}"]
+  ],
+  "tools": [
+    {"id": "X01", "command": ["go", "get", "go.opentelemetry.io/otel@v1.46.0", "go.opentelemetry.io/otel/metric@v1.46.0", "go.opentelemetry.io/otel/sdk@v1.46.0", "go.opentelemetry.io/otel/sdk/metric@v1.46.0", "go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc@v1.46.0"], "writes": ["go.mod", "go.sum"], "integrate": false},
+    {"id": "X02", "command": ["go", "get", "go.opentelemetry.io/otel/trace@v1.46.0", "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.46.0", "go.opentelemetry.io/otel/log@v0.22.0", "go.opentelemetry.io/otel/sdk/log@v0.22.0", "go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc@v0.22.0", "go.opentelemetry.io/contrib/bridges/otelslog@v0.20.1"], "writes": ["go.mod", "go.sum"], "integrate": false},
+    {"id": "X03", "command": ["go", "mod", "tidy"], "writes": ["go.mod", "go.sum"], "integrate": false},
+    {"id": "X04", "command": ["go", "test", "-run", "^$", "-bench", "^BenchmarkObserve$/^single$", "-benchmem", "-count=10", "./test/perf"], "writes": [], "integrate": false},
+    {"id": "X05", "command": ["go", "test", "-run", "^$", "-bench", "^BenchmarkObserve$/^batch$", "-benchmem", "-count=10", "./test/perf"], "writes": [], "integrate": false},
+    {"id": "X06", "command": ["go", "run", "./test/perf/baseline"], "writes": [], "integrate": false}
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ],
+  "max_tasks": 5,
+  "timeout_seconds": 540
+}

@@ -1,0 +1,52 @@
+{
+  "goal": "G261229987",
+  "features": [
+    "F261229420",
+    "F261229890",
+    "F261229815",
+    "F261229627",
+    "F261229490",
+    "F261229847"
+  ],
+  "version": "M1",
+  "approval_id": "346e9b73-01a9-455e-8702-c62234541014",
+  "files": {
+    "docs/goals/G261229987/goal.md": "f207e94ac4ba994e56cc221bce5e16aeac6af1a69210ba78fca7f3c105cde87e",
+    "docs/goals/G261229987/goal.json": "a1f36e757e3771eff95345ed90e67e3afaf36897f5f946453216c31cbacde2f9"
+  },
+  "bdd": {
+    "F261229420": "4401cebcc6d898f3d933a03b227c1a7dbd06284c8d72a4f59cf169da633822bf",
+    "F261229890": "5434a3df2a0e48f0529f878c6e574521c5ddf6778898bae289cc23e46daf302b",
+    "F261229815": "af3cd6d88f9f3208906dec31d0dea09ccb8a8b8c3a6274e0440e421eaa2b3e02",
+    "F261229627": "27af645e892562cdbd35dc017d7fd8758a2756b56a92c876bc726196789d0f30",
+    "F261229490": "cee393982030fccd5d0ecc9aa3674d1b4bcc59d209a444096a9e2e9895b56c1a",
+    "F261229847": "621a72b7ffd40ddc3f726ea3eabdc13e9030274aceeefcf45ff551aa5ea7d1ff"
+  },
+  "execution": {
+    "mode": "orca-local",
+    "pool": "claude-serial",
+    "base_branch": "main",
+    "review": "orca-claude",
+    "models": {
+      "worker": {
+        "claude": {
+          "model": "claude-sonnet-5-6",
+          "effort": "medium"
+        }
+      },
+      "reviewer": {
+        "claude": {
+          "model": "claude-sonnet-5-6",
+          "effort": "medium"
+        }
+      }
+    }
+  },
+  "approved": {
+    "source": "UserPromptSubmit",
+    "time": "2026-12-28T18:43:49+00:00",
+    "approval_id": "346e9b73-01a9-455e-8702-c62234541014",
+    "content_digest": "2e8ad80bbdaff7bb3ed569894fe3a2e29235474829f0364fd8a024f32052ee13"
+  },
+  "content_digest": "2e8ad80bbdaff7bb3ed569894fe3a2e29235474829f0364fd8a024f32052ee13"
+}
