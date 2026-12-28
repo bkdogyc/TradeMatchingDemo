@@ -52,7 +52,7 @@ type request struct {
 	// handled 是全部交給核心處理完的時間，零值代表尚未處理完。
 	handled time.Time
 	// target 是處理完時已排入的回報數，送出數達到此值即完成。
-	target  uint64
+	target uint64
 
 	total      time.Duration
 	incomplete bool

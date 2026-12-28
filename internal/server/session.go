@@ -58,9 +58,9 @@ type session struct {
 	// sending 是已取出、尚未送出的回報數，與 pending 一起計入上限。
 	sending int
 	// closed 之後的回報直接捨棄。
-	closed  bool
+	closed bool
 	// done 在串流結束後為 true，不再開始觀測新的請求。
-	done    bool
+	done bool
 }
 
 func newSession(limit int, stall time.Duration, logger *slog.Logger) *session {

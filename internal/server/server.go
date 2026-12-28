@@ -44,7 +44,7 @@ type Server struct {
 	stall      time.Duration
 	logger     *slog.Logger
 	// observe 為 nil 代表關閉觀測。
-	observe    *ObserveConfig
+	observe *ObserveConfig
 	// streams 是已配置的串流編號數。
 	streams  atomic.Uint64
 	stopping atomic.Bool
