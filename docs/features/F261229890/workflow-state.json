@@ -211,7 +211,7 @@
         "internal/server/observe_test.go",
         "internal/server/observe_off_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
       "red": {
         "time": "2026-12-28T19:00:11+00:00",
@@ -235,8 +235,65 @@
         "production_fingerprint": "6309abae67d244463470a1965ae56d97e4acb0b203c6bfa2916e6dea58dbb422",
         "production_edited": true
       },
-      "green": null,
-      "runs": [],
+      "green": {
+        "time": "2026-12-28T19:20:40+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "4dc1814b12d99f55ec9c08d49e6efd5784f75d06c172c4dd68074c4c16d786bf",
+        "source_fingerprint": "c9b821d5a5cee5f12d0cad5f731b18baf8f3474a2e542b9eae5b7adb77ddd0a4",
+        "tests_changed_after_red": [
+          "internal/server/observe_test.go"
+        ]
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:20:08+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e721a937dcda167d9c6a44362726af45811f8fe19058d18b4f68229e598cd288",
+          "source_fingerprint": "c9b821d5a5cee5f12d0cad5f731b18baf8f3474a2e542b9eae5b7adb77ddd0a4",
+          "tests_changed_after_red": [
+            "internal/server/observe_test.go"
+          ]
+        },
+        {
+          "time": "2026-12-28T19:20:40+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestObserve|TestObserveOff|TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "4dc1814b12d99f55ec9c08d49e6efd5784f75d06c172c4dd68074c4c16d786bf",
+          "source_fingerprint": "c9b821d5a5cee5f12d0cad5f731b18baf8f3474a2e542b9eae5b7adb77ddd0a4",
+          "tests_changed_after_red": [
+            "internal/server/observe_test.go"
+          ]
+        }
+      ],
       "failures": 0,
       "historical_red": true
     },
@@ -463,6 +520,13 @@
       "finding_ids": [
         "4326e5243b4cbc2885f1"
       ]
+    },
+    {
+      "time": "2026-12-28T19:20:40+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "aae4ca85d524013817cbaaf45d154070be7c8cd7",
+      "base": "7bc62feacd4762c9bc679041512ae55f4f5f9841"
     }
   ],
   "final": {
@@ -595,8 +659,10 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
-  "recheck": [],
+  "checkpoint": "c9b821d5a5cee5f12d0cad5f731b18baf8f3474a2e542b9eae5b7adb77ddd0a4",
+  "recheck": [
+    "T03"
+  ],
   "goal": "G261229987",
   "old_tests": {
     "baseline": {
