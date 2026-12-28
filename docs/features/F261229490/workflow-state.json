@@ -95,11 +95,89 @@
       "test_paths": [
         "test/observability/dashboard_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-28T19:57:57+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/observability",
+          "-run",
+          "^(TestCompose|TestDashboard|TestDashboardMetrics)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "4fe886af88f9cc08c4c1c450a01ce2b74d1f75531ca759d3dede0669e4d51e4a",
+        "expected_reason": "deploy/observability 的 compose、provider 與儀表板尚不存在",
+        "test_files": {
+          "test/observability/dashboard_test.go": "44f36416768d1b3dd474d4295ff2614c20a559f438401167ca9cbf2fb32991cd"
+        },
+        "production_fingerprint": "a1ac545094549ecf31f9779dbf7ee9f4922185c83c2c700e51b1a16a03b88b82",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T19:58:21+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/observability",
+          "-run",
+          "^(TestCompose|TestDashboard|TestDashboardMetrics)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "72d9ac3b18e4ab245fbf3baa7fc7ae7039e5a85eb6d0fa86b799702b3ca4cb2d",
+        "source_fingerprint": "e6560cd43f38c3c276b39c1d44674b53e849e3166789b968991809a30f509b2e"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T19:57:57+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/observability",
+            "-run",
+            "^(TestCompose|TestDashboard|TestDashboardMetrics)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "4fe886af88f9cc08c4c1c450a01ce2b74d1f75531ca759d3dede0669e4d51e4a"
+        },
+        {
+          "time": "2026-12-28T19:58:15+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/observability",
+            "-run",
+            "^(TestCompose|TestDashboard|TestDashboardMetrics)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "3636b17001b727c2999f723ff6585a53956f36afd7f849bdcc1a4913e75a389c",
+          "source_fingerprint": "e6560cd43f38c3c276b39c1d44674b53e849e3166789b968991809a30f509b2e"
+        },
+        {
+          "time": "2026-12-28T19:58:21+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/observability",
+            "-run",
+            "^(TestCompose|TestDashboard|TestDashboardMetrics)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "72d9ac3b18e4ab245fbf3baa7fc7ae7039e5a85eb6d0fa86b799702b3ca4cb2d",
+          "source_fingerprint": "e6560cd43f38c3c276b39c1d44674b53e849e3166789b968991809a30f509b2e"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -156,6 +234,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "ef83fcbf-a2e9-4275-a2a6-9214c9022f63"
+    },
+    {
+      "time": "2026-12-28T19:58:21+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "0baaabf15715efb631cc9049f0dd324519931e33",
+      "base": "41045cd5b8d5ef9342745c91ad479ae182f54500"
     }
   ],
   "final": {
@@ -198,7 +283,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "e6560cd43f38c3c276b39c1d44674b53e849e3166789b968991809a30f509b2e",
   "recheck": [],
   "goal": "G261229987",
   "old_tests": {
