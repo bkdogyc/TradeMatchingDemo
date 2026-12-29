@@ -45,6 +45,9 @@ const stopTimeout = 10 * time.Second
 // -shutdown-timeout 短於它時，強制中斷可能延後到交握逾時。
 const connectionTimeout = 5 * time.Second
 
+// wrapUpTimeout 是強制中斷前放棄未處理的指令後，等其他串流送完回報的時間。
+const wrapUpTimeout = time.Second
+
 // logLevels 是 -log-level 接受的值。
 var logLevels = map[string]slog.Level{
 	"debug": slog.LevelDebug,
@@ -142,7 +145,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	return err
 }
 
-// stopGracefully 停止受理後，等各串流送完回報並關閉連線，超過 limit 或再收到停止訊號即強制中斷。
+// stopGracefully 停止受理後，等各串流送完回報並關閉連線。超過 limit 或再收到停止訊號時，
+// 放棄尚未處理的指令，收尾最多 wrapUpTimeout 後強制中斷剩餘串流。
 func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slog.Logger, limit time.Duration) {
 	// 在停止受理之前登記，客戶端觀察到停止開始時，下一個訊號一定收得到。
 	signals := make(chan os.Signal, 1)
@@ -161,8 +165,22 @@ func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slo
 	case <-time.After(limit):
 	case <-signals:
 	}
-	logger.Warn("強制中斷剩餘串流", "streams", service.Streams())
-	service.NotifyStop()
-	grpcServer.Stop()
-	<-stopped
+	// 沒有處理中的訊息時，其他串流早已正常結束，不需收尾。
+	wrappedUp := false
+	if service.Abandon() {
+		select {
+		case <-stopped:
+			wrappedUp = true
+		case <-time.After(wrapUpTimeout):
+		}
+	}
+	// 訊息恰好在期限時處理完，沒有任何串流受影響時不記錄。
+	if streams := service.Interrupted(); streams > 0 || !wrappedUp {
+		logger.Warn("強制中斷剩餘串流", "streams", streams)
+	}
+	if !wrappedUp {
+		service.NotifyStop()
+		grpcServer.Stop()
+		<-stopped
+	}
 }

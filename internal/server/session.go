@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -43,6 +44,10 @@ type session struct {
 	progress chan struct{}
 	limit    int
 	stall    time.Duration
+	// abandon 關閉後放棄尚未處理的指令。abandoned 由接收端在放棄時設定。
+	// 兩者都在串流開始前設定。
+	abandon   <-chan struct{}
+	abandoned *atomic.Bool
 
 	// 以下三個欄位只由接收端的 goroutine 使用。
 	logger *slog.Logger
@@ -76,7 +81,8 @@ func newSession(limit int, stall time.Duration, logger *slog.Logger) *session {
 
 // wait 等到待送回報低於暫停門檻，回傳剩餘額度。門檻保留 1/8 的上限給其他串流
 // 造成的成交，以及最後一張訂單的超出量。連續 stall 沒有任何回報送出、或串流的
-// 回報已被丟棄時回傳 ResourceExhausted。只由接收端的 goroutine 呼叫。
+// 回報已被丟棄時回傳 ResourceExhausted。收到放棄通知時回傳 errAbandoned。
+// 只由接收端的 goroutine 呼叫。
 func (s *session) wait(ctx context.Context) (int, error) {
 	high := s.limit - s.limit/8
 	var stalled *time.Timer
@@ -87,6 +93,11 @@ func (s *session) wait(ctx context.Context) (int, error) {
 		// 溢出會清空佇列，必須先檢查，否則會誤判為有額度。
 		if closed {
 			return 0, status.Error(codes.ResourceExhausted, "待送回報超過上限")
+		}
+		select {
+		case <-s.abandon:
+			return 0, errAbandoned
+		default:
 		}
 		if room > 0 {
 			return room, nil
@@ -109,6 +120,7 @@ func (s *session) wait(ctx context.Context) (int, error) {
 			return 0, status.Error(codes.ResourceExhausted, "客戶端停止讀取回報")
 		case <-ctx.Done():
 			return 0, ctx.Err()
+		case <-s.abandon:
 		}
 	}
 }
@@ -235,7 +247,8 @@ func (s *session) discarded() bool {
 }
 
 // send 持續把佇列中的回報寫到串流，直到串流取消或傳送失敗。drained 關閉後不會再有
-// 新的回報，送完佇列即回傳 UNAVAILABLE「服務停止」。
+// 新的回報，送完佇列即回傳 UNAVAILABLE「服務停止」，有訊息被放棄時改用
+// 「服務停止，指令未處理完」。
 func (s *session) send(stream tradeStream, drained <-chan struct{}) error {
 	for {
 		stopped := false
@@ -260,6 +273,9 @@ func (s *session) send(stream tradeStream, drained <-chan struct{}) error {
 			// 佇列因超量而丟棄時，結束狀態由超量決定。
 			if s.discarded() {
 				return nil
+			}
+			if s.abandoned.Load() {
+				return status.Error(codes.Unavailable, abandonedMessage)
 			}
 			return status.Error(codes.Unavailable, stoppedMessage)
 		}

@@ -28,8 +28,14 @@ const maxEventsPerTurn = 4096
 // stoppedMessage 是因服務停止而結束的串流所用的狀態訊息與結束原因。
 const stoppedMessage = "服務停止"
 
+// abandonedMessage 是訊息沒有處理完的串流所用的狀態訊息。結束記錄的原因仍是服務停止。
+const abandonedMessage = "服務停止，指令未處理完"
+
 // errStreamEnded 讓接收端停止處理已結束串流的剩餘訂單。串流的結束狀態此時已決定。
 var errStreamEnded = errors.New("串流已結束")
+
+// errAbandoned 讓接收端放棄訊息中尚未處理的指令。
+var errAbandoned = errors.New("放棄尚未處理的指令")
 
 // Config 是 Server 的設定。零值代表預設值。
 type Config struct {
@@ -55,7 +61,7 @@ type Server struct {
 	// lastStream 是最後配置的串流編號。
 	lastStream atomic.Uint64
 
-	// mu 保護 stopping、aborting、active 與 open。
+	// mu 保護 stopping、aborting、active、open、lost 與 abandon 的關閉。
 	mu       sync.Mutex
 	stopping bool
 	// aborting 表示呼叫端即將強制中斷剩餘串流。
@@ -64,6 +70,10 @@ type Server struct {
 	active, open int
 	// drained 在服務停止且沒有處理中的訊息時關閉，之後不會再有新的回報。
 	drained chan struct{}
+	// lost 是訊息被放棄且已結束的串流數。
+	lost int
+	// abandon 關閉後，各接收端放棄尚未處理的指令。
+	abandon chan struct{}
 }
 
 // New 建立使用 engine 撮合的 Server。engine 由呼叫端關閉。
@@ -78,7 +88,7 @@ func New(engine *matching.Engine, config Config) *Server {
 		config.Logger = slog.New(slog.DiscardHandler)
 	}
 	s := &Server{engine: engine, maxPending: config.MaxPendingReports, stall: config.StallTimeout, logger: config.Logger,
-		drained: make(chan struct{})}
+		drained: make(chan struct{}), abandon: make(chan struct{})}
 	if config.Observe != nil {
 		observe := *config.Observe
 		if observe.SlowRequest == 0 {
@@ -104,6 +114,29 @@ func (s *Server) NotifyStop() {
 	defer s.mu.Unlock()
 	s.aborting = true
 	s.drain()
+}
+
+// Abandon 在仍有處理中的訊息時，通知各接收端放棄尚未處理的指令並回傳 true，否則回傳 false。
+// 已交給撮合核心的批次照常完成。須在 Drain 之後呼叫，可重複呼叫。
+func (s *Server) Abandon() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.active == 0 {
+		return false
+	}
+	select {
+	case <-s.abandon:
+	default:
+		close(s.abandon)
+	}
+	return true
+}
+
+// Interrupted 回傳開啟中的串流數，加上訊息被放棄且已結束的串流數。
+func (s *Server) Interrupted() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.open + s.lost
 }
 
 // drain 須在持有 mu 時呼叫。
@@ -154,10 +187,14 @@ func (s *Server) openStream() bool {
 	return true
 }
 
-func (s *Server) closeStream() {
+// closeStream 解除一條串流的登記，abandoned 表示它有訊息被放棄。
+func (s *Server) closeStream(abandoned bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.open--
+	if abandoned {
+		s.lost++
+	}
 }
 
 // beginMessage 登記一則處理中的訊息。服務已開始停止時回傳 false，訊息不受理。
@@ -189,7 +226,8 @@ func (s *Server) Trade(stream tradeStream) error {
 		return status.Error(codes.Unavailable, stoppedMessage)
 	}
 	// 結束記錄寫完後才解除登記。
-	defer s.closeStream()
+	var abandoned atomic.Bool
+	defer func() { s.closeStream(abandoned.Load()) }()
 
 	started := time.Now()
 	ctx := stream.Context()
@@ -202,7 +240,7 @@ func (s *Server) Trade(stream tradeStream) error {
 	logger.Info("串流開始", "peer", address)
 
 	var requests atomic.Uint64
-	rejected, err := s.serve(stream, id, logger, &requests)
+	rejected, err := s.serve(stream, id, logger, &requests, &abandoned)
 
 	// 串流的 context 已結束時，失敗的 goroutine 回報的錯誤只是結果，原因由 context 判斷。
 	// 訊息遭拒例外：gRPC 回報接收錯誤前就會結束 context。
@@ -213,6 +251,9 @@ func (s *Server) Trade(stream tradeStream) error {
 		logger.Warn("串流中斷", "reason", reason)
 	case ctx.Err() == nil:
 		reason = status.Convert(err).Message()
+		if reason == abandonedMessage {
+			reason = stoppedMessage
+		}
 		if status.Code(err) == codes.ResourceExhausted {
 			logger.Warn("串流中斷", "reason", reason)
 		}
@@ -228,10 +269,11 @@ func (s *Server) Trade(stream tradeStream) error {
 }
 
 // serve 接收指令並傳送回報，直到串流結束。id 是串流編號，requests 累計收到的訊息數。
-// 串流因訊息遭拒而結束時，rejected 是拒絕原因。
+// 串流因訊息遭拒而結束時，rejected 是拒絕原因。有訊息被放棄時設定 abandoned。
 func (s *Server) serve(stream tradeStream, id uint64, logger *slog.Logger,
-	requests *atomic.Uint64) (rejected string, err error) {
+	requests *atomic.Uint64, abandoned *atomic.Bool) (rejected string, err error) {
 	session := newSession(s.maxPending, s.stall, logger)
+	session.abandon, session.abandoned = s.abandon, abandoned
 	if s.observe != nil {
 		session.observe = &observer{slow: s.observe.SlowRequest, logger: logger, metrics: s.observe.Metrics,
 			tracer: s.observe.Tracer, stream: id}
@@ -292,6 +334,12 @@ func (s *Server) receive(stream tradeStream, session *session, requests *atomic.
 		}
 		requests.Add(1)
 		err = s.submit(stream, session, request.GetCommands())
+		if errors.Is(err, errAbandoned) {
+			// 解除登記可能立即關閉 drained，傳送端此時要看得到標記。
+			session.abandoned.Store(true)
+			s.endMessage()
+			return "", nil
+		}
 		s.endMessage()
 		if err != nil {
 			return "", err
