@@ -1,0 +1,44 @@
+{
+  "goal": "G261229817",
+  "features": [
+    "F261229300",
+    "F261229246"
+  ],
+  "version": "M1",
+  "approval_id": "0af76a3e-d7e7-4d45-8ef0-95d52e0a201b",
+  "files": {
+    "docs/goals/G261229817/goal.md": "c96e483751bd7140ff8633776b34307c42366904778925a9a860b4cafad80acc",
+    "docs/goals/G261229817/goal.json": "9b67202a2c3d48d6e504c631a5995ac01d891e74a2099214bdccbd69d15c886b"
+  },
+  "bdd": {
+    "F261229300": "640895dbcf8c58cde9d5fd2413bb3601ff63bb1bcb4654b4d37dc3ab4e33e3e7",
+    "F261229246": "7f40fa35c7469eca8b6ee59b2e241715203aa8b6e680e363166617bca3ef5b67"
+  },
+  "execution": {
+    "mode": "orca-local",
+    "pool": "claude-serial",
+    "base_branch": "main",
+    "review": "orca-claude",
+    "models": {
+      "worker": {
+        "claude": {
+          "model": "claude-sonnet-5-6",
+          "effort": "medium"
+        }
+      },
+      "reviewer": {
+        "claude": {
+          "model": "claude-sonnet-5-6",
+          "effort": "medium"
+        }
+      }
+    }
+  },
+  "approved": {
+    "source": "UserPromptSubmit",
+    "time": "2026-12-29T10:20:47+00:00",
+    "approval_id": "0af76a3e-d7e7-4d45-8ef0-95d52e0a201b",
+    "content_digest": "8eae047100394834442ce9a4acf3806ba561adeab04acd75de9accf9fcefe08d"
+  },
+  "content_digest": "8eae047100394834442ce9a4acf3806ba561adeab04acd75de9accf9fcefe08d"
+}

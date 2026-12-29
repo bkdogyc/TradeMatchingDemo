@@ -1,0 +1,45 @@
+{
+  "title": "停止時處理完已收到的指令",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229300-AC001": "T01",
+    "F261229300-AC002": "T01",
+    "F261229300-AC003": "T01",
+    "F261229300-AC004": "T02",
+    "F261229300-AC005": "T02",
+    "F261229300-AC006": "T01",
+    "F261229300-AC007": "T02",
+    "F261229300-AC008": "T02"
+  },
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "feat: 停止時處理完已收到的訊息並送出回報後才結束串流",
+      "deps": [],
+      "scenarios": ["F261229300-AC001", "F261229300-AC002", "F261229300-AC003", "F261229300-AC006"],
+      "mode": "new",
+      "test_paths": ["internal/server/stop_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^TestStop$"],
+      "write_paths": ["internal/server/server.go", "internal/server/session.go"]
+    },
+    {
+      "id": "T02",
+      "commit": "feat: 服務停止最多等待 10 秒，逾期強制中斷剩餘串流",
+      "deps": ["T01"],
+      "scenarios": ["F261229300-AC004", "F261229300-AC005", "F261229300-AC007", "F261229300-AC008"],
+      "mode": "new",
+      "test_paths": ["cmd/matching/stop_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./cmd/matching", "-run", "^TestShutdown$"],
+      "write_paths": ["cmd/matching/main.go", "README.md", "api/matching/v1/matching.proto", "api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
