@@ -156,6 +156,9 @@ type observer struct {
 
 	// writing 是已取出、記錄與指標尚未寫完的批次數。Add 只在持有 session.mu 時呼叫。
 	writing sync.WaitGroup
+	// processing 是交給撮合核心、結果尚未累計的批次數。Add 只在持有 session.mu 且
+	// 串流未結束時呼叫。
+	processing sync.WaitGroup
 
 	// queued 與 sent 是累計已排入與已送出的回報數。
 	queued, sent uint64
@@ -432,6 +435,23 @@ func (s *session) validated(r *request, symbols []string) {
 	r.phases[phaseValidate] = now.Sub(r.started) - r.phases[phaseBackpressure]
 }
 
+// processStarted 登記一批訂單即將交給撮合核心，讓 close 等它的結果累計完。
+// 串流已結束時回傳 false，該批不可送出；回傳 true 時須呼叫 processEnded。
+func (s *session) processStarted() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.done {
+		return false
+	}
+	s.observe.processing.Add(1)
+	return true
+}
+
+// processEnded 解除 processStarted 的登記。
+func (s *session) processEnded() {
+	s.observe.processing.Done()
+}
+
 // processed 累計核心處理一段訂單的結果，orders 是該段中已處理的訂單。
 func (s *session) processed(r *request, symbol string, orders []matching.Order, result matching.Result) {
 	s.mu.Lock()
@@ -479,6 +499,7 @@ func (s *session) processed(r *request, symbol string, orders []matching.Order, 
 }
 
 // handled 登記請求已全部處理完。回報都已送出時立即完成，否則等傳送端。
+// 串流結束中的請求一律留給 close 標示未完成，它的回報可能已被丟棄。
 func (s *session) handled(r *request) {
 	now := observeNow()
 	o := s.observe
@@ -491,7 +512,7 @@ func (s *session) handled(r *request) {
 	r.handled, r.target = now, o.queued
 	// 不含指令的請求沒有回報要寫。讓它排隊會不受待送回報上限限制而無限累積；
 	// 有指令的請求各至少排入一筆回報，數量因此受上限約束。
-	if r.commands > 0 && o.sent < r.target {
+	if s.done || r.commands > 0 && o.sent < r.target {
 		o.unsent = append(o.unsent, r)
 		s.mu.Unlock()
 		return
