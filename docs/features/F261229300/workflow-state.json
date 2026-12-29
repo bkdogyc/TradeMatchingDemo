@@ -209,12 +209,116 @@
       "test_paths": [
         "cmd/matching/stop_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
-      "failures": 0
+      "red": {
+        "time": "2026-12-29T10:30:43+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^TestShutdown$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "fb67085b119254414774570104d5adc8e959c98c21ac840fb8d3629bfa345cfc",
+        "expected_reason": "目前收到停止訊號立即 Stop：串流狀態訊息不是「服務停止」、沒有強制中斷的 Warn 記錄",
+        "test_files": {
+          "cmd/matching/stop_test.go": "adac9be94ca3c07f9be47dfd7b388d575a0f383f0a24dee6ccacf90fb2ab5ee9"
+        },
+        "production_fingerprint": "c09da72db53b9bff93910a49736cf728c6315e7a1a5b1afa44cb7823fc9a27a3",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T10:31:56+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^TestShutdown$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "0bc2b34d10293ce2fa21c402972ab4d6ea375f5776628dea84642798d45a9d72",
+        "source_fingerprint": "0eba14afea4d6d947f2ef7ab938ade011ee796de83a428596f364f6daa8360ad"
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T10:30:43+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdown$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "fb67085b119254414774570104d5adc8e959c98c21ac840fb8d3629bfa345cfc"
+        },
+        {
+          "time": "2026-12-29T10:31:26+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdown$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "30d6081b5315e6252f32b8fa25e0a9cf514afa1b3d151e58b4280725b207bf13",
+          "source_fingerprint": "0eba14afea4d6d947f2ef7ab938ade011ee796de83a428596f364f6daa8360ad"
+        },
+        {
+          "time": "2026-12-29T10:31:56+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdown$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "0bc2b34d10293ce2fa21c402972ab4d6ea375f5776628dea84642798d45a9d72",
+          "source_fingerprint": "0eba14afea4d6d947f2ef7ab938ade011ee796de83a428596f364f6daa8360ad"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-29T10:30:59+00:00",
+          "command": [
+            "protoc",
+            "--go_out=.",
+            "--go_opt=paths=source_relative",
+            "--go-grpc_out=.",
+            "--go-grpc_opt=paths=source_relative",
+            "api/matching/v1/matching.proto"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "0eba14afea4d6d947f2ef7ab938ade011ee796de83a428596f364f6daa8360ad",
+          "id": "X01",
+          "changed": [
+            "api/matching/v1/matching_grpc.pb.go"
+          ]
+        }
+      ]
     }
   },
   "changes": {},
@@ -251,6 +355,13 @@
       "task": "T01",
       "commit": "454072f2ca2d2b03f4efd3c9aab2a781f35007d3",
       "base": "6160dc699e62d60ac631c97a39d307b8ea97c451"
+    },
+    {
+      "time": "2026-12-29T10:31:56+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "46257ff1ea116a51feee89ae75e5d8d92c971c91",
+      "base": "5fc4625dca45e9965a7292615cf26a07fd616b9e"
     }
   ],
   "final": {
@@ -293,7 +404,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": "c09da72db53b9bff93910a49736cf728c6315e7a1a5b1afa44cb7823fc9a27a3",
+  "checkpoint": "0eba14afea4d6d947f2ef7ab938ade011ee796de83a428596f364f6daa8360ad",
   "recheck": [],
   "goal": "G261229817",
   "old_tests": {
