@@ -1,0 +1,27 @@
+{
+  "title": "停止期間記下正確的串流結束原因",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229095-AC001": "T01",
+    "F261229095-AC002": "T01"
+  },
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "fix: 停止期間客戶端取消或逾時的串流不再記為服務停止",
+      "deps": [],
+      "scenarios": ["F261229095-AC001", "F261229095-AC002"],
+      "mode": "new",
+      "test_paths": ["cmd/matching/reason_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./cmd/matching", "-run", "^TestStopReason$"],
+      "write_paths": ["internal/server/server.go", "cmd/matching/main.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
