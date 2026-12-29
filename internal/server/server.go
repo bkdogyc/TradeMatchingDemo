@@ -92,11 +92,15 @@ func (s *Server) Trade(stream tradeStream) error {
 	logger.Info("串流開始", "peer", address)
 
 	var requests atomic.Uint64
-	err := s.serve(stream, id, logger, &requests)
+	rejected, err := s.serve(stream, id, logger, &requests)
 
 	// 串流的 context 已結束時，失敗的 goroutine 回報的錯誤只是結果，原因由 context 判斷。
+	// 訊息遭拒例外：gRPC 回報接收錯誤前就會結束 context。
 	var reason string
 	switch {
+	case rejected != "":
+		reason = rejected
+		logger.Warn("串流中斷", "reason", reason)
 	case ctx.Err() == nil:
 		reason = status.Convert(err).Message()
 		if status.Code(err) == codes.ResourceExhausted {
@@ -114,7 +118,9 @@ func (s *Server) Trade(stream tradeStream) error {
 }
 
 // serve 接收指令並傳送回報，直到串流結束。id 是串流編號，requests 累計收到的訊息數。
-func (s *Server) serve(stream tradeStream, id uint64, logger *slog.Logger, requests *atomic.Uint64) error {
+// 串流因訊息遭拒而結束時，rejected 是拒絕原因。
+func (s *Server) serve(stream tradeStream, id uint64, logger *slog.Logger,
+	requests *atomic.Uint64) (rejected string, err error) {
 	session := newSession(s.maxPending, s.stall, logger)
 	if s.observe != nil {
 		session.observe = &observer{slow: s.observe.SlowRequest, logger: logger, metrics: s.observe.Metrics,
@@ -129,10 +135,14 @@ func (s *Server) serve(stream tradeStream, id uint64, logger *slog.Logger, reque
 	}
 	defer session.close()
 
-	// 傳送可能卡在流量控制，要等本函式返回才會解除，所以不等待兩個 goroutine 結束。
+	// 傳送可能卡在流量控制，要等本函式返回才會解除，所以不等待傳送端結束。
 	failed := make(chan error, 2)
+	// received 在接收端結束時收到拒絕原因。
+	received := make(chan string, 1)
 	go func() {
-		if err := s.receive(stream, session, requests); err != nil {
+		reason, err := s.receive(stream, session, requests)
+		received <- reason
+		if err != nil {
 			failed <- err
 		}
 	}()
@@ -144,29 +154,45 @@ func (s *Server) serve(stream tradeStream, id uint64, logger *slog.Logger, reque
 
 	select {
 	case <-stream.Context().Done():
-		return status.FromContextError(stream.Context().Err()).Err()
+		err = status.FromContextError(stream.Context().Err()).Err()
 	case <-session.overflow:
-		return status.Error(codes.ResourceExhausted, "待送回報超過上限")
-	case err := <-failed:
-		return err
+		err = status.Error(codes.ResourceExhausted, "待送回報超過上限")
+	case err = <-failed:
 	}
+	// context 結束後接收端很快就會返回，等它交出拒絕原因。context 未結束時，
+	// 接收端可能停在 Recv，要等本函式返回才會解除，不可等待。
+	if stream.Context().Err() != nil {
+		rejected = <-received
+	}
+	return rejected, err
 }
 
-// receive 持續接收指令。客戶端半關閉時回傳 nil。
-func (s *Server) receive(stream tradeStream, session *session, requests *atomic.Uint64) error {
+// receive 持續接收指令。客戶端半關閉時回傳 nil。訊息遭 gRPC 拒絕時一併回傳原因。
+func (s *Server) receive(stream tradeStream, session *session, requests *atomic.Uint64) (string, error) {
 	for {
 		request, err := stream.Recv()
 		if errors.Is(err, io.EOF) {
-			return nil
+			return "", nil
 		}
 		if err != nil {
-			return err
+			return rejectedReason(err), err
 		}
 		requests.Add(1)
 		if err := s.submit(stream, session, request.GetCommands()); err != nil {
-			return err
+			return "", err
 		}
 	}
+}
+
+// rejectedReason 回傳 Recv 的錯誤代表的拒絕原因。客戶端取消、逾時與斷線回傳空字串。
+func rejectedReason(err error) string {
+	switch status.Code(err) {
+	case codes.ResourceExhausted:
+		return "訊息超過大小上限"
+	case codes.Internal:
+		return "訊息無法解碼"
+	}
+	return ""
 }
 
 // submit 拒絕無效的指令，有效訂單依交易對分組後分段送入引擎，組內保持原順序。
@@ -224,7 +250,12 @@ func (s *Server) process(ctx context.Context, symbol string, session *session, o
 	if observed == nil {
 		return s.engine.Process(ctx, symbol, session, orders, maxEvents)
 	}
-	result, err := s.engine.ProcessTimed(ctx, symbol, session, orders, maxEvents)
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	// 排入佇列的批次一定會撮合，串流取消後仍要取得結果，指標才不會漏記。
+	// 引擎關閉時仍會返回。
+	result, err := s.engine.ProcessTimed(context.WithoutCancel(ctx), symbol, session, orders, maxEvents)
 	if err != nil {
 		return 0, err
 	}
