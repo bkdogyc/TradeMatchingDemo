@@ -97,11 +97,124 @@
       "test_paths": [
         "cmd/matching/shutdown_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-29T10:38:50+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^TestShutdownControl$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "58bfcca2729bbccb354788472a5cfc068b45c030bd4265bcdbf5770dd6531249",
+        "expected_reason": "-shutdown-timeout 尚未定義，服務無法以該參數啟動，README 也沒有該參數",
+        "test_files": {
+          "cmd/matching/shutdown_test.go": "10f16e6f0775948b3963c9d08081378093e534cea0650d0b202ad8539657ca97"
+        },
+        "production_fingerprint": "b439b0ee6facdeeaf328a405d9e8ddc170ef0c93b65616d0eb33e3dffe70a8d5",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T10:39:36+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^TestShutdownControl$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "73e97081fd8df7196b6f9dd33cd5b24baaef68c1ee8b637e6ca0839878d6bb9d",
+        "source_fingerprint": "d3bd6c3ea63ed6f9a862cb50842d70764f44291ec79fa9529c7c6fbc508daccd"
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T10:38:38+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdownControl$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "95c85b15c4a8f7b470f3524e01ad0b633c413d418b15b3bddc8c172e25e702c2"
+        },
+        {
+          "time": "2026-12-29T10:38:50+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdownControl$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "58bfcca2729bbccb354788472a5cfc068b45c030bd4265bcdbf5770dd6531249"
+        },
+        {
+          "time": "2026-12-29T10:39:11+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdownControl$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "4b21316dd70c75a2a0e971380d8973ae38cbf1253f851b3e3ed7a004690c405a"
+        },
+        {
+          "time": "2026-12-29T10:39:22+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdownControl$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "b60bf4a386f891b51b72550af29fa25fc333b8d9f9310d0faad4f9ae6036425a",
+          "source_fingerprint": "d3bd6c3ea63ed6f9a862cb50842d70764f44291ec79fa9529c7c6fbc508daccd"
+        },
+        {
+          "time": "2026-12-29T10:39:36+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestShutdownControl$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "73e97081fd8df7196b6f9dd33cd5b24baaef68c1ee8b637e6ca0839878d6bb9d",
+          "source_fingerprint": "d3bd6c3ea63ed6f9a862cb50842d70764f44291ec79fa9529c7c6fbc508daccd"
+        }
+      ],
       "failures": 0
     }
   },
@@ -132,6 +245,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "e5608d1c-d6bc-4c2c-a77a-97d2e3505b0e"
+    },
+    {
+      "time": "2026-12-29T10:39:36+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "cd5ea05b245ed38e88a4bb43149b4826e01595bc",
+      "base": "0d38c4e9c5d76130a6ebf1be54b564f24c0cbfa3"
     }
   ],
   "final": {
@@ -174,7 +294,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "d3bd6c3ea63ed6f9a862cb50842d70764f44291ec79fa9529c7c6fbc508daccd",
   "recheck": [],
   "goal": "G261229817",
   "old_tests": {
