@@ -96,11 +96,94 @@
       "test_paths": [
         "internal/server/stop_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-29T10:27:49+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestStop$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "641a121444a5433a4c73afe85536753c2ad57e40626cf00c1888862fe36550e6",
+        "expected_reason": "NotifyStop 只影響記錄：串流不會以服務停止結束、GracefulStop 不返回，停止後的新訊息仍被受理",
+        "test_files": {
+          "internal/server/stop_test.go": "57428469fb64c8c86ed5293bbb0236122222d9e4b6877cb92eab940292207065"
+        },
+        "production_fingerprint": "aac6a1243ad0fcff5577db956de24f0e53aed1a915e2351bc35e230c4f50eea9",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T10:29:05+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestStop$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "50bb114d1764507f7d963d153465be407cc0837f86838b1c986130853b4618b2",
+        "source_fingerprint": "c09da72db53b9bff93910a49736cf728c6315e7a1a5b1afa44cb7823fc9a27a3"
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T10:27:49+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestStop$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "641a121444a5433a4c73afe85536753c2ad57e40626cf00c1888862fe36550e6"
+        },
+        {
+          "time": "2026-12-29T10:28:48+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestStop$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "b25e4b54d1b3dfc87f3c510cf7be146cdf63bc935c50d0b96e058b07bb2fa8e0",
+          "source_fingerprint": "c09da72db53b9bff93910a49736cf728c6315e7a1a5b1afa44cb7823fc9a27a3"
+        },
+        {
+          "time": "2026-12-29T10:29:05+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestStop$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "50bb114d1764507f7d963d153465be407cc0837f86838b1c986130853b4618b2",
+          "source_fingerprint": "c09da72db53b9bff93910a49736cf728c6315e7a1a5b1afa44cb7823fc9a27a3"
+        }
+      ],
       "failures": 0
     },
     "T02": {
@@ -161,6 +244,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "a42a6bda-1616-49bd-bfe7-adc2abd52bab"
+    },
+    {
+      "time": "2026-12-29T10:29:05+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "454072f2ca2d2b03f4efd3c9aab2a781f35007d3",
+      "base": "6160dc699e62d60ac631c97a39d307b8ea97c451"
     }
   ],
   "final": {
@@ -203,7 +293,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "c09da72db53b9bff93910a49736cf728c6315e7a1a5b1afa44cb7823fc9a27a3",
   "recheck": [],
   "goal": "G261229817",
   "old_tests": {
