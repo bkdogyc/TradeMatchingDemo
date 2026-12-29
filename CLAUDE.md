@@ -60,6 +60,15 @@ protoc -I . \
 
 `report.message()` 以 `default` 分支處理 `matching.Trade`，新增 `EventKind` 時必須加上對應的 `case`，否則會被當成成交送出。
 
+### 觀測（OpenTelemetry）
+
+`internal/telemetry` 負責匯出指標、追蹤與記錄，server 層在 `-observe` 開啟時使用。以下規則不可破壞：
+
+- 撮合核心不依賴 OpenTelemetry，只以批次為單位取時間，不逐單觀測。
+- 關閉觀測時不得有逐請求的成本。
+- 持有 `session.mu` 時不寫記錄、不結束 span。
+- 未知交易對的名稱不得成為指標屬性。
+
 ## 慣例
 
 - 價格與數量是 `int64`，1 代表 0.00000001。價格 × 數量會溢位，服務不計算成交金額。
