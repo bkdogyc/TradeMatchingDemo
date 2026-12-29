@@ -93,6 +93,11 @@ func parseRow(t *testing.T, row string) []baselineCell {
 
 // TestBaseline 驗證 F261229847-AC002：可與修改前的版本比較，且不改變工作目錄與 Git 狀態。
 func TestBaseline(t *testing.T) {
+	// 只抓最新版本的 clone 沒有修改前的版本，無法比較。
+	if err := exec.Command("git", "cat-file", "-e", "f46a9bb^{commit}").Run(); err != nil {
+		t.Skipf("Git 歷史中沒有修改前版本 f46a9bb，略過比較（需要完整的 Git 歷史）：%v", err)
+	}
+
 	binary := filepath.Join(t.TempDir(), "baseline")
 	if out, err := exec.Command("go", "build", "-o", binary, "./baseline").CombinedOutput(); err != nil {
 		t.Fatalf("編譯比較程式失敗：%v\n%s", err, out)

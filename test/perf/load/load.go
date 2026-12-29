@@ -55,6 +55,7 @@ type Result struct {
 	P50, P99 time.Duration
 	Allocs   float64 // 每個指令的配置次數
 	Bytes    float64 // 每個指令的配置位元組
+	GCs      uint32  // 量測期間完成的垃圾回收次數
 }
 
 // Service 是在本機 TCP 上提供撮合的 gRPC 服務。
@@ -223,6 +224,7 @@ func (c *Client) Run(commands int) (Result, error) {
 	result.P99 = latencies[(len(latencies)-1)*99/100]
 	result.Allocs = float64(after.Mallocs-before.Mallocs) / float64(result.Commands)
 	result.Bytes = float64(after.TotalAlloc-before.TotalAlloc) / float64(result.Commands)
+	result.GCs = after.NumGC - before.NumGC
 	return result, nil
 }
 

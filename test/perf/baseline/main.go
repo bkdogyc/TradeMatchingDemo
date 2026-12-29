@@ -83,6 +83,9 @@ func compare(ctx context.Context, rounds int, duration time.Duration) (err error
 		return err
 	}
 	root := strings.TrimSpace(string(out))
+	if _, err := output(command(ctx, root, "git", "cat-file", "-e", baseCommit+"^{commit}")); err != nil {
+		return fmt.Errorf("找不到修改前版本 %s，比較需要完整的 Git 歷史：%w", baseCommit, err)
+	}
 
 	temp, err := os.MkdirTemp("", "tradematching-baseline-")
 	if err != nil {

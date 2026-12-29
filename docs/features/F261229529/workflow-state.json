@@ -1,0 +1,865 @@
+{
+  "feature": "F261229529",
+  "bdd": {
+    "version": "B1",
+    "files": {
+      "docs/features/F261229529/requirements.md": "6a442ad0cb8daa6d2bd272f332d4c37775b2e932d2b1b2f53eff8b3a70646cf2",
+      "docs/features/F261229529/acceptance.feature": "1706011ea3fe843b2427391f357abca0368053dbc93ddc6f32c94c28d372f6ef"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-29T05:44:42+00:00",
+      "revision": "B1",
+      "approval_id": "b54c611e-5268-45f0-9d3d-7aadaf292e76",
+      "content_digest": "54cfb52e54a20287a6678c11da02bf7c67a3cf2fa10579042b4be696a8116a6f"
+    },
+    "track": "fix",
+    "approval_id": "b54c611e-5268-45f0-9d3d-7aadaf292e76",
+    "content_digest": "54cfb52e54a20287a6678c11da02bf7c67a3cf2fa10579042b4be696a8116a6f"
+  },
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261229529/plan.md": "081003974bfea47658d4ca5d3f702ad5bb9aefc310b950abc2983a061a432dbf",
+      "docs/features/F261229529/tasks.json": "8a0ed1056e6c68a86cbac68beebb15e239a524928ceee857133bddde07a462f3"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-29T05:44:42+00:00",
+      "revision": "P1",
+      "approval_id": "cee22be2-c5f2-403e-881a-9bf529c5fd10",
+      "content_digest": "8ae723243779124ad802126722ee528e23d3a3ac2894d07497d36caf10bd8cd4",
+      "execution": {
+        "mode": "standalone"
+      },
+      "implicit": true
+    },
+    "track": "fix",
+    "bdd_version": "B1",
+    "approval_id": "cee22be2-c5f2-403e-881a-9bf529c5fd10",
+    "execution": {
+      "mode": "standalone"
+    },
+    "content_digest": "8ae723243779124ad802126722ee528e23d3a3ac2894d07497d36caf10bd8cd4"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261229529-AC001",
+        "F261229529-AC002"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./test/perf",
+        "-run",
+        "^TestBaselineWithoutHistory$"
+      ],
+      "test_paths": [
+        "test/perf/baseline_history_test.go",
+        "test/perf/baseline_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-29T05:44:59+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestBaselineWithoutHistory$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "7db26af7b46ac4fec588d9bffb1395c498122a22510ef6e664f54a45e9d7bfbc",
+        "expected_reason": "缺少歷史時 TestBaseline 失敗而非略過，比較程式訊息沒有說明需要完整歷史",
+        "test_files": {
+          "test/perf/baseline_history_test.go": "ca1d994a89a34a1357d310fc01cce495a9f17f6156af35516cd8574bbc8c2f2b",
+          "test/perf/baseline_test.go": "f65ab3415bb143f41e56e45a39381c9dd93c1d90956d81ab605af98b3e8b5cd6"
+        },
+        "production_fingerprint": "2ec31f996cb73358456957560dd1e8f8e945468ab48232ea663a454c62ed5560",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T05:45:10+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^TestBaselineWithoutHistory$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "8881f96e06fdd187a558a4dac726b91135bd1842caf0368e856064b7b8a78012",
+        "source_fingerprint": "739fac8698d341abb0ffe5acf3d0ec55f468e1a85a5ec9dd53eb72337a8c2a9d",
+        "tests_changed_after_red": [
+          "test/perf/baseline_history_test.go",
+          "test/perf/baseline_test.go"
+        ]
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T05:44:59+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestBaselineWithoutHistory$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "7db26af7b46ac4fec588d9bffb1395c498122a22510ef6e664f54a45e9d7bfbc"
+        },
+        {
+          "time": "2026-12-29T05:45:10+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^TestBaselineWithoutHistory$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "8881f96e06fdd187a558a4dac726b91135bd1842caf0368e856064b7b8a78012",
+          "source_fingerprint": "739fac8698d341abb0ffe5acf3d0ec55f468e1a85a5ec9dd53eb72337a8c2a9d",
+          "tests_changed_after_red": [
+            "test/perf/baseline_history_test.go",
+            "test/perf/baseline_test.go"
+          ]
+        }
+      ],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261229529-AC003",
+        "F261229529-AC004"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "./test/perf",
+        "-run",
+        "^(TestInterleaved|TestReadmeResults)$"
+      ],
+      "test_paths": [
+        "test/perf/interleaved_test.go",
+        "test/perf/readme_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-29T05:45:47+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^(TestInterleaved|TestReadmeResults)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "fae43c8fc902788b1e7e14065115e93a0e6238c9a9bccb747c402ea363459211",
+        "expected_reason": "沒有交錯重測程式，README 沒有固定條件的批次表與新的限制說明",
+        "test_files": {
+          "test/perf/interleaved_test.go": "a6cdfccfa43d3afb7bd7372978d362a375c597fc20b2f1771e19036a4897b57f",
+          "test/perf/readme_test.go": "cd61667c36dbe8d577673fea50671548c669e133d5fa3c8022bf9ae0ed8fdc10"
+        },
+        "production_fingerprint": "671d1277dea6e64f3a43feaff5fcf31bb43d5ff1b0f5f1e98d3a5b48bf4c3ef2",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T05:47:31+00:00",
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./test/perf",
+          "-run",
+          "^(TestInterleaved|TestReadmeResults)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "26169a318bb1ec7f1999d266a5f8159784ba77a787edf8376f64d38ee63f1103",
+        "source_fingerprint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27"
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T05:45:47+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^(TestInterleaved|TestReadmeResults)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "fae43c8fc902788b1e7e14065115e93a0e6238c9a9bccb747c402ea363459211"
+        },
+        {
+          "time": "2026-12-29T05:47:31+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "./test/perf",
+            "-run",
+            "^(TestInterleaved|TestReadmeResults)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "26169a318bb1ec7f1999d266a5f8159784ba77a787edf8376f64d38ee63f1103",
+          "source_fingerprint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27"
+        }
+      ],
+      "failures": 0,
+      "tools": [
+        {
+          "time": "2026-12-29T05:47:03+00:00",
+          "command": [
+            "go",
+            "test",
+            "-run",
+            "^$",
+            "-bench",
+            "^BenchmarkObserveInterleaved$",
+            "-benchtime=1x",
+            "-count=1",
+            "./test/perf"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "99db2268db19b46f22be221d125ee3f28da93e85fcc341a00576333d0625d928",
+          "source_fingerprint": "6c232794c243280891db537075b7d6072a64827d781ce5c132383c7e7abca168",
+          "id": "X01",
+          "changed": []
+        },
+        {
+          "time": "2026-12-29T05:47:29+00:00",
+          "command": [
+            "gofmt",
+            "-l",
+            "."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27",
+          "id": "X02",
+          "changed": []
+        }
+      ]
+    }
+  },
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-29T05:42:25+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-29T05:42:25+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-29T05:44:42+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B1",
+      "approval_id": "b54c611e-5268-45f0-9d3d-7aadaf292e76"
+    },
+    {
+      "time": "2026-12-29T05:44:42+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "cee22be2-c5f2-403e-881a-9bf529c5fd10"
+    },
+    {
+      "time": "2026-12-29T05:49:32+00:00",
+      "event": "scenario_check"
+    },
+    {
+      "time": "2026-12-29T05:49:41+00:00",
+      "event": "finalized",
+      "status": "passed"
+    }
+  ],
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-29T05:47:34+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-29T05:48:39+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "970dd1197249aaf7675b11e31aa0d4ecb111e32af8634d9c91431e4a5c269903",
+          "source_fingerprint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/...",
+        "./cmd/..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-29T05:49:12+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/...",
+            "./cmd/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "417ea5957d3cc4f61e285aaa2d1103418a751ec161e560c680980c353feb33e0",
+          "source_fingerprint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "current": null,
+  "checkpoint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27",
+  "recheck": [],
+  "old_tests": {
+    "baseline": {
+      "F261228221-AC001": [
+        "8c9c7f8d49b31bd3a22fea6fc4cfb7a859269f0666fdd14eaaa6c3e2168fa789"
+      ],
+      "F261228221-AC004": [
+        "763208f05e34cf7a6860b78177363c5b5a1045f11a8f1d90320ae0cb17a1539f"
+      ],
+      "F261228221-AC005": [
+        "288a03e079136192f58827f474ec39097199db5bd4d38e6c789445a90f9cab05"
+      ],
+      "F261228221-AC006": [
+        "bf891290ba40e27c9143e6b965db238aa963b851344411964ef47c9a7ddf8f22"
+      ],
+      "F261228900-AC001": [
+        "28688fc11717d8fc9707b2386023d09070b2cd90c666c2d1618a0e2a4eb5e607"
+      ],
+      "F261228900-AC002": [
+        "3b286bba9387d000ec61ec0fab1695a4589d3535419aa4b717a8296aa043d679"
+      ],
+      "F261228935-AC001": [
+        "7f9ee622e4dab4b39b63245517ca81ec41f64d3c1500b738a4b440959f56d5f2"
+      ],
+      "F261229420-AC001": [
+        "1b9c8a6d7dcd87cdf94e74951c0aa65a779e53a710fb168be825454030e5c71b",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC002": [
+        "1b32fffe5e44a3b83dcd9dd8f36a2f7ee5321356425110b2fae59d8a3d70a00c",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783",
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c",
+        "d6e1b618c9d1e821886708605cabbf4a18de31d80bba487dde19feeb19c4d061",
+        "e465c57623222b425e0a7769fb5570d1d8f0a1e0833697ce9e731669d590152d",
+        "ffe67b4e7b864ca12cc2e6f274824a304f1a8f5fdbe0fddbea09317c1509fbbc"
+      ],
+      "F261229420-AC003": [
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c",
+        "e107dad4efe47b2bc694a6e69ebabb0e6912d0fcdf67dcbd5be19c319118efde"
+      ],
+      "F261229420-AC004": [
+        "13a02bd0dfd11ffd3590aec02c6af88d3818d269e7ea01e807c0542f6493cde1",
+        "a56952f59953ad1f41da81311e8b14e0800ae9a0a7fe8fb4ce7c5a6e5238fcef",
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c"
+      ],
+      "F261229420-AC005": [
+        "0fc03518633983d476816ed5dfc7d9a3b403ddedcd0286cdf99baab9ffc7bcf7",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC006": [
+        "b1dd279f67e28007933eb0e2fcb1f43957d8309c2d3442aa496375c200fe500f",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC007": [
+        "afa22933932f2248b43c8e37d3c8f4c92e21473e5a2d4d2d1918a30d78b9d52d",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229490-AC001": [
+        "77fa8805786526581dafb8f5d3cb297ea2dbfed6fe66a1a0061a90ca44878823",
+        "970aa308965fb60bfded6c785f66f668b7decec75606e749e562773c6cc37685",
+        "998023716b1da87db31a59a4be4ec58a823787691daacf5a35570dcc8c1f9141",
+        "a538e6755a562a5a9ee7618be3eff7308bbf17f226a285457b2ee02fa1d71f49"
+      ],
+      "F261229490-AC002": [
+        "083302fb8af63dd9690b6625245fce364c1f4d8e41e176d8f4d548190ee9e897",
+        "11c35299a31a8b69acf54245d0e9e7e2b0a01d9196d1824827d793ed3912ae64",
+        "2ab105a9e7525f31b508c72dd0f4116fa999bd4cbccdefd0de0db3247ed61d33",
+        "3df01688f2bc6c65f372c11f60acc3ed99dba166d31ed4992ad163990ac44766",
+        "5fad052b50e9151a4187fd5b811101ee960f84edd1e891502b8006441192754f",
+        "80ff1aec976962fb46b0c253785303769d11a3f33dbf3606820498feb34ed5f3"
+      ],
+      "F261229490-AC003": [
+        "c174f6ec72e175e598c59ea70f838adcb8e46cd7552b478942e6b4f854be87da"
+      ],
+      "F261229490-AC004": [
+        "5809bbc18105e4576927fda55e74158e319367b04e04bb69bc7e4106ff09393f",
+        "67c93cfb226ef61419a9405133a132087448939d18585e58d643e9d7d65ae3e8",
+        "768b02bdb3a82b017f7b16084878c3ed12cc3657e782bc83d9e2da89e90e8c49",
+        "886b15155adf4f9b24d91c596534f0aad4f4ab487af4edb95b3c1e844779ebc1",
+        "c6060e0f0a571762d7d60253dfde858a75a32d8ffc94940488e2c4493f6d7b0a",
+        "ed33b1dfb95fdcf77955b716ba7610109581ad91ed405ff3047f0c4ffa616ae9",
+        "f1bd5f5f6d36f8e0b93ad960148f78c6c088dabc28ea467aa559a3dddcc0c155"
+      ],
+      "F261229627-AC001": [
+        "71f3d70670c807ba1db2edcaa7791fd85d694b5a34f45e3d5b79bb0492f7b84a",
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa"
+      ],
+      "F261229627-AC002": [
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa",
+        "fe651a6a2c95ce3527481ccba4cadf343f19e3a6517873a0023b249255635d0f"
+      ],
+      "F261229627-AC003": [
+        "4f3b06a8e15f0ef83ac311c8e5381a505b7558d37392e63a3f758424dea5e3af",
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa"
+      ],
+      "F261229627-AC004": [
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa",
+        "f946fbbe65b896e73fcd7b06cc015bfbbab6d5898d6a89274cad7cd0050a482f"
+      ],
+      "F261229627-AC005": [
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "6abb252cbafcbc295a73cd9b6a5db813c9567c83df36fa2311a13ad14133e59e",
+        "a64a3aad33ba3cb7ec57f4fb66213194b15b22990a0a3dbe90954e4cd2d3faa4"
+      ],
+      "F261229627-AC006": [
+        "355a813f3013c341b393d65b513b9dfebddb2f900e3c5776c320fcd6e040a747",
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "6ec9924c640010f31dfcc346a78a9db9c3fbfc0bd0ce8843be7ce6fafbeac4f0",
+        "a64a3aad33ba3cb7ec57f4fb66213194b15b22990a0a3dbe90954e4cd2d3faa4"
+      ],
+      "F261229627-AC007": [
+        "579d4aba2c31daeb981bf616d4dda5b922588aad6d6ca355f75ecf7f164c772f",
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa"
+      ],
+      "F261229627-AC008": [
+        "0c5ff2f2ff3b4fdb06d630aa76ee788064941cf116a05ed978cef54463d5dfaf",
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "6aa8e074c08afb5eed4fd4efc5f1e9b797f4c6d87d5d3e4d792ff5bfbd74d86e",
+        "a64a3aad33ba3cb7ec57f4fb66213194b15b22990a0a3dbe90954e4cd2d3faa4"
+      ],
+      "F261229627-AC009": [
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "e93cc58908ef5680a43f81952005d53a404ef5be260f95f5fae0b808f7c68673"
+      ],
+      "F261229815-AC001": [
+        "41021ec74ff233b8f61f8ad8ffadd5f7f3177c4430e15e237612529062ba06be",
+        "72afeef162244f06791d7e415bf45c967a9dd6767807b1539749bd8bca62bfb9",
+        "8efa35eeaa8a237221412b5ba4ecd47cf2e567eaa30e91b33a869f6061d464c0",
+        "d26cc3415e8811472a641e2834c00c175eecb94890dc9ec2511dd100613f1226",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87"
+      ],
+      "F261229815-AC002": [
+        "861aec051cf43703644f99747f9c3db2a2ec1fc779cf0c24e698fc3a2f9f5a20",
+        "d26cc3415e8811472a641e2834c00c175eecb94890dc9ec2511dd100613f1226"
+      ],
+      "F261229815-AC003": [
+        "2329b3bcf373b2c0199b3d3a1bd7ec1db379d22bd86bb3ed15040f5f63c7032f",
+        "d26cc3415e8811472a641e2834c00c175eecb94890dc9ec2511dd100613f1226"
+      ],
+      "F261229815-AC004": [
+        "7c59700c0567aa77b659ba3d70155ff1768824d9b4a49f6b394b07c5cc2e0cf9"
+      ],
+      "F261229815-AC005": [
+        "517f434735d34ae39b9c266175f271aac5f906b6571d6fe8b52cc89622fd4051",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87"
+      ],
+      "F261229815-AC006": [
+        "a204db79d83b959b741f72897cebb16bd7d205419d80e8817e0f260bd1a4ecc8",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87",
+        "fec173113052d9197dcba1870f50ecb5214c9696f2bed344fb48a1142b32f415"
+      ],
+      "F261229815-AC007": [
+        "42b69868e2f12c4ca638683d2f6ac96b6fb894510380bfda8e64e3fae2e92d3d",
+        "ba650e13f6f4fc5ad032c00440e3073a6814baf0e6006e4caea461d96100c881",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87",
+        "f5bc309884d4e376f45084f2b4c651b780a35ef948951de6ea36ac89c1fcdaeb"
+      ],
+      "F261229847-AC001": [
+        "a112c4e41d1cb7873ebcae5694322015fceace266967d6a1596f319d642f726d"
+      ],
+      "F261229847-AC002": [
+        "2398b2b70eec83a3bd09e38da259dc11a0c022bacd9b56097940eb7190159371"
+      ],
+      "F261229847-AC003": [
+        "5f1755ffbb19ab948ca7aa5baabdee6d375df70380616ed326dbf747520b0f8b"
+      ],
+      "F261229890-AC001": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "4c95853005a36a99b7e58020a8643e2d883a3f7a8010d18c2f5458f71af3fa58",
+        "a926c4f83ac754cb777ee32bc63a3480f4b55d1e8ef489021889c63fbad8301a",
+        "abaa63dbb37e608a6ce1d2eafb9cd03fc0d4741581244ad904194d0d13c2cca8",
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b",
+        "cc5ecb7b03509f887491ffe2dd46e70d19a3c7baf81b06bf1f91590f32bb555c"
+      ],
+      "F261229890-AC002": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b"
+      ],
+      "F261229890-AC003": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "b48143854f28b23cc582dd36ac3a8ead8b9b7179051c6d739460111642a803b0"
+      ],
+      "F261229890-AC004": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "fa34d0787af769e4e2bcf7e81d55297149e69ad2f4e3105f66bdd41c87d4cd84"
+      ],
+      "F261229890-AC005": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "4f28d8381003dd4a00f95f00282309b1c61def69503dd67b981e4ab55140e45b",
+        "79a8633098b9f53e719870880e739a0f75381df97283222cd15e89071d1afcf3",
+        "a08e40b26e6b4161da5655267193fa2062a687d6011797dc15a1860bfd41d02d"
+      ],
+      "F261229890-AC006": [
+        "1f70dcd6e74496d4907b18e1c6ecf26b074ea0a19b938476a9aace901fb6572b",
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "64f634e5234ab0e70eaa512d4c3f8c0a5cbf8c0ca77912e56613544d4d0ff3e2",
+        "966227a2a50595b3342124fb749da03aa8ad3e9835a76280a529804893a62e9b",
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b"
+      ],
+      "F261229890-AC007": [
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b",
+        "bbc7b1173d936c23d5686dbf81211283e92e53d390e08a4f70265b082aa047b6"
+      ],
+      "F261229890-AC008": [
+        "01b5da2f9b69a127c2d9da3127df2ba3586c51f646e2ea43249532dc64c50d31",
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d"
+      ]
+    },
+    "declared": {
+      "F261229847-AC002": {
+        "kind": "adjusts",
+        "reason": "缺少修改前版本的 Git 歷史時略過比較；有歷史時的檢查不變"
+      },
+      "F261229847-AC003": {
+        "kind": "replaces",
+        "reason": "新功能的 BDD 以 @replaces 取代"
+      }
+    },
+    "allowed": {},
+    "requests": {}
+  },
+  "timeout": 540,
+  "scenario_check": {
+    "source_fingerprint": "c1d86ce220cd4319addb3c005c6e9e5ad81896a8499e2a1a2a64ec31cc67bb27",
+    "files": {
+      "README.md": "fd9455e9c03de29af5dbc1fb4535b0357ad638c4d0a9ae119bf37afe165caaf3",
+      "test/perf/baseline/main.go": "3ffcdffac3cb3925a62e3c4ea834decf3dd9cf762ec76b2790072f18a4770e3f",
+      "test/perf/baseline_history_test.go": "3c92e297e49ca5536b776752986d18256134d2ab3392f48ae9ffb9c3601bae5c",
+      "test/perf/baseline_test.go": "304755df8bf069f7fb561f5781df50b60920e65280f5860c45bfd7901f73142f",
+      "test/perf/interleaved_bench_test.go": "c4c1b3f07b16260f6e12f29c338d3d4dab847b377fb68587f036be1e299fb075",
+      "test/perf/interleaved_test.go": "a6cdfccfa43d3afb7bd7372978d362a375c597fc20b2f1771e19036a4897b57f",
+      "test/perf/readme_test.go": "cd61667c36dbe8d577673fea50671548c669e133d5fa3c8022bf9ae0ed8fdc10"
+    },
+    "bdd": [
+      {
+        "id": "F261229529-AC001",
+        "status": "pass",
+        "evidence": "缺少歷史時 TestBaseline 在最前面略過並說明版本",
+        "steps": [
+          {
+            "step": "Given Git 歷史中沒有修改前的版本",
+            "status": "pass",
+            "code": [
+              "test/perf/baseline_test.go:97"
+            ],
+            "test": [
+              "test/perf/baseline_history_test.go:13"
+            ],
+            "evidence": "以 GIT_DIR 指向剛 init 的空 repo，git cat-file 找不到 f46a9bb"
+          },
+          {
+            "step": "When 開發者執行一般測試",
+            "status": "pass",
+            "code": [
+              "test/perf/baseline_test.go:95"
+            ],
+            "test": [
+              "test/perf/baseline_history_test.go:27"
+            ],
+            "evidence": "以子行程執行 TestBaseline，要求結束碼為 0"
+          },
+          {
+            "step": "Then 與修改前版本比較的測試標示為略過，並說明缺少哪個版本",
+            "status": "pass",
+            "code": [
+              "test/perf/baseline_test.go:98"
+            ],
+            "test": [
+              "test/perf/baseline_history_test.go:35"
+            ],
+            "evidence": "斷言輸出有 --- SKIP: TestBaseline 與 f46a9bb"
+          }
+        ]
+      },
+      {
+        "id": "F261229529-AC002",
+        "status": "pass",
+        "evidence": "比較程式在建立暫存目錄前檢查版本",
+        "steps": [
+          {
+            "step": "Given Git 歷史中沒有修改前的版本",
+            "status": "pass",
+            "code": [
+              "test/perf/baseline/main.go:86"
+            ],
+            "test": [
+              "test/perf/baseline_history_test.go:13"
+            ],
+            "evidence": "同樣以空 repo 重現"
+          },
+          {
+            "step": "When 開發者執行與修改前版本的比較",
+            "status": "pass",
+            "code": [
+              "test/perf/baseline/main.go:80"
+            ],
+            "test": [
+              "test/perf/baseline_history_test.go:43"
+            ],
+            "evidence": "編譯後實際執行比較程式"
+          },
+          {
+            "step": "Then 比較失敗，訊息指出缺少的版本並說明需要完整的 Git 歷史",
+            "status": "pass",
+            "code": [
+              "test/perf/baseline/main.go:87"
+            ],
+            "test": [
+              "test/perf/baseline_history_test.go:55"
+            ],
+            "evidence": "要求非零結束，訊息含 f46a9bb 與「完整的 Git 歷史」"
+          },
+          {
+            "step": "And 沒有留下暫存檔",
+            "status": "pass",
+            "code": [
+              "test/perf/baseline/main.go:87"
+            ],
+            "test": [
+              "test/perf/baseline_history_test.go:61"
+            ],
+            "evidence": "檢查在 MkdirTemp 之前返回；測試斷言 TMPDIR 為空"
+          }
+        ]
+      },
+      {
+        "id": "F261229529-AC003",
+        "status": "pass",
+        "evidence": "交錯量測兩種回收條件，實際執行 X01 完成",
+        "steps": [
+          {
+            "step": "When 開發者執行批次負載的重測",
+            "status": "pass",
+            "code": [
+              "test/perf/interleaved_bench_test.go:138"
+            ],
+            "test": [
+              "test/perf/interleaved_test.go:14"
+            ],
+            "evidence": "BenchmarkObserveInterleaved 呼叫 runInterleaved；X01 實際執行通過"
+          },
+          {
+            "step": "Then 四種模式逐輪交錯量測，每輪的先後順序不同",
+            "status": "pass",
+            "code": [
+              "test/perf/interleaved_bench_test.go:61"
+            ],
+            "test": [
+              "test/perf/interleaved_test.go:47"
+            ],
+            "evidence": "起點每輪後移一個，測試比對兩輪的順序"
+          },
+          {
+            "step": "And 分別輸出預設與固定垃圾回收條件的結果",
+            "status": "pass",
+            "code": [
+              "test/perf/interleaved_bench_test.go:140"
+            ],
+            "test": [
+              "test/perf/interleaved_test.go:38"
+            ],
+            "evidence": "對兩種條件各量 10 輪並各印一張表，測試核對量測當時的 GOGC 與記憶體上限"
+          },
+          {
+            "step": "And 結果包含各模式的中位數、波動範圍、相對於關閉的差異與垃圾回收次數",
+            "status": "pass",
+            "code": [
+              "test/perf/interleaved_bench_test.go:93"
+            ],
+            "test": [
+              "test/perf/interleaved_test.go:57"
+            ],
+            "evidence": "表格含中位數、最小～最大、差異百分比與 GC 次數欄"
+          },
+          {
+            "step": "And 量測後垃圾回收設定恢復原狀",
+            "status": "pass",
+            "code": [
+              "test/perf/interleaved_bench_test.go:53"
+            ],
+            "test": [
+              "test/perf/interleaved_test.go:50"
+            ],
+            "evidence": "defer 恢復兩項設定，測試比對前後值"
+          }
+        ]
+      },
+      {
+        "id": "F261229529-AC004",
+        "status": "pass",
+        "evidence": "README 的批次表與 X01 原始輸出一致",
+        "steps": [
+          {
+            "step": "When 使用者閱讀 README 的效能影響說明",
+            "status": "pass",
+            "code": [
+              "README.md:344"
+            ],
+            "test": [
+              "test/perf/readme_test.go:135"
+            ],
+            "evidence": "測試讀取該小節"
+          },
+          {
+            "step": "Then README 有單指令結果表，並註明該表的模式沒有交錯量測",
+            "status": "pass",
+            "code": [
+              "README.md:350"
+            ],
+            "test": [
+              "test/perf/readme_test.go:152"
+            ],
+            "evidence": "表格保留原數字並加註"
+          },
+          {
+            "step": "And README 有固定與預設垃圾回收條件的兩張批次結果表，各列出四種模式",
+            "status": "pass",
+            "code": [
+              "README.md:363",
+              "README.md:374"
+            ],
+            "test": [
+              "test/perf/readme_test.go:163"
+            ],
+            "evidence": "兩張表各四列，次數 10"
+          },
+          {
+            "step": "And README 有修改前與關閉觀測的比較，並註明差異包含 gRPC、golang.org/x/net 與 protobuf 升級",
+            "status": "pass",
+            "code": [
+              "README.md:387"
+            ],
+            "test": [
+              "test/perf/readme_test.go:195"
+            ],
+            "evidence": "三項升級與版本號都列出"
+          },
+          {
+            "step": "And README 寫明兩項效能目標的結論，批次目標為達到、未達到或無法判定，並與固定條件的表一致",
+            "status": "pass",
+            "code": [
+              "README.md:405",
+              "README.md:406"
+            ],
+            "test": [
+              "test/perf/readme_test.go:217"
+            ],
+            "evidence": "固定條件預設取樣 +0.8%，範圍與關閉重疊，依 BR-003 為達到"
+          },
+          {
+            "step": "And README 列出測試機器、Go 版本、日期、重現指令，以及比較需要完整的 Git 歷史",
+            "status": "pass",
+            "code": [
+              "README.md:346",
+              "README.md:415",
+              "README.md:419"
+            ],
+            "test": [
+              "test/perf/readme_test.go:229"
+            ],
+            "evidence": "全部列出"
+          }
+        ]
+      }
+    ]
+  },
+  "report_digest": "04cdb90128b9e54b9c498b2e7050444eb4d7374c7b847df22a6c4381904d01e3",
+  "schema_version": 2
+}

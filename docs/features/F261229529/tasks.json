@@ -1,0 +1,45 @@
+{
+  "title": "觀測效能重測與缺少歷史時的比較",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229529-AC001": "T01",
+    "F261229529-AC002": "T01",
+    "F261229529-AC003": "T02",
+    "F261229529-AC004": "T02"
+  },
+  "adjusts_tests": {
+    "F261229847-AC002": "缺少修改前版本的 Git 歷史時略過比較；有歷史時的檢查不變"
+  },
+  "tools": [
+    {"id": "X01", "command": ["go", "test", "-run", "^$", "-bench", "^BenchmarkObserveInterleaved$", "-benchtime=1x", "-count=1", "./test/perf"], "writes": [], "integrate": false},
+    {"id": "X02", "command": ["gofmt", "-l", "."], "writes": [], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "fix: 缺少修改前版本時略過效能比較並說明原因",
+      "deps": [],
+      "scenarios": ["F261229529-AC001", "F261229529-AC002"],
+      "mode": "new",
+      "test_paths": ["test/perf/baseline_history_test.go", "test/perf/baseline_test.go"],
+      "test": ["go", "test", "-count=1", "./test/perf", "-run", "^TestBaselineWithoutHistory$"],
+      "write_paths": ["test/perf/baseline/main.go"]
+    },
+    {
+      "id": "T02",
+      "commit": "docs: 以交錯與固定回收條件重測批次效能並更正結論",
+      "deps": ["T01"],
+      "scenarios": ["F261229529-AC003", "F261229529-AC004"],
+      "mode": "new",
+      "test_paths": ["test/perf/interleaved_test.go", "test/perf/readme_test.go"],
+      "test": ["go", "test", "-count=1", "./test/perf", "-run", "^(TestInterleaved|TestReadmeResults)$"],
+      "write_paths": ["test/perf/interleaved_bench_test.go", "test/perf/load/load.go", "README.md"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
