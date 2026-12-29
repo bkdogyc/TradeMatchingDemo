@@ -227,13 +227,24 @@ func (s *session) take() []report {
 	return batch
 }
 
-// send 持續把佇列中的回報寫到串流，直到串流取消或傳送失敗。
-func (s *session) send(stream tradeStream) error {
+// discarded 回報佇列是否已丟棄。
+func (s *session) discarded() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.closed
+}
+
+// send 持續把佇列中的回報寫到串流，直到串流取消或傳送失敗。drained 關閉後不會再有
+// 新的回報，送完佇列即回傳 UNAVAILABLE「服務停止」。
+func (s *session) send(stream tradeStream, drained <-chan struct{}) error {
 	for {
+		stopped := false
 		select {
 		case <-stream.Context().Done():
 			return nil
 		case <-s.ready:
+		case <-drained:
+			stopped = true
 		}
 
 		for batch := s.take(); len(batch) > 0; batch = s.take() {
@@ -244,6 +255,13 @@ func (s *session) send(stream tradeStream) error {
 			if err := stream.Send(response); err != nil {
 				return err
 			}
+		}
+		if stopped {
+			// 佇列因超量而丟棄時，結束狀態由超量決定。
+			if s.discarded() {
+				return nil
+			}
+			return status.Error(codes.Unavailable, stoppedMessage)
 		}
 	}
 }
