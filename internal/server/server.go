@@ -55,9 +55,11 @@ type Server struct {
 	// lastStream 是最後配置的串流編號。
 	lastStream atomic.Uint64
 
-	// mu 保護 stopping、active 與 open。
+	// mu 保護 stopping、aborting、active 與 open。
 	mu       sync.Mutex
 	stopping bool
+	// aborting 表示呼叫端即將強制中斷剩餘串流。
+	aborting bool
 	// active 是處理中的訊息數，open 是開啟中的串流數。
 	active, open int
 	// drained 在服務停止且沒有處理中的訊息時關閉，之後不會再有新的回報。
@@ -87,11 +89,25 @@ func New(engine *matching.Engine, config Config) *Server {
 	return s
 }
 
-// NotifyStop 開始停止服務：不再受理新的訊息與串流。已收到的訊息都處理完後，
+// Drain 開始停止服務：不再受理新的訊息與串流。已收到的訊息都處理完後，
 // 各串流送完待送回報即以 UNAVAILABLE「服務停止」結束。可重複呼叫。
+func (s *Server) Drain() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.drain()
+}
+
+// NotifyStop 除了 Drain，也表示呼叫端即將強制中斷剩餘串流，之後因 context 結束的串流記為服務停止。
+// 須在 grpc.Server.Stop 之前呼叫。可重複呼叫。
 func (s *Server) NotifyStop() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.aborting = true
+	s.drain()
+}
+
+// drain 須在持有 mu 時呼叫。
+func (s *Server) drain() {
 	if s.stopping {
 		return
 	}
@@ -112,6 +128,19 @@ func (s *Server) isStopping() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.stopping
+}
+
+// expired 回報 ctx 的期限是否已過。期限到時 grpc-go 另有計時器取消串流，
+// 搶先時 ctx.Err() 是 context.Canceled，不能只靠它判斷逾時。
+func expired(ctx context.Context) bool {
+	deadline, ok := ctx.Deadline()
+	return ok && !time.Now().Before(deadline)
+}
+
+func (s *Server) isAborting() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.aborting
 }
 
 // openStream 登記一條串流。服務已開始停止時回傳 false。
@@ -187,9 +216,9 @@ func (s *Server) Trade(stream tradeStream) error {
 		if status.Code(err) == codes.ResourceExhausted {
 			logger.Warn("串流中斷", "reason", reason)
 		}
-	case s.isStopping():
+	case s.isAborting():
 		reason = stoppedMessage
-	case errors.Is(ctx.Err(), context.DeadlineExceeded):
+	case errors.Is(ctx.Err(), context.DeadlineExceeded), s.isStopping() && expired(ctx):
 		reason = "逾時"
 	default:
 		reason = "客戶端取消"

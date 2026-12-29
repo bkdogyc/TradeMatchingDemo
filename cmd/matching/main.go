@@ -148,7 +148,7 @@ func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slo
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
 	defer signal.Stop(signals)
-	service.NotifyStop()
+	service.Drain()
 	// 只等串流結束不夠：傳輸緩衝區中的回報與結束狀態要到連線關閉才確定送出。
 	stopped := make(chan struct{})
 	go func() {
@@ -162,6 +162,7 @@ func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slo
 	case <-signals:
 	}
 	logger.Warn("強制中斷剩餘串流", "streams", service.Streams())
+	service.NotifyStop()
 	grpcServer.Stop()
 	<-stopped
 }
