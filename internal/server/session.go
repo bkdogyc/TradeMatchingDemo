@@ -176,21 +176,24 @@ func (s *session) queued() {
 
 // close 丟棄待送回報。仍在委託簿中的掛單之後成交時，回報直接捨棄。
 // 尚未完成的觀測請求在此以未完成記錄，即使佇列已因溢出而關閉。
-// 返回前等待進行中的記錄與指標寫完，但不等待可能卡在流量控制的傳送。
+// 返回前等待已交給撮合核心的批次累計完、進行中的記錄與指標寫完，但不等待可能卡在
+// 流量控制的傳送。
 func (s *session) close() {
-	var unfinished []*request
 	s.mu.Lock()
 	s.closed, s.done = true, true
 	s.pending = nil
-	if s.observe != nil {
-		unfinished = s.observe.interrupt()
-	}
 	s.mu.Unlock()
-	if s.observe != nil {
-		s.observe.write(unfinished)
-		// done 已設定且待送回報已清空，之後不會再有 Add。
-		s.observe.writing.Wait()
+	if s.observe == nil {
+		return
 	}
+	// 撮合 goroutine 的 Deliver 需要 mu，等待時不可持有。
+	s.observe.processing.Wait()
+	s.mu.Lock()
+	unfinished := s.observe.interrupt()
+	s.mu.Unlock()
+	s.observe.write(unfinished)
+	// done 已設定、待送回報已清空且沒有未完成的請求，之後不會再有 Add。
+	s.observe.writing.Wait()
 }
 
 // take 從佇列前端取出一批回報，佇列為空時回傳空的批次。呼叫即代表上一批

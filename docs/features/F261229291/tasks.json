@@ -1,0 +1,75 @@
+{
+  "title": "超量中斷時的指標不漏記",
+  "timeout_seconds": 590,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229291-AC001": "T01",
+    "F261229291-AC002": "T01"
+  },
+  "tools": [
+    {
+      "id": "X01",
+      "command": [
+        "gofmt",
+        "-w",
+        "internal/server/server.go",
+        "internal/server/session.go",
+        "internal/server/observe.go",
+        "internal/server/overflow_test.go"
+      ],
+      "writes": [
+        "internal/server/server.go",
+        "internal/server/session.go",
+        "internal/server/observe.go",
+        "internal/server/overflow_test.go"
+      ],
+      "integrate": false
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "fix: 串流超量中斷時記完處理中批次的指標",
+      "deps": [],
+      "scenarios": [
+        "F261229291-AC001",
+        "F261229291-AC002"
+      ],
+      "mode": "new",
+      "test_paths": [
+        "internal/server/overflow_test.go"
+      ],
+      "test": [
+        "go",
+        "test",
+        "-count=1",
+        "-run",
+        "^TestOverflowMetrics$",
+        "./internal/server"
+      ],
+      "write_paths": [
+        "internal/server/server.go",
+        "internal/server/session.go",
+        "internal/server/observe.go"
+      ]
+    }
+  ],
+  "final": [
+    {
+      "id": "V01",
+      "command": ["go", "test", "-count=1", "-p", "1", "./..."]
+    },
+    {
+      "id": "V02",
+      "command": ["go", "test", "-race", "-count=1", "./internal/..."]
+    },
+    {
+      "id": "V03",
+      "command": ["go", "vet", "./..."]
+    },
+    {
+      "id": "V04",
+      "command": ["go", "build", "./..."]
+    }
+  ]
+}

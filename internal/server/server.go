@@ -24,6 +24,9 @@ const maxEchoedSymbolBytes = 64
 // maxEventsPerTurn 限制一次占用撮合 goroutine 產生的回報數，讓其他串流的訂單有機會插入。
 const maxEventsPerTurn = 4096
 
+// errStreamEnded 讓接收端停止處理已結束串流的剩餘訂單。串流的結束狀態此時已決定。
+var errStreamEnded = errors.New("串流已結束")
+
 // Config 是 Server 的設定。零值代表預設值。
 type Config struct {
 	// MaxPendingReports 是每條串流待送回報的上限，超過時中斷該串流。0 代表預設值。
@@ -225,13 +228,14 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 		session.validated(observed, symbols)
 	}
 
-	for _, symbol := range symbols {
+	for i, symbol := range symbols {
 		for rest := orders[symbol]; len(rest) > 0; {
 			room, err := session.wait(stream.Context())
 			if err != nil {
 				return err
 			}
-			n, err := s.process(stream.Context(), symbol, session, observed, rest, min(room, maxEventsPerTurn))
+			n, err := s.process(stream.Context(), symbol, session, observed, rest, min(room, maxEventsPerTurn),
+				i == len(symbols)-1)
 			if err != nil {
 				return status.Error(codes.Unavailable, err.Error())
 			}
@@ -244,9 +248,10 @@ func (s *Server) submit(stream tradeStream, session *session, commands []*matchi
 	return nil
 }
 
-// process 把一段訂單交給核心並回傳已處理的張數。observed 非 nil 時一併累計耗時與成交筆數。
+// process 把一段訂單交給核心並回傳已處理的張數。observed 非 nil 時一併累計耗時與成交筆數，
+// lastSymbol 表示 orders 是請求中最後一個交易對的剩餘訂單。
 func (s *Server) process(ctx context.Context, symbol string, session *session, observed *request,
-	orders []matching.Order, maxEvents int) (int, error) {
+	orders []matching.Order, maxEvents int, lastSymbol bool) (int, error) {
 	if observed == nil {
 		return s.engine.Process(ctx, symbol, session, orders, maxEvents)
 	}
@@ -254,12 +259,20 @@ func (s *Server) process(ctx context.Context, symbol string, session *session, o
 		return 0, err
 	}
 	// 排入佇列的批次一定會撮合，串流取消後仍要取得結果，指標才不會漏記。
-	// 引擎關閉時仍會返回。
+	// 引擎關閉時仍會返回。因超量等原因結束時 context 尚未結束，改由登記讓 close 等待。
+	if !session.processStarted() {
+		return 0, errStreamEnded
+	}
+	defer session.processEnded()
 	result, err := s.engine.ProcessTimed(context.WithoutCancel(ctx), symbol, session, orders, maxEvents)
 	if err != nil {
 		return 0, err
 	}
 	session.processed(observed, symbol, orders[:result.Processed], result)
+	// 全部處理完時在解除登記前結算，close 才一定看得到 send 階段。
+	if lastSymbol && result.Processed == len(orders) {
+		session.handled(observed)
+	}
 	return result.Processed, nil
 }
 
