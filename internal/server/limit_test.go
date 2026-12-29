@@ -77,8 +77,8 @@ type pendingCase struct {
 	marker markerSink
 }
 
-// newPendingCase 啟動一條假串流，掛出 sells 張賣單並收完受理回報。
-func newPendingCase(t *testing.T, sells int) *pendingCase {
+// newFakeCase 啟動一條依 config 設定的假串流，回傳取消串流的函式。
+func newFakeCase(t *testing.T, config server.Config) (*pendingCase, context.CancelFunc) {
 	t.Helper()
 	engine, err := matching.NewEngine([]string{btc})
 	if err != nil {
@@ -100,8 +100,15 @@ func newPendingCase(t *testing.T, sells int) *pendingCase {
 		done:   make(chan error, 1),
 		marker: make(markerSink, 1),
 	}
-	s := server.New(engine, server.Config{MaxPendingReports: pendingLimit})
+	s := server.New(engine, config)
 	go func() { c.done <- s.Trade(c.stream) }()
+	return c, cancel
+}
+
+// newPendingCase 啟動一條假串流，掛出 sells 張賣單並收完受理回報。
+func newPendingCase(t *testing.T, sells int) *pendingCase {
+	t.Helper()
+	c, _ := newFakeCase(t, server.Config{MaxPendingReports: pendingLimit})
 
 	for placed := 0; placed < sells; {
 		commands := make([]*matchingv1.Command, min(1000, sells-placed))

@@ -1,0 +1,9 @@
+# 讓 Grafana 啟動時載入撮合服務的儀表板。
+apiVersion: 1
+
+providers:
+  - name: tradematching
+    type: file
+    options:
+      path: /otel-lgtm/grafana/conf/provisioning/dashboards/custom
+      foldersFromFilesStructure: false

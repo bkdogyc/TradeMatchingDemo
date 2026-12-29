@@ -104,28 +104,7 @@ func process(t *testing.T, engine *matching.Engine, side matching.Side, price, q
 // newStallCase 啟動一條停止讀取期限為 stall 的假串流，回傳取消串流的函式。
 func newStallCase(t *testing.T, stall time.Duration) (*pendingCase, context.CancelFunc) {
 	t.Helper()
-	engine, err := matching.NewEngine([]string{btc})
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(engine.Close)
-	ctx, cancel := context.WithCancel(context.Background())
-	t.Cleanup(cancel)
-
-	c := &pendingCase{
-		t:      t,
-		engine: engine,
-		stream: &fakeStream{
-			ctx:      ctx,
-			requests: make(chan *matchingv1.TradeRequest),
-			calls:    make(chan *matchingv1.TradeResponse),
-			release:  make(chan struct{}),
-		},
-		done: make(chan error, 1),
-	}
-	s := server.New(engine, server.Config{MaxPendingReports: pendingLimit, StallTimeout: stall})
-	go func() { c.done <- s.Trade(c.stream) }()
-	return c, cancel
+	return newFakeCase(t, server.Config{MaxPendingReports: pendingLimit, StallTimeout: stall})
 }
 
 // inSendOrder 斷言 reports 是 ref 1 起依序的受理回報。

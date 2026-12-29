@@ -23,7 +23,7 @@ func TestRun(t *testing.T) {
 	t.Run("缺少 -symbols 時回錯", func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		defer cancel()
-		if err := run(ctx, []string{"-listen", "127.0.0.1:0"}, io.Discard); err == nil {
+		if err := run(ctx, []string{"-listen", "127.0.0.1:0"}, io.Discard, io.Discard); err == nil {
 			t.Fatal("run 沒有回錯")
 		}
 	})
@@ -36,7 +36,7 @@ func testServe(t *testing.T) {
 	stdout, writer := io.Pipe()
 	result := make(chan error, 1)
 	go func() {
-		err := run(ctx, []string{"-listen", "127.0.0.1:0", "-symbols", "BTC-USDT,ETH-USDT"}, writer)
+		err := run(ctx, []string{"-listen", "127.0.0.1:0", "-symbols", "BTC-USDT,ETH-USDT"}, writer, io.Discard)
 		writer.CloseWithError(err)
 		result <- err
 	}()

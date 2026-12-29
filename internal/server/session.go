@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -20,6 +21,9 @@ const defaultMaxPendingReports = 262144
 
 // defaultStallTimeout 是暫停期間沒有任何回報送出時，中斷串流前的預設等待時間。
 const defaultStallTimeout = 10 * time.Second
+
+// pauseLogInterval 是同一條串流兩行暫停記錄的最短間隔。
+const pauseLogInterval = time.Second
 
 // report 是一筆待送回報。reason 不為 UNSPECIFIED 時是拒絕回報，
 // 只使用 event.ClientRef；否則內容來自撮合事件。
@@ -40,16 +44,28 @@ type session struct {
 	limit    int
 	stall    time.Duration
 
+	// 以下三個欄位只由接收端的 goroutine 使用。
+	logger *slog.Logger
+	// pauseLogged 是上一行暫停記錄的時間，suppressed 是之後略過的暫停次數。
+	pauseLogged time.Time
+	suppressed  int
+
+	// observe 在串流開始前設定，nil 代表關閉觀測。指標本身唯讀，內容由 mu 保護。
+	observe *observer
+
 	mu      sync.Mutex
 	pending []report
 	// sending 是已取出、尚未送出的回報數，與 pending 一起計入上限。
 	sending int
 	// closed 之後的回報直接捨棄。
 	closed bool
+	// done 在串流結束後為 true，不再開始觀測新的請求。
+	done bool
 }
 
-func newSession(limit int, stall time.Duration) *session {
+func newSession(limit int, stall time.Duration, logger *slog.Logger) *session {
 	return &session{
+		logger:   logger,
 		ready:    make(chan struct{}, 1),
 		overflow: make(chan struct{}),
 		progress: make(chan struct{}, 1),
@@ -79,6 +95,12 @@ func (s *session) wait(ctx context.Context) (int, error) {
 		if stalled == nil {
 			stalled = time.NewTimer(s.stall)
 			defer stalled.Stop()
+			logContext := context.Background()
+			if s.observe != nil {
+				logContext = s.waitStarted()
+				defer s.waitEnded()
+			}
+			s.paused(logContext)
 		}
 		select {
 		case <-s.progress:
@@ -91,15 +113,34 @@ func (s *session) wait(ctx context.Context) (int, error) {
 	}
 }
 
+// paused 記錄一次暫停。間隔內的暫停只累計次數，附在下一行記錄。
+// 呼叫時不可持有 mu，寫記錄可能阻塞。ctx 帶有處理中請求的追蹤。
+func (s *session) paused(ctx context.Context) {
+	if time.Since(s.pauseLogged) < pauseLogInterval {
+		s.suppressed++
+		return
+	}
+	s.logger.WarnContext(ctx, "暫停處理指令", "suppressed", s.suppressed)
+	s.pauseLogged, s.suppressed = time.Now(), 0
+}
+
 // Deliver 複製事件到佇列，不阻塞撮合。
 func (s *session) Deliver(symbol string, events []matching.Event) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
+		// 回報捨棄，但處理中請求的拒絕數仍要累計。
+		if o := s.observe; o != nil {
+			o.rejectCancels(events)
+		}
 		return
 	}
 	for _, event := range events {
 		s.pending = append(s.pending, report{symbol: symbol, event: event})
+	}
+	if o := s.observe; o != nil {
+		o.queued += uint64(len(events))
+		o.rejectCancels(events)
 	}
 	s.queued()
 }
@@ -111,6 +152,10 @@ func (s *session) reject(clientRef uint64, symbol string, reason matchingv1.Reje
 		return
 	}
 	s.pending = append(s.pending, report{symbol: symbol, event: matching.Event{ClientRef: clientRef}, reason: reason})
+	if o := s.observe; o != nil {
+		o.queued++
+		o.reject(reason)
+	}
 	s.queued()
 }
 
@@ -130,19 +175,40 @@ func (s *session) queued() {
 }
 
 // close 丟棄待送回報。仍在委託簿中的掛單之後成交時，回報直接捨棄。
+// 尚未完成的觀測請求在此以未完成記錄，即使佇列已因溢出而關閉。
+// 返回前等待進行中的記錄與指標寫完，但不等待可能卡在流量控制的傳送。
 func (s *session) close() {
+	var unfinished []*request
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.closed = true
+	s.closed, s.done = true, true
 	s.pending = nil
+	if s.observe != nil {
+		unfinished = s.observe.interrupt()
+	}
+	s.mu.Unlock()
+	if s.observe != nil {
+		s.observe.write(unfinished)
+		// done 已設定且待送回報已清空，之後不會再有 Add。
+		s.observe.writing.Wait()
+	}
 }
 
 // take 從佇列前端取出一批回報，佇列為空時回傳空的批次。呼叫即代表上一批
 // 已成功送出。每次只取一批，讓送完的回報能被釋放。
 func (s *session) take() []report {
+	// 延後執行的順序是先解鎖再寫記錄。
+	var completed []*request
+	defer func() {
+		if len(completed) > 0 {
+			s.observe.write(completed)
+		}
+	}()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.sending > 0 {
+		if s.observe != nil {
+			completed = s.observe.advance(s.sending)
+		}
 		select {
 		case s.progress <- struct{}{}:
 		default:

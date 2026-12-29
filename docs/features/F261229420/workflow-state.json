@@ -1,0 +1,476 @@
+{
+  "feature": "F261229420",
+  "bdd": {
+    "version": "B1",
+    "files": {
+      "docs/features/F261229420/requirements.md": "2781b85792a3dbdd1ab8a02c71494ec6885b2c5013c3000937573d89f88b15d9",
+      "docs/features/F261229420/acceptance.feature": "9d2250465bfa1e878288ac7ee9b571a6d57c4a9d7ad9340ae77cf712870177ab"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-28T18:43:49+00:00",
+      "revision": "B1",
+      "approval_id": "6d15b120-0705-4316-98ed-b91c5f0e9cd3",
+      "content_digest": "4401cebcc6d898f3d933a03b227c1a7dbd06284c8d72a4f59cf169da633822bf"
+    },
+    "approval_id": "6d15b120-0705-4316-98ed-b91c5f0e9cd3",
+    "content_digest": "4401cebcc6d898f3d933a03b227c1a7dbd06284c8d72a4f59cf169da633822bf"
+  },
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261229420/plan.md": "02092e4edc800319db4636bb4aadeccc5f86ff1dd104d778bef334b4501b0ff4",
+      "docs/features/F261229420/tasks.json": "ceeda8b31244d11b5a7f2ee9ea9a814e674eeabce19c0226e2908c45032a379a"
+    },
+    "approved": {
+      "source": "goal:G261229987",
+      "time": "2026-12-28T18:45:54+00:00",
+      "revision": "P1",
+      "approval_id": "96a4f6f9-9256-4bb4-bd84-7d7ca02d679c",
+      "content_digest": "93080d8765722e2a96433abdced65c6270696dd23e4a9cc1e609311cde36334a",
+      "execution": {
+        "mode": "orca-local",
+        "pool": "claude-serial",
+        "base_branch": "main",
+        "review": "orca-claude",
+        "models": {
+          "worker": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          },
+          "reviewer": {
+            "claude": {
+              "model": "claude-sonnet-5-6",
+              "effort": "medium"
+            }
+          }
+        }
+      },
+      "implicit": false
+    },
+    "bdd_version": "B1",
+    "approval_id": "96a4f6f9-9256-4bb4-bd84-7d7ca02d679c",
+    "execution": {
+      "mode": "orca-local",
+      "pool": "claude-serial",
+      "base_branch": "main",
+      "review": "orca-claude",
+      "models": {
+        "worker": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        },
+        "reviewer": {
+          "claude": {
+            "model": "claude-sonnet-5-6",
+            "effort": "medium"
+          }
+        }
+      }
+    },
+    "content_digest": "93080d8765722e2a96433abdced65c6270696dd23e4a9cc1e609311cde36334a"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261229420-AC002",
+        "F261229420-AC003",
+        "F261229420-AC004"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^(TestStreamLog|TestPause|TestPendingLimit)$"
+      ],
+      "test_paths": [
+        "internal/server/log_test.go",
+        "internal/server/limit_test.go",
+        "internal/server/pause_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-28T18:47:28+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestStreamLog|TestPause|TestPendingLimit)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "d86ca18f380af354af2d47a62981fca7c1bd62d40df3b02470ed3e1211cffae1",
+        "expected_reason": "Config.Logger 尚未被使用，串流的開始、結束、暫停與中斷都沒有任何記錄",
+        "test_files": {
+          "internal/server/limit_test.go": "93db4347357b600ddbecc6b7a0449d980e2b827469cc8e43d4f7519b7dee9504",
+          "internal/server/log_test.go": "458b8c23d110ad9c8a3dd4a90b587d79f94d6834160e8187c11fba4c6e933a3c",
+          "internal/server/pause_test.go": "0aa8569cd7167a049d45f04b8a20cc1fbcaccc0398255c1189371d45164b7884"
+        },
+        "production_fingerprint": "6870db18169be0b3ac56b000af3b09f656c29ec2c48489092633791194a4e270",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T18:49:25+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^(TestStreamLog|TestPause|TestPendingLimit)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "4d267d29ff9bc46731d742c0bd6110a634f3ce79f3a138fac6db579ea9f8eb9b",
+        "source_fingerprint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T18:47:28+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "d86ca18f380af354af2d47a62981fca7c1bd62d40df3b02470ed3e1211cffae1"
+        },
+        {
+          "time": "2026-12-28T18:48:54+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "8e25bd68a8217fa9e67e4850f795ce243bf85f1bad4e35b16b596fd3c06f184e",
+          "source_fingerprint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5"
+        },
+        {
+          "time": "2026-12-28T18:49:25+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^(TestStreamLog|TestPause|TestPendingLimit)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "4d267d29ff9bc46731d742c0bd6110a634f3ce79f3a138fac6db579ea9f8eb9b",
+          "source_fingerprint": "aa212929246a6336964df812c8a10653379e36dfc005b5a36a0a5e05dd1961e5"
+        }
+      ],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261229420-AC001",
+        "F261229420-AC002",
+        "F261229420-AC005",
+        "F261229420-AC006",
+        "F261229420-AC007"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./cmd/matching",
+        "-run",
+        "^(TestLog|TestRun)$"
+      ],
+      "test_paths": [
+        "cmd/matching/log_test.go",
+        "cmd/matching/main_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-28T18:50:40+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestLog|TestRun)$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "4fa56a290fd95a063d63cb6e3e2700e8ed22ef03e76801919eab1b686e9edb44",
+        "expected_reason": "run 尚未寫任何記錄到 stderr，也沒有 -log-level 參數",
+        "test_files": {
+          "cmd/matching/log_test.go": "b6e8483cb06d636cdfb06f755b87824a2a0b43de4e3a8aed9cce3e316f1c10cb",
+          "cmd/matching/main_test.go": "c6f139f6db1e5ef696b1edfc6061b2a86ba2d4c1330c67579f537669cdfffe34"
+        },
+        "production_fingerprint": "30b9992958e1a0faf330a81a6669c21d6512ec44453d9698ff82d5a3bd170d7a",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-28T18:51:52+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^(TestLog|TestRun)$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "35d46bfb65a05404a55251d1435a1b6ad5fcd2c72d083187199fd3c27e7f2534",
+        "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+      },
+      "runs": [
+        {
+          "time": "2026-12-28T18:50:40+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestLog|TestRun)$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "4fa56a290fd95a063d63cb6e3e2700e8ed22ef03e76801919eab1b686e9edb44"
+        },
+        {
+          "time": "2026-12-28T18:51:22+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestLog|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "320bc10fcca9a360e9ebcfc60bbfe0a353316f7b8a2104635d6d5581a8225aca",
+          "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+        },
+        {
+          "time": "2026-12-28T18:51:52+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^(TestLog|TestRun)$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "35d46bfb65a05404a55251d1435a1b6ad5fcd2c72d083187199fd3c27e7f2534",
+          "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+        }
+      ],
+      "failures": 0
+    }
+  },
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-28T18:25:50+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-28T18:43:49+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B1",
+      "approval_id": "6d15b120-0705-4316-98ed-b91c5f0e9cd3"
+    },
+    {
+      "time": "2026-12-28T18:45:54+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-28T18:45:54+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "96a4f6f9-9256-4bb4-bd84-7d7ca02d679c"
+    },
+    {
+      "time": "2026-12-28T18:49:25+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "0695085e6e707e05f0b7f79730093f1dec61edc2",
+      "base": "7c21c258a990b44abafba2052aa17459fd91eeca"
+    },
+    {
+      "time": "2026-12-28T18:51:52+00:00",
+      "event": "worker_integrated",
+      "task": "T02",
+      "commit": "29a1646be0459244b2ec353dd05f520e0ea5072d",
+      "base": "8610ca0ae59c6e2e35decc3cad55ef50a399d523"
+    },
+    {
+      "time": "2026-12-28T18:53:28+00:00",
+      "event": "finalized",
+      "status": "passed"
+    }
+  ],
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-28T18:52:01+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-28T18:52:45+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "87a8a9664b4d577a41b2ad650f36c1626f11fc3f32222879f83d4ddbca545fc3",
+          "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/...",
+        "./cmd/..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-28T18:53:11+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/...",
+            "./cmd/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "9e4585ccd2cb6199e442b694ac550e3c345fcc0eec776d8e7dfbf2e6f109ca55",
+          "source_fingerprint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "current": null,
+  "checkpoint": "ac32636206f9a76941cd2cca7cfb8c9f5be376086e81bc5c7d4726d96932ce4c",
+  "recheck": [],
+  "goal": "G261229987",
+  "old_tests": {
+    "baseline": {
+      "F261228221-AC001": [
+        "8c9c7f8d49b31bd3a22fea6fc4cfb7a859269f0666fdd14eaaa6c3e2168fa789"
+      ],
+      "F261228221-AC004": [
+        "763208f05e34cf7a6860b78177363c5b5a1045f11a8f1d90320ae0cb17a1539f"
+      ],
+      "F261228221-AC005": [
+        "288a03e079136192f58827f474ec39097199db5bd4d38e6c789445a90f9cab05"
+      ],
+      "F261228221-AC006": [
+        "bf891290ba40e27c9143e6b965db238aa963b851344411964ef47c9a7ddf8f22"
+      ],
+      "F261228900-AC001": [
+        "28688fc11717d8fc9707b2386023d09070b2cd90c666c2d1618a0e2a4eb5e607"
+      ],
+      "F261228900-AC002": [
+        "3b286bba9387d000ec61ec0fab1695a4589d3535419aa4b717a8296aa043d679"
+      ],
+      "F261228935-AC001": [
+        "7f9ee622e4dab4b39b63245517ca81ec41f64d3c1500b738a4b440959f56d5f2"
+      ]
+    },
+    "declared": {},
+    "allowed": {},
+    "requests": {}
+  },
+  "timeout": 540,
+  "report_digest": "ab20ec4f557541e6c31ce02fb21a6513508b077f3862b996b5401686995c988c",
+  "schema_version": 2
+}

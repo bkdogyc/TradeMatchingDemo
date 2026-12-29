@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"time"
 )
 
 // queueCapacity 是每個交易對可排隊等待撮合的批次數。
@@ -25,6 +26,18 @@ type submission struct {
 	orders    []Order
 	maxEvents int      // done 非 nil 時，sink 的事件數達到此值即停止
 	done      chan int // 容量 1，回傳已處理的張數；nil 代表整批處理且不通知
+	result    *Result  // 非 nil 時記錄成交筆數與各階段時間，須在送出 done 之前寫入
+}
+
+// Result 是 ProcessTimed 處理一批訂單的結果。
+type Result struct {
+	Processed int // 已處理的張數
+	Trades    int // 成交筆數
+
+	Enqueued  time.Time // 排入佇列之前
+	Started   time.Time // 撮合 goroutine 取出該批
+	Matched   time.Time // 撮合完成
+	Delivered time.Time // 事件都已呼叫 Deliver
 }
 
 // outbox 依 sink 收集一批訂單的事件，事件暫存空間在批次之間重複使用。
@@ -125,6 +138,11 @@ func (e *Engine) HasSymbol(symbol string) bool {
 	return ok
 }
 
+// QueueLength 回傳 symbol 佇列中等待撮合的批次數，未知的交易對為 0。
+func (e *Engine) QueueLength(symbol string) int {
+	return len(e.queues[symbol])
+}
+
 // Submit 把一批訂單排入 symbol 的佇列，佇列已滿時等待，直到 ctx 取消或引擎關閉。
 // 呼叫後 orders 的所有權交給引擎。結果由 sink 接收；與 Close 同時呼叫時，
 // 已排入的訂單可能不會被處理。
@@ -137,11 +155,28 @@ func (e *Engine) Submit(ctx context.Context, symbol string, sink Sink, orders []
 // 呼叫端以 orders[n:] 繼續處理剩餘訂單。ctx 取消或引擎關閉時回錯，
 // 已排入佇列的部分仍可能被處理。
 func (e *Engine) Process(ctx context.Context, symbol string, sink Sink, orders []Order, maxEvents int) (int, error) {
+	return e.process(ctx, symbol, submission{sink: sink, orders: orders, maxEvents: maxEvents})
+}
+
+// ProcessTimed 的行為與 Process 相同，另外回傳成交筆數與各階段的時間。
+// 回錯時回傳零值 Result。
+func (e *Engine) ProcessTimed(ctx context.Context, symbol string, sink Sink, orders []Order, maxEvents int) (Result, error) {
+	result := &Result{Enqueued: time.Now()}
+	_, err := e.process(ctx, symbol, submission{sink: sink, orders: orders, maxEvents: maxEvents, result: result})
+	if err != nil {
+		return Result{}, err // 撮合 goroutine 可能仍在寫入 result，不可讀取
+	}
+	return *result, nil
+}
+
+// process 排入 s 並等待撮合 goroutine 回傳已處理的張數。
+func (e *Engine) process(ctx context.Context, symbol string, s submission) (int, error) {
 	if err := ctx.Err(); err != nil {
 		return 0, err
 	}
 	done := make(chan int, 1)
-	if err := e.enqueue(ctx, symbol, submission{sink, orders, maxEvents, done}); err != nil {
+	s.done = done
+	if err := e.enqueue(ctx, symbol, s); err != nil {
 		return 0, err
 	}
 	select {
@@ -193,7 +228,10 @@ func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission
 		case <-e.quit:
 			return
 		case s := <-queue:
-			processed := 0
+			if s.result != nil {
+				s.result.Started = time.Now()
+			}
+			processed, trades := 0, book.trades
 			for _, order := range s.orders {
 				if s.done != nil && processed > 0 && out.count(s.sink) >= s.maxEvents {
 					break
@@ -207,7 +245,15 @@ func (e *Engine) run(symbol string, index, count uint64, queue <-chan submission
 				book.Submit(sequence*count+index+1, s.sink, order, emit)
 				sequence++
 			}
+			if s.result != nil {
+				s.result.Processed = processed
+				s.result.Trades = int(book.trades - trades)
+				s.result.Matched = time.Now()
+			}
 			out.flush(symbol)
+			if s.result != nil {
+				s.result.Delivered = time.Now()
+			}
 			if s.done != nil {
 				s.done <- processed // 容量 1 且只寫一次，不會阻塞
 			}

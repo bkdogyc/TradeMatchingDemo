@@ -1,0 +1,57 @@
+{
+  "title": "匯出請求追蹤並與記錄關聯",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229627-AC001": "T02",
+    "F261229627-AC002": "T02",
+    "F261229627-AC003": "T02",
+    "F261229627-AC004": "T02",
+    "F261229627-AC005": "T03",
+    "F261229627-AC006": "T03",
+    "F261229627-AC007": "T02",
+    "F261229627-AC008": "T03",
+    "F261229627-AC009": "T03"
+  },
+  "tools": [
+    {"id": "X02", "command": ["go", "get", "go.opentelemetry.io/otel/trace@v1.46.0", "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v1.46.0", "go.opentelemetry.io/otel/log@v0.22.0", "go.opentelemetry.io/otel/sdk/log@v0.22.0", "go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc@v0.22.0", "go.opentelemetry.io/contrib/bridges/otelslog@v0.20.1"], "writes": ["go.mod", "go.sum"], "integrate": false},
+    {"id": "X03", "command": ["go", "mod", "tidy"], "writes": ["go.mod", "go.sum"], "integrate": false}
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "feat: 以 OTLP 匯出追蹤與記錄，並在記錄附上追蹤編號",
+      "deps": [],
+      "scenarios": ["F261229627-AC005", "F261229627-AC006", "F261229627-AC008"],
+      "mode": "new",
+      "test_paths": ["internal/telemetry/trace_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/telemetry", "-run", "^(TestTraceAndLog|TestMetrics|TestStart)$"],
+      "write_paths": ["internal/telemetry/telemetry.go", "internal/telemetry/log.go", "go.mod", "go.sum"]
+    },
+    {
+      "id": "T02",
+      "commit": "feat: 每則被取樣的請求產生一條包含各階段的追蹤",
+      "deps": ["T01"],
+      "scenarios": ["F261229627-AC001", "F261229627-AC002", "F261229627-AC003", "F261229627-AC004", "F261229627-AC007"],
+      "mode": "new",
+      "test_paths": ["internal/server/trace_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^(TestTrace|TestServerMetrics|TestObserve|TestObserveOff|TestStreamLog|TestPause)$"],
+      "write_paths": ["internal/server/observe.go", "internal/server/server.go", "internal/server/session.go"]
+    },
+    {
+      "id": "T03",
+      "commit": "feat: 以 -observe 啟動時匯出追蹤與記錄",
+      "deps": ["T02"],
+      "scenarios": ["F261229627-AC005", "F261229627-AC006", "F261229627-AC008", "F261229627-AC009"],
+      "mode": "new",
+      "test_paths": ["cmd/matching/trace_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./cmd/matching", "-run", "^(TestExportTrace|TestExport|TestObserveFlags|TestRun)$"],
+      "write_paths": ["cmd/matching/main.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
