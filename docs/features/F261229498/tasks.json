@@ -1,0 +1,37 @@
+{
+  "title": "串流結束原因與停止時指標修正",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229498-AC001": "T01",
+    "F261229498-AC002": "T02"
+  },
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "fix: 訊息遭服務拒絕時串流結束原因不再記為客戶端取消",
+      "deps": [],
+      "scenarios": ["F261229498-AC001"],
+      "mode": "new",
+      "test_paths": ["internal/server/end_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^TestStreamRejected$"],
+      "write_paths": ["internal/server/server.go"]
+    },
+    {
+      "id": "T02",
+      "commit": "fix: 服務停止時不再漏記已回報指令的指標",
+      "deps": ["T01"],
+      "scenarios": ["F261229498-AC002"],
+      "mode": "new",
+      "test_paths": ["internal/server/end_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./internal/server", "-run", "^TestStopMetrics$"],
+      "write_paths": ["internal/server/server.go"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}

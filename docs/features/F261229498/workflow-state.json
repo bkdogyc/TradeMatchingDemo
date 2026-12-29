@@ -1,0 +1,754 @@
+{
+  "feature": "F261229498",
+  "bdd": {
+    "version": "B1",
+    "files": {
+      "docs/features/F261229498/requirements.md": "e92bd2fca2c6a6063cd3f3c2b87bd5c8b46fb453c5b6fa1a53f87307eb594282",
+      "docs/features/F261229498/acceptance.feature": "f66e3300f496537351a90acba03c98e389d757c0b900587cd76d6d5995d4f042"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-29T09:03:20+00:00",
+      "revision": "B1",
+      "approval_id": "d33c0f67-0f58-4464-93a1-2b70d3f03c25",
+      "content_digest": "00e76e3cdaf1b227bd579264326cbf24e2577379ef5411175a29a02316e67ed4"
+    },
+    "track": "fix",
+    "approval_id": "d33c0f67-0f58-4464-93a1-2b70d3f03c25",
+    "content_digest": "00e76e3cdaf1b227bd579264326cbf24e2577379ef5411175a29a02316e67ed4"
+  },
+  "plan": {
+    "version": "P1",
+    "files": {
+      "docs/features/F261229498/plan.md": "96311d0be0726e579bd10d6319cf6afa23ee45c8404fea7f699a27d6ebdc422d",
+      "docs/features/F261229498/tasks.json": "91b4a943268569f91873a20b7a4f87e4c49dd87172dd2b468fe6c6cf61752e0a"
+    },
+    "approved": {
+      "source": "UserPromptSubmit",
+      "time": "2026-12-29T09:03:20+00:00",
+      "revision": "P1",
+      "approval_id": "5643b1b9-aa66-44d7-a46a-cea4083c28bc",
+      "content_digest": "fe14162c3ede61606aab0fce11d3995c00bfb8ada902d30dc7c7dd3a6bf0a856",
+      "execution": {
+        "mode": "standalone"
+      },
+      "implicit": true
+    },
+    "track": "fix",
+    "bdd_version": "B1",
+    "approval_id": "5643b1b9-aa66-44d7-a46a-cea4083c28bc",
+    "execution": {
+      "mode": "standalone"
+    },
+    "content_digest": "fe14162c3ede61606aab0fce11d3995c00bfb8ada902d30dc7c7dd3a6bf0a856"
+  },
+  "tasks": {
+    "T01": {
+      "deps": [],
+      "scenarios": [
+        "F261229498-AC001"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^TestStreamRejected$"
+      ],
+      "test_paths": [
+        "internal/server/end_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-29T09:03:43+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestStreamRejected$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "406a7e74d01d861fa26f63017e1566f2c562584b63cbd103ccb5bae0a7624dbb",
+        "expected_reason": "結束原因記為客戶端取消，且沒有串流中斷記錄",
+        "test_files": {
+          "internal/server/end_test.go": "f7a5ef13e1dc6b722e2da0306a78692e485a5416d57450380714e7c82717faf1"
+        },
+        "production_fingerprint": "5c9cbb51cb2658591861d610bf20832163981b834ddd61622b46178465fb6ade",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T09:04:04+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestStreamRejected$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "48f8500b39bbb30fe025848600f2eba7cc84ac2e6b4ca72dafba783706f5e33c",
+        "source_fingerprint": "d76ef847460c03bcb3e6b2cb9cac0b4e07cfe08b046abbf96b69799d990ae68e"
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T09:03:43+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestStreamRejected$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "406a7e74d01d861fa26f63017e1566f2c562584b63cbd103ccb5bae0a7624dbb"
+        },
+        {
+          "time": "2026-12-29T09:04:04+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestStreamRejected$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "48f8500b39bbb30fe025848600f2eba7cc84ac2e6b4ca72dafba783706f5e33c",
+          "source_fingerprint": "d76ef847460c03bcb3e6b2cb9cac0b4e07cfe08b046abbf96b69799d990ae68e"
+        }
+      ],
+      "failures": 0
+    },
+    "T02": {
+      "deps": [
+        "T01"
+      ],
+      "scenarios": [
+        "F261229498-AC002"
+      ],
+      "mode": "new",
+      "test": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/server",
+        "-run",
+        "^TestStopMetrics$"
+      ],
+      "test_paths": [
+        "internal/server/end_test.go"
+      ],
+      "status": "done",
+      "attempts": 0,
+      "red": {
+        "time": "2026-12-29T09:04:26+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestStopMetrics$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "37d4f6ab40d5ef69a7de351b6d0fa16b603fa5020c0b6a6bcbccd19191f5b930",
+        "expected_reason": "停止服務後指令數、成交筆數與部分階段樣本缺漏",
+        "test_files": {
+          "internal/server/end_test.go": "2999f46c9f89709228d5ca4284f716d512a67085d7650d6f144b8e3c70802920"
+        },
+        "production_fingerprint": "941dfe42179261c5d543cda38e46b0bf4f49e347ecd4e0488b91d0cd997eb26b",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T09:04:34+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./internal/server",
+          "-run",
+          "^TestStopMetrics$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "9a3c6637704c85a09d7526f2bbb7fbb03c5781fb44ad24f1d5afae1f8e500e21",
+        "source_fingerprint": "0b21e4715fa95f68c1f468a033712c4b25a06645004ee2d02fad591a39f9358a"
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T09:04:26+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestStopMetrics$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "37d4f6ab40d5ef69a7de351b6d0fa16b603fa5020c0b6a6bcbccd19191f5b930"
+        },
+        {
+          "time": "2026-12-29T09:04:34+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/server",
+            "-run",
+            "^TestStopMetrics$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "9a3c6637704c85a09d7526f2bbb7fbb03c5781fb44ad24f1d5afae1f8e500e21",
+          "source_fingerprint": "0b21e4715fa95f68c1f468a033712c4b25a06645004ee2d02fad591a39f9358a"
+        }
+      ],
+      "failures": 0
+    }
+  },
+  "changes": {},
+  "history": [
+    {
+      "time": "2026-12-29T08:56:21+00:00",
+      "event": "published",
+      "kind": "bdd",
+      "revision": "B1"
+    },
+    {
+      "time": "2026-12-29T08:56:21+00:00",
+      "event": "published",
+      "kind": "plan",
+      "revision": "P1"
+    },
+    {
+      "time": "2026-12-29T09:03:20+00:00",
+      "event": "approved",
+      "kind": "bdd",
+      "revision": "B1",
+      "approval_id": "d33c0f67-0f58-4464-93a1-2b70d3f03c25"
+    },
+    {
+      "time": "2026-12-29T09:03:20+00:00",
+      "event": "approved",
+      "kind": "plan",
+      "revision": "P1",
+      "approval_id": "5643b1b9-aa66-44d7-a46a-cea4083c28bc"
+    },
+    {
+      "time": "2026-12-29T09:06:36+00:00",
+      "event": "scenario_check"
+    },
+    {
+      "time": "2026-12-29T09:06:47+00:00",
+      "event": "finalized",
+      "status": "passed"
+    }
+  ],
+  "final": {
+    "V01": {
+      "cmd": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-29T09:04:36+00:00",
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_fingerprint": "0b21e4715fa95f68c1f468a033712c4b25a06645004ee2d02fad591a39f9358a"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V02": {
+      "cmd": [
+        "go",
+        "test",
+        "-count=1",
+        "-p",
+        "1",
+        "./..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-29T09:05:43+00:00",
+          "command": [
+            "go",
+            "test",
+            "-count=1",
+            "-p",
+            "1",
+            "./..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "fedef27c784ac30a90148ad08b8a440a6974ea447f7b4c4cb0d12f85936fe471",
+          "source_fingerprint": "0b21e4715fa95f68c1f468a033712c4b25a06645004ee2d02fad591a39f9358a"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    },
+    "V03": {
+      "cmd": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "./internal/...",
+        "./cmd/..."
+      ],
+      "runs": [
+        {
+          "time": "2026-12-29T09:06:18+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./internal/...",
+            "./cmd/..."
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "1905f9d67512ff309a12f340ce9d22ea3c3a1c7893165470f230adfc9f543b8d",
+          "source_fingerprint": "0b21e4715fa95f68c1f468a033712c4b25a06645004ee2d02fad591a39f9358a"
+        }
+      ],
+      "failures": 0,
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "current": null,
+  "checkpoint": "0b21e4715fa95f68c1f468a033712c4b25a06645004ee2d02fad591a39f9358a",
+  "recheck": [],
+  "old_tests": {
+    "baseline": {
+      "F261228221-AC001": [
+        "8c9c7f8d49b31bd3a22fea6fc4cfb7a859269f0666fdd14eaaa6c3e2168fa789"
+      ],
+      "F261228221-AC004": [
+        "763208f05e34cf7a6860b78177363c5b5a1045f11a8f1d90320ae0cb17a1539f"
+      ],
+      "F261228221-AC005": [
+        "288a03e079136192f58827f474ec39097199db5bd4d38e6c789445a90f9cab05"
+      ],
+      "F261228221-AC006": [
+        "bf891290ba40e27c9143e6b965db238aa963b851344411964ef47c9a7ddf8f22"
+      ],
+      "F261228900-AC001": [
+        "28688fc11717d8fc9707b2386023d09070b2cd90c666c2d1618a0e2a4eb5e607"
+      ],
+      "F261228900-AC002": [
+        "3b286bba9387d000ec61ec0fab1695a4589d3535419aa4b717a8296aa043d679"
+      ],
+      "F261228935-AC001": [
+        "7f9ee622e4dab4b39b63245517ca81ec41f64d3c1500b738a4b440959f56d5f2"
+      ],
+      "F261229420-AC001": [
+        "1b9c8a6d7dcd87cdf94e74951c0aa65a779e53a710fb168be825454030e5c71b",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC002": [
+        "1b32fffe5e44a3b83dcd9dd8f36a2f7ee5321356425110b2fae59d8a3d70a00c",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783",
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c",
+        "d6e1b618c9d1e821886708605cabbf4a18de31d80bba487dde19feeb19c4d061",
+        "e465c57623222b425e0a7769fb5570d1d8f0a1e0833697ce9e731669d590152d",
+        "ffe67b4e7b864ca12cc2e6f274824a304f1a8f5fdbe0fddbea09317c1509fbbc"
+      ],
+      "F261229420-AC003": [
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c",
+        "e107dad4efe47b2bc694a6e69ebabb0e6912d0fcdf67dcbd5be19c319118efde"
+      ],
+      "F261229420-AC004": [
+        "13a02bd0dfd11ffd3590aec02c6af88d3818d269e7ea01e807c0542f6493cde1",
+        "a56952f59953ad1f41da81311e8b14e0800ae9a0a7fe8fb4ce7c5a6e5238fcef",
+        "ca795c2842dd7e380e4e0390c2299fe099192352a0430b9eeb96af285b22680c"
+      ],
+      "F261229420-AC005": [
+        "0fc03518633983d476816ed5dfc7d9a3b403ddedcd0286cdf99baab9ffc7bcf7",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC006": [
+        "b1dd279f67e28007933eb0e2fcb1f43957d8309c2d3442aa496375c200fe500f",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229420-AC007": [
+        "afa22933932f2248b43c8e37d3c8f4c92e21473e5a2d4d2d1918a30d78b9d52d",
+        "bf8dd49a498aeea55b1e837f16ae732193ab47868352a2b28591f0283195a783"
+      ],
+      "F261229490-AC001": [
+        "77fa8805786526581dafb8f5d3cb297ea2dbfed6fe66a1a0061a90ca44878823",
+        "970aa308965fb60bfded6c785f66f668b7decec75606e749e562773c6cc37685",
+        "998023716b1da87db31a59a4be4ec58a823787691daacf5a35570dcc8c1f9141",
+        "a538e6755a562a5a9ee7618be3eff7308bbf17f226a285457b2ee02fa1d71f49"
+      ],
+      "F261229490-AC002": [
+        "083302fb8af63dd9690b6625245fce364c1f4d8e41e176d8f4d548190ee9e897",
+        "11c35299a31a8b69acf54245d0e9e7e2b0a01d9196d1824827d793ed3912ae64",
+        "2ab105a9e7525f31b508c72dd0f4116fa999bd4cbccdefd0de0db3247ed61d33",
+        "3df01688f2bc6c65f372c11f60acc3ed99dba166d31ed4992ad163990ac44766",
+        "5fad052b50e9151a4187fd5b811101ee960f84edd1e891502b8006441192754f",
+        "80ff1aec976962fb46b0c253785303769d11a3f33dbf3606820498feb34ed5f3"
+      ],
+      "F261229490-AC003": [
+        "c174f6ec72e175e598c59ea70f838adcb8e46cd7552b478942e6b4f854be87da"
+      ],
+      "F261229490-AC004": [
+        "5809bbc18105e4576927fda55e74158e319367b04e04bb69bc7e4106ff09393f",
+        "67c93cfb226ef61419a9405133a132087448939d18585e58d643e9d7d65ae3e8",
+        "768b02bdb3a82b017f7b16084878c3ed12cc3657e782bc83d9e2da89e90e8c49",
+        "886b15155adf4f9b24d91c596534f0aad4f4ab487af4edb95b3c1e844779ebc1",
+        "c6060e0f0a571762d7d60253dfde858a75a32d8ffc94940488e2c4493f6d7b0a",
+        "ed33b1dfb95fdcf77955b716ba7610109581ad91ed405ff3047f0c4ffa616ae9",
+        "f1bd5f5f6d36f8e0b93ad960148f78c6c088dabc28ea467aa559a3dddcc0c155"
+      ],
+      "F261229529-AC001": [
+        "79b6868ca5fa2344a556bf291de10007dac2390c54c42b98970e64a5e92ebf43",
+        "7df4adf8a0eb5444ed8025316c8e234cc6f587ec56308719d2510adc2f3d7660"
+      ],
+      "F261229529-AC002": [
+        "64594b758e1086674b90e89a13ef30f9b72906dea324d769b57f6b042159a018",
+        "7df4adf8a0eb5444ed8025316c8e234cc6f587ec56308719d2510adc2f3d7660"
+      ],
+      "F261229529-AC003": [
+        "58716641fb06b7761b9f61ed8e42075ea61cad5d9a0da0a4922aac616a2a95a9"
+      ],
+      "F261229529-AC004": [
+        "6b860cb21ed2ac9d99d808b227d7dabccd05b9beeb4d024ac0ffff8127902aaa"
+      ],
+      "F261229627-AC001": [
+        "71f3d70670c807ba1db2edcaa7791fd85d694b5a34f45e3d5b79bb0492f7b84a",
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa"
+      ],
+      "F261229627-AC002": [
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa",
+        "fe651a6a2c95ce3527481ccba4cadf343f19e3a6517873a0023b249255635d0f"
+      ],
+      "F261229627-AC003": [
+        "4f3b06a8e15f0ef83ac311c8e5381a505b7558d37392e63a3f758424dea5e3af",
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa"
+      ],
+      "F261229627-AC004": [
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa",
+        "f946fbbe65b896e73fcd7b06cc015bfbbab6d5898d6a89274cad7cd0050a482f"
+      ],
+      "F261229627-AC005": [
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "6abb252cbafcbc295a73cd9b6a5db813c9567c83df36fa2311a13ad14133e59e",
+        "a64a3aad33ba3cb7ec57f4fb66213194b15b22990a0a3dbe90954e4cd2d3faa4"
+      ],
+      "F261229627-AC006": [
+        "355a813f3013c341b393d65b513b9dfebddb2f900e3c5776c320fcd6e040a747",
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "6ec9924c640010f31dfcc346a78a9db9c3fbfc0bd0ce8843be7ce6fafbeac4f0",
+        "a64a3aad33ba3cb7ec57f4fb66213194b15b22990a0a3dbe90954e4cd2d3faa4"
+      ],
+      "F261229627-AC007": [
+        "579d4aba2c31daeb981bf616d4dda5b922588aad6d6ca355f75ecf7f164c772f",
+        "ca0fea76dedfbba3dee8546f28742c0d87f8c01ef5b30f547e1caea4352d63aa"
+      ],
+      "F261229627-AC008": [
+        "0c5ff2f2ff3b4fdb06d630aa76ee788064941cf116a05ed978cef54463d5dfaf",
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "6aa8e074c08afb5eed4fd4efc5f1e9b797f4c6d87d5d3e4d792ff5bfbd74d86e",
+        "a64a3aad33ba3cb7ec57f4fb66213194b15b22990a0a3dbe90954e4cd2d3faa4"
+      ],
+      "F261229627-AC009": [
+        "663308f12ed5c4ee11dd7dbe4f05821fe9d69102103309750e499ef24f4949ec",
+        "e93cc58908ef5680a43f81952005d53a404ef5be260f95f5fae0b808f7c68673"
+      ],
+      "F261229815-AC001": [
+        "41021ec74ff233b8f61f8ad8ffadd5f7f3177c4430e15e237612529062ba06be",
+        "72afeef162244f06791d7e415bf45c967a9dd6767807b1539749bd8bca62bfb9",
+        "8efa35eeaa8a237221412b5ba4ecd47cf2e567eaa30e91b33a869f6061d464c0",
+        "d26cc3415e8811472a641e2834c00c175eecb94890dc9ec2511dd100613f1226",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87"
+      ],
+      "F261229815-AC002": [
+        "861aec051cf43703644f99747f9c3db2a2ec1fc779cf0c24e698fc3a2f9f5a20",
+        "d26cc3415e8811472a641e2834c00c175eecb94890dc9ec2511dd100613f1226"
+      ],
+      "F261229815-AC003": [
+        "2329b3bcf373b2c0199b3d3a1bd7ec1db379d22bd86bb3ed15040f5f63c7032f",
+        "d26cc3415e8811472a641e2834c00c175eecb94890dc9ec2511dd100613f1226"
+      ],
+      "F261229815-AC004": [
+        "7c59700c0567aa77b659ba3d70155ff1768824d9b4a49f6b394b07c5cc2e0cf9"
+      ],
+      "F261229815-AC005": [
+        "517f434735d34ae39b9c266175f271aac5f906b6571d6fe8b52cc89622fd4051",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87"
+      ],
+      "F261229815-AC006": [
+        "a204db79d83b959b741f72897cebb16bd7d205419d80e8817e0f260bd1a4ecc8",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87",
+        "fec173113052d9197dcba1870f50ecb5214c9696f2bed344fb48a1142b32f415"
+      ],
+      "F261229815-AC007": [
+        "42b69868e2f12c4ca638683d2f6ac96b6fb894510380bfda8e64e3fae2e92d3d",
+        "ba650e13f6f4fc5ad032c00440e3073a6814baf0e6006e4caea461d96100c881",
+        "e116ccc253ae3620b2dc03474c9ba289513b057137bfc8df99b926b4be515d87",
+        "f5bc309884d4e376f45084f2b4c651b780a35ef948951de6ea36ac89c1fcdaeb"
+      ],
+      "F261229847-AC001": [
+        "a112c4e41d1cb7873ebcae5694322015fceace266967d6a1596f319d642f726d"
+      ],
+      "F261229847-AC002": [
+        "c7b627abd6aa7361fbe4e5c65da958a35871c88f6de087dcf6e59757490e3bd5"
+      ],
+      "F261229890-AC001": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "4c95853005a36a99b7e58020a8643e2d883a3f7a8010d18c2f5458f71af3fa58",
+        "a926c4f83ac754cb777ee32bc63a3480f4b55d1e8ef489021889c63fbad8301a",
+        "abaa63dbb37e608a6ce1d2eafb9cd03fc0d4741581244ad904194d0d13c2cca8",
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b",
+        "cc5ecb7b03509f887491ffe2dd46e70d19a3c7baf81b06bf1f91590f32bb555c"
+      ],
+      "F261229890-AC002": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b"
+      ],
+      "F261229890-AC003": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "b48143854f28b23cc582dd36ac3a8ead8b9b7179051c6d739460111642a803b0"
+      ],
+      "F261229890-AC004": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "fa34d0787af769e4e2bcf7e81d55297149e69ad2f4e3105f66bdd41c87d4cd84"
+      ],
+      "F261229890-AC005": [
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "4f28d8381003dd4a00f95f00282309b1c61def69503dd67b981e4ab55140e45b",
+        "79a8633098b9f53e719870880e739a0f75381df97283222cd15e89071d1afcf3",
+        "a08e40b26e6b4161da5655267193fa2062a687d6011797dc15a1860bfd41d02d"
+      ],
+      "F261229890-AC006": [
+        "1f70dcd6e74496d4907b18e1c6ecf26b074ea0a19b938476a9aace901fb6572b",
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d",
+        "64f634e5234ab0e70eaa512d4c3f8c0a5cbf8c0ca77912e56613544d4d0ff3e2",
+        "966227a2a50595b3342124fb749da03aa8ad3e9835a76280a529804893a62e9b",
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b"
+      ],
+      "F261229890-AC007": [
+        "b5e854ccb53844964c965f02f5ee895d3f9ad2b539b402b20c33a2441001c64b",
+        "bbc7b1173d936c23d5686dbf81211283e92e53d390e08a4f70265b082aa047b6"
+      ],
+      "F261229890-AC008": [
+        "01b5da2f9b69a127c2d9da3127df2ba3586c51f646e2ea43249532dc64c50d31",
+        "2ebf793554dbbf118075d6a530384e14162e97c5007df48359c5308fa579332d"
+      ]
+    },
+    "declared": {},
+    "allowed": {},
+    "requests": {}
+  },
+  "timeout": 540,
+  "scenario_check": {
+    "source_fingerprint": "0b21e4715fa95f68c1f468a033712c4b25a06645004ee2d02fad591a39f9358a",
+    "files": {
+      "internal/server/end_test.go": "2999f46c9f89709228d5ca4284f716d512a67085d7650d6f144b8e3c70802920",
+      "internal/server/server.go": "eac6feb9324ac72ee98378da7fde4d2082c8b4d1ff528440a6f51260ad7f942d"
+    },
+    "bdd": [
+      {
+        "id": "F261229498-AC001",
+        "status": "pass",
+        "evidence": "兩種訊息的結束原因、中斷記錄與客戶端狀態皆由 TestStreamRejected 斷言",
+        "steps": [
+          {
+            "step": "Given 服務已啟動且一條串流已開啟",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:92"
+            ],
+            "test": [
+              "internal/server/end_test.go:45"
+            ],
+            "evidence": "startWith 啟動真實服務，各案例開一條串流，斷言開始記錄"
+          },
+          {
+            "step": "When 客戶端在該串流送出<訊息>",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:173"
+            ],
+            "test": [
+              "internal/server/end_test.go:163",
+              "internal/server/end_test.go:188"
+            ],
+            "evidence": "分別送出 5 MiB 的訊息與長度欄位不完整的位元組，由 Recv 接收"
+          },
+          {
+            "step": "Then 客戶端收到狀態 <狀態>",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:177"
+            ],
+            "test": [
+              "internal/server/end_test.go:47"
+            ],
+            "evidence": "斷言狀態碼等於 ResourceExhausted 與 Internal"
+          },
+          {
+            "step": "And stderr 有含該串流編號與「<原因>」的串流中斷 Warn 記錄",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:101",
+              "internal/server/server.go:187"
+            ],
+            "test": [
+              "internal/server/end_test.go:57"
+            ],
+            "evidence": "斷言剛好一行 WARN、編號與開始記錄相同、原因相符"
+          },
+          {
+            "step": "And 該串流的結束記錄附上相同的原因",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:116",
+              "internal/server/server.go:165"
+            ],
+            "test": [
+              "internal/server/end_test.go:54"
+            ],
+            "evidence": "斷言結束記錄的原因"
+          },
+          {
+            "step": "Examples: 訊息=一則超過 4 MB 的訊息, 狀態=ResourceExhausted, 原因=訊息超過大小上限",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:190"
+            ],
+            "test": [
+              "internal/server/end_test.go:40"
+            ],
+            "evidence": "案例值與場景相同"
+          },
+          {
+            "step": "Examples: 訊息=一則無法解碼的訊息, 狀態=Internal, 原因=訊息無法解碼",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:192"
+            ],
+            "test": [
+              "internal/server/end_test.go:41"
+            ],
+            "evidence": "案例值與場景相同"
+          }
+        ]
+      },
+      {
+        "id": "F261229498-AC002",
+        "status": "pass",
+        "evidence": "TestStopMetrics 修正前指標缺漏，修正後通過",
+        "steps": [
+          {
+            "step": "Given 服務開啟觀測，一張限價賣單已掛在委託簿",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:125"
+            ],
+            "test": [
+              "internal/server/end_test.go:95",
+              "internal/server/end_test.go:115"
+            ],
+            "evidence": "直接向引擎掛限價賣單並等到受理，服務設定 Observe.Metrics"
+          },
+          {
+            "step": "And 撮合在送出回報給下單方之後、回報處理結果之前暫停",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:258"
+            ],
+            "test": [
+              "internal/server/end_test.go:76"
+            ],
+            "evidence": "掛單方的 Sink 在收到成交時停住撮合 goroutine；下單串流的回報先送達"
+          },
+          {
+            "step": "When 下單方送出可與它成交的買單，收到受理與成交回報",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:234"
+            ],
+            "test": [
+              "internal/server/end_test.go:121"
+            ],
+            "evidence": "送出同價買單並讀完 2 筆回報"
+          },
+          {
+            "step": "And 服務停止後撮合繼續",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:165"
+            ],
+            "test": [
+              "internal/server/end_test.go:124",
+              "internal/server/end_test.go:131"
+            ],
+            "evidence": "NotifyStop 與 Stop 之後才放行撮合"
+          },
+          {
+            "step": "Then 串流結束時指標已含限價指令數 1 與成交筆數 1",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:262"
+            ],
+            "test": [
+              "internal/server/end_test.go:140"
+            ],
+            "evidence": "串流 handler 返回後收集指標，兩者皆為 1"
+          },
+          {
+            "step": "And validate、queue、match、deliver、send 各有一個耗時樣本",
+            "status": "pass",
+            "code": [
+              "internal/server/server.go:242"
+            ],
+            "test": [
+              "internal/server/end_test.go:142"
+            ],
+            "evidence": "五個階段的樣本數皆為 1，且沒有 backpressure"
+          }
+        ]
+      }
+    ]
+  },
+  "report_digest": "f4b2f1b62ee3ea57cf12338db0b1cd737931d4473f3037a4d7cd4cf3446ef3a8",
+  "schema_version": 2
+}
