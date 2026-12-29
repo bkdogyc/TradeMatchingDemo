@@ -1,0 +1,20 @@
+{
+  "slices": [
+    {"id": "F261229300", "title": "停止時處理完已收到的指令", "deps": [], "paths": ["cmd/matching/", "internal/server/", "api/matching/v1/", "README.md"]},
+    {"id": "F261229246", "title": "調整停止期限與強制停止", "deps": ["F261229300"], "paths": ["cmd/matching/", "internal/server/", "README.md"]}
+  ],
+  "test_commands": [
+    ["go", "test", "-count=1", "{arg}", "-run", "{arg}"],
+    ["go", "test", "-race", "-count=1", "{arg}", "-run", "{arg}"]
+  ],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false}
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ],
+  "max_tasks": 5,
+  "timeout_seconds": 540
+}

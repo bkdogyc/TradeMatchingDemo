@@ -56,9 +56,17 @@ protoc -I . \
 - 每條串流的待送回報（`pending` 加 `sending`）超過 `MaxPendingReports` 即中斷。
 - `session.wait` 在達到上限的 7/8 時暫停處理指令，`StallTimeout` 內沒有回報送出則以 `RESOURCE_EXHAUSTED` 中斷。
 - 送進引擎的額度為 `min(剩餘額度, maxEventsPerTurn)`，避免單一串流長時間占用撮合 goroutine。
-- 客戶端半關閉後串流仍保持開啟以傳送成交回報，所以 `main` 用 `grpcServer.Stop` 而非 `GracefulStop`。
 
 `report.message()` 以 `default` 分支處理 `matching.Trade`，新增 `EventKind` 時必須加上對應的 `case`，否則會被當成成交送出。
+
+### 停止流程
+
+`main` 的 `stopGracefully` 與 server 層配合：
+
+- 客戶端半關閉後串流仍保持開啟以傳送成交回報，單靠 `GracefulStop` 不會結束。要先呼叫 `Server.Drain`：不再受理新訊息，處理中的訊息（`active`）歸零後關閉 `drained`，各串流送完佇列才結束。
+- 停止期限到或收到第二次訊號時，`Abandon` 放棄尚未處理的指令，最多再等 `wrapUpTimeout`，仍未結束才依序呼叫 `NotifyStop` 與 `grpcServer.Stop`。
+- 已排入引擎的批次一定要等到撮合完成才能 `endMessage`，否則 `drained` 關閉後還會有新的成交回報。
+- 接收端須先設定 `session.abandoned` 再 `endMessage`，傳送端才看得到標記。
 
 ### 觀測（OpenTelemetry）
 

@@ -1,0 +1,20 @@
+{
+  "slices": [
+    {"id": "F261229095", "title": "停止期間記下正確的串流結束原因", "deps": [], "paths": ["cmd/matching/", "internal/server/"]},
+    {"id": "F261229473", "title": "強制中斷前先讓其他串流收尾", "deps": ["F261229095"], "paths": ["cmd/matching/", "internal/server/", "api/matching/v1/", "README.md"]}
+  ],
+  "test_commands": [
+    ["go", "test", "-count=1", "{arg}", "-run", "{arg}"],
+    ["go", "test", "-race", "-count=1", "{arg}", "-run", "{arg}"]
+  ],
+  "tools": [
+    {"id": "X01", "command": ["protoc", "--go_out=.", "--go_opt=paths=source_relative", "--go-grpc_out=.", "--go-grpc_opt=paths=source_relative", "api/matching/v1/matching.proto"], "writes": ["api/matching/v1/matching.pb.go", "api/matching/v1/matching_grpc.pb.go"], "integrate": false}
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ],
+  "max_tasks": 5,
+  "timeout_seconds": 540
+}

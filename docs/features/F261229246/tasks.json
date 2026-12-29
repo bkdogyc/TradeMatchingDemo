@@ -1,0 +1,29 @@
+{
+  "title": "調整停止期限與強制停止",
+  "timeout_seconds": 540,
+  "adrs": [],
+  "scenario_tests": {
+    "F261229246-AC001": "T01",
+    "F261229246-AC002": "T01",
+    "F261229246-AC003": "T01",
+    "F261229246-AC004": "T01"
+  },
+  "tools": [],
+  "tasks": [
+    {
+      "id": "T01",
+      "commit": "feat: 可設定停止期限，第二次停止訊號立即強制中斷",
+      "deps": [],
+      "scenarios": ["F261229246-AC001", "F261229246-AC002", "F261229246-AC003", "F261229246-AC004"],
+      "mode": "new",
+      "test_paths": ["cmd/matching/shutdown_test.go"],
+      "test": ["go", "test", "-race", "-count=1", "./cmd/matching", "-run", "^TestShutdownControl$"],
+      "write_paths": ["cmd/matching/main.go", "README.md"]
+    }
+  ],
+  "final": [
+    {"id": "V01", "command": ["go", "vet", "./..."]},
+    {"id": "V02", "command": ["go", "test", "-count=1", "-p", "1", "./..."]},
+    {"id": "V03", "command": ["go", "test", "-race", "-count=1", "./internal/...", "./cmd/..."]}
+  ]
+}
