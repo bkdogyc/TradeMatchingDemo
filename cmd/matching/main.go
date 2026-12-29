@@ -38,10 +38,11 @@ func main() {
 // shutdownTimeout 是停止服務時送出剩餘指標、追蹤與記錄的期限。
 const shutdownTimeout = 5 * time.Second
 
-// stopTimeout 是停止服務時等各串流送完回報的期限，逾期強制中斷。
+// stopTimeout 是停止服務時等各串流送完回報的預設期限，逾期強制中斷。
 const stopTimeout = 10 * time.Second
 
 // connectionTimeout 是新連線完成交握的期限。停止時會先等進行中的交握，須短於 stopTimeout。
+// -shutdown-timeout 短於它時，強制中斷可能延後到交握逾時。
 const connectionTimeout = 5 * time.Second
 
 // logLevels 是 -log-level 接受的值。
@@ -62,6 +63,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	logLevel := flags.String("log-level", "info", "記錄層級：debug、info、warn、error")
 	observe := flags.Bool("observe", false, "記錄每則請求的各階段耗時與慢請求，並以 OTLP 匯出指標、追蹤與記錄")
 	slowRequest := flags.Duration("slow-request", 100*time.Millisecond, "慢請求門檻，須大於 0；開啟 -observe 時生效")
+	stopAfter := flags.Duration("shutdown-timeout", stopTimeout, "停止期限：停止服務時等各串流送完回報的時間，須大於 0")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -74,6 +76,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	}
 	if *slowRequest <= 0 {
 		return fmt.Errorf("matching: 慢請求門檻必須大於 0，收到 %v", *slowRequest)
+	}
+	if *stopAfter <= 0 {
+		return fmt.Errorf("matching: 停止期限必須大於 0，收到 %v", *stopAfter)
 	}
 	handler := slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: level})
 	// 開啟觀測時 logger 會換成同時送往收集端的記錄器。
@@ -127,7 +132,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 
 	select {
 	case <-ctx.Done():
-		stopGracefully(grpcServer, service, logger)
+		stopGracefully(grpcServer, service, logger, *stopAfter)
 		err = nil
 	case err = <-served:
 		service.NotifyStop()
@@ -137,8 +142,12 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	return err
 }
 
-// stopGracefully 停止受理後，等各串流送完回報並關閉連線，超過 stopTimeout 即強制中斷。
-func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slog.Logger) {
+// stopGracefully 停止受理後，等各串流送完回報並關閉連線，超過 limit 或再收到停止訊號即強制中斷。
+func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slog.Logger, limit time.Duration) {
+	// 在停止受理之前登記，客戶端觀察到停止開始時，下一個訊號一定收得到。
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	defer signal.Stop(signals)
 	service.NotifyStop()
 	// 只等串流結束不夠：傳輸緩衝區中的回報與結束狀態要到連線關閉才確定送出。
 	stopped := make(chan struct{})
@@ -148,9 +157,11 @@ func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slo
 	}()
 	select {
 	case <-stopped:
-	case <-time.After(stopTimeout):
-		logger.Warn("強制中斷剩餘串流", "streams", service.Streams())
-		grpcServer.Stop()
-		<-stopped
+		return
+	case <-time.After(limit):
+	case <-signals:
 	}
+	logger.Warn("強制中斷剩餘串流", "streams", service.Streams())
+	grpcServer.Stop()
+	<-stopped
 }
