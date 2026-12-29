@@ -38,6 +38,12 @@ func main() {
 // shutdownTimeout 是停止服務時送出剩餘指標、追蹤與記錄的期限。
 const shutdownTimeout = 5 * time.Second
 
+// stopTimeout 是停止服務時等各串流送完回報的期限，逾期強制中斷。
+const stopTimeout = 10 * time.Second
+
+// connectionTimeout 是新連線完成交握的期限。停止時會先等進行中的交握，須短於 stopTimeout。
+const connectionTimeout = 5 * time.Second
+
 // logLevels 是 -log-level 接受的值。
 var logLevels = map[string]slog.Level{
 	"debug": slog.LevelDebug,
@@ -107,7 +113,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	// WaitForHandlers 讓 Stop 等到各串流寫完結束記錄。
-	grpcServer := grpc.NewServer(grpc.WaitForHandlers(true))
+	grpcServer := grpc.NewServer(grpc.WaitForHandlers(true), grpc.ConnectionTimeout(connectionTimeout))
 	service := server.New(engine, config)
 	matchingv1.RegisterMatchingServiceServer(grpcServer, service)
 
@@ -116,19 +122,35 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	logger.Info("服務啟動", "address", listener.Addr().String(), "symbols", *symbols)
-	// 串流在客戶端取消前不會結束，所以用 Stop 而不是 GracefulStop。
-	defer func() {
-		service.NotifyStop()
-		grpcServer.Stop()
-		logger.Info("服務停止")
-	}()
 	served := make(chan error, 1)
 	go func() { served <- grpcServer.Serve(listener) }()
 
 	select {
 	case <-ctx.Done():
-		return nil
-	case err := <-served:
-		return err
+		stopGracefully(grpcServer, service, logger)
+		err = nil
+	case err = <-served:
+		service.NotifyStop()
+		grpcServer.Stop()
+	}
+	logger.Info("服務停止")
+	return err
+}
+
+// stopGracefully 停止受理後，等各串流送完回報並關閉連線，超過 stopTimeout 即強制中斷。
+func stopGracefully(grpcServer *grpc.Server, service *server.Server, logger *slog.Logger) {
+	service.NotifyStop()
+	// 只等串流結束不夠：傳輸緩衝區中的回報與結束狀態要到連線關閉才確定送出。
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		grpcServer.GracefulStop()
+	}()
+	select {
+	case <-stopped:
+	case <-time.After(stopTimeout):
+		logger.Warn("強制中斷剩餘串流", "streams", service.Streams())
+		grpcServer.Stop()
+		<-stopped
 	}
 }
