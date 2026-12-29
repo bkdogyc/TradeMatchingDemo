@@ -94,11 +94,109 @@
       "test_paths": [
         "cmd/matching/reason_test.go"
       ],
-      "status": "pending",
+      "status": "done",
       "attempts": 0,
-      "red": null,
-      "green": null,
-      "runs": [],
+      "red": {
+        "time": "2026-12-29T13:51:47+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^TestStopReason$"
+        ],
+        "exit": 1,
+        "timeout": false,
+        "log_sha256": "29d750896c2f00b5c13c742a4eefeaa217c6eaa8629fc13604de0370c5ae046f",
+        "expected_reason": "停止期間客戶端取消或逾時的串流仍記為「服務停止」",
+        "test_files": {
+          "cmd/matching/reason_test.go": "6586f4094351fe563f876d6c0a3d715a38aa6ddb839561fba7220e6bef358136"
+        },
+        "production_fingerprint": "3432b2a6d5ae480b80271ae6a8e68d6c1f523b414e337be37c0f57022cfd6ab4",
+        "production_edited": true
+      },
+      "green": {
+        "time": "2026-12-29T13:54:36+00:00",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-count=1",
+          "./cmd/matching",
+          "-run",
+          "^TestStopReason$"
+        ],
+        "exit": 0,
+        "timeout": false,
+        "log_sha256": "1871fea051b598612ba61c922acac624b79c9d8ef14a51f4c813c5a49375af84",
+        "source_fingerprint": "2103a147782588e7349dda6f780bb7151a0aa00f6904e3899b3ebdb6f2f029c6"
+      },
+      "runs": [
+        {
+          "time": "2026-12-29T13:51:47+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestStopReason$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "29d750896c2f00b5c13c742a4eefeaa217c6eaa8629fc13604de0370c5ae046f"
+        },
+        {
+          "time": "2026-12-29T13:52:16+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestStopReason$"
+          ],
+          "exit": 1,
+          "timeout": false,
+          "log_sha256": "93c30ade792f1348b95dad76c5f198ebcac14f2eb4d219c49c3416186170b962"
+        },
+        {
+          "time": "2026-12-29T13:54:16+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestStopReason$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "fd8c49f7d26240916570bfc46ac93f0236de8b9ecde64a544644c360caf5210e",
+          "source_fingerprint": "2103a147782588e7349dda6f780bb7151a0aa00f6904e3899b3ebdb6f2f029c6"
+        },
+        {
+          "time": "2026-12-29T13:54:36+00:00",
+          "command": [
+            "go",
+            "test",
+            "-race",
+            "-count=1",
+            "./cmd/matching",
+            "-run",
+            "^TestStopReason$"
+          ],
+          "exit": 0,
+          "timeout": false,
+          "log_sha256": "1871fea051b598612ba61c922acac624b79c9d8ef14a51f4c813c5a49375af84",
+          "source_fingerprint": "2103a147782588e7349dda6f780bb7151a0aa00f6904e3899b3ebdb6f2f029c6"
+        }
+      ],
       "failures": 0
     }
   },
@@ -129,6 +227,13 @@
       "kind": "plan",
       "revision": "P1",
       "approval_id": "4112a6f9-e2b1-4993-bc72-3724c273f4c9"
+    },
+    {
+      "time": "2026-12-29T13:54:37+00:00",
+      "event": "worker_integrated",
+      "task": "T01",
+      "commit": "17ae151f9b3d0bf692bc5b8dc0c1ffb49448c286",
+      "base": "5c30ec64297c0ee3b2c0c01eb62d89b7750d0cef"
     }
   ],
   "final": {
@@ -171,7 +276,7 @@
   },
   "status": "pending",
   "current": null,
-  "checkpoint": null,
+  "checkpoint": "2103a147782588e7349dda6f780bb7151a0aa00f6904e3899b3ebdb6f2f029c6",
   "recheck": [],
   "goal": "G261229664",
   "old_tests": {
