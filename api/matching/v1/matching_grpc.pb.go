@@ -39,7 +39,10 @@ type MatchingServiceClient interface {
 	//
 	// 服務停止時，已收到的訊息照常處理，各串流送完回報後以 UNAVAILABLE「服務停止」
 	// 結束；停止開始後送出的訊息不受理也不回報，新的串流以 UNAVAILABLE 失敗。
-	// 超過 10 秒仍未送完的串流會被強制中斷，未送出的回報遺失。
+	// 超過停止期限（預設 10 秒）仍未送完時，服務放棄尚未處理的指令，收尾最多
+	// 1 秒後強制中斷剩餘串流，未送出的回報遺失；第二次停止訊號會提早中斷。訊息
+	// 被放棄的串流若在收尾期間送完回報，以 UNAVAILABLE「服務停止，指令未處理完」
+	// 結束。
 	Trade(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[TradeRequest, TradeResponse], error)
 }
 
@@ -81,7 +84,10 @@ type MatchingServiceServer interface {
 	//
 	// 服務停止時，已收到的訊息照常處理，各串流送完回報後以 UNAVAILABLE「服務停止」
 	// 結束；停止開始後送出的訊息不受理也不回報，新的串流以 UNAVAILABLE 失敗。
-	// 超過 10 秒仍未送完的串流會被強制中斷，未送出的回報遺失。
+	// 超過停止期限（預設 10 秒）仍未送完時，服務放棄尚未處理的指令，收尾最多
+	// 1 秒後強制中斷剩餘串流，未送出的回報遺失；第二次停止訊號會提早中斷。訊息
+	// 被放棄的串流若在收尾期間送完回報，以 UNAVAILABLE「服務停止，指令未處理完」
+	// 結束。
 	Trade(grpc.BidiStreamingServer[TradeRequest, TradeResponse]) error
 	mustEmbedUnimplementedMatchingServiceServer()
 }
